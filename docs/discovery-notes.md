@@ -1132,6 +1132,138 @@ updated with these decisions, so each change to the brief below is an approved c
 | D-19 | Stays a separate pending decision, presented after the requirements review. | None. |
 | Authorisation | No paid services, implementation work or final architecture decisions are authorised. The requirements document is not marked Approved until the owner explicitly approves it. | None. |
 
+### Owner's decisions for the final requirements review (2026-12-12)
+
+Given after the revised Stage A requirements were presented with five questions (Q-013
+and Q-014, Q-016, Q-017, Q-018, Q-019). Recorded as given, lightly reformatted. The
+requirements document is **not** approved: "Keep docs/requirements.md in Draft until the
+final review."
+
+> I approve the proposed direction with the following amendments. Keep
+> docs/requirements.md in Draft until the final review.
+>
+> **First — version control.** Before making further substantial document changes,
+> establish local Git version control if this project is not already tracked. Review
+> existing files, exclude credentials, environment files, secrets and generated
+> artifacts, and create a baseline commit of the existing project documentation. Do not
+> publish to a remote repository. Preserve existing identifiers and use incremental
+> changes where practical. Report material differences after revisions.
+>
+> **Q-016 — Scheduled ordering.** Accept same-day scheduled pickup during restaurant
+> operating hours as part of full Stage A, after the minimum demonstration. Defer
+> future-date ordering and submission while closed.
+>
+> **Q-017 — Allergy handling.** Accept recorded staff review as a condition of
+> acceptance, without introducing a separate order status. Add the following
+> requirements:
+>
+> - Customers must have an explicit way to declare allergies.
+> - Keyword detection and AI detection are supplementary.
+> - Preserve original allergy statements verbatim.
+> - Never silently truncate an allergy statement.
+> - If a statement exceeds the supported limit, prevent submission until it is resolved
+>   or referred to staff.
+> - AI must never remove an existing allergy declaration.
+> - Staff must explicitly review the declaration before acceptance.
+> - AI must never guarantee that a dish is safe for an allergy.
+>
+> **Q-018 — Staff unavailable.** Accept the five-minute notification as a provisional
+> threshold. The customer must be informed that the restaurant has not accepted the
+> order, preparation is unconfirmed, and the customer should contact the restaurant if
+> necessary. Provide an accessible restaurant contact option. Do not automatically
+> accept or reject orders in Stage A. Before a live pilot, establish a bounded policy for
+> orders that remain unacknowledged and for dashboard outages.
+>
+> **Q-019 — Milestones.** Accept the proposed milestone boundaries, including A0, with
+> the following changes:
+>
+> - Integrity tests must accompany the functionality they verify.
+> - A5 consolidates and expands existing integrity tests.
+> - An observed integrity violation blocks milestone acceptance until corrected and
+>   regression-tested.
+> - Relevant previously accepted milestones must be reassessed when a subsequent test
+>   discovers a violation.
+> - Fifty integrity tests is a minimum, not a maximum.
+>
+> A3 must be capable of starting with a mock AI provider. Real-model accuracy, latency,
+> cost and conversation evaluation require separate authorization when a paid service is
+> needed.
+>
+> **Q-013 and Q-014 — Assumptions.** Accept the remaining applicable Stage A assumptions
+> with the following amendments.
+>
+> - **A-08:** Support configurable operating hours and multiple operating periods per
+>   day, including lunch and dinner breaks.
+> - **A-09:** Allow the ordering cutoff to be configured independently of the default
+>   preparation duration.
+> - **A-10:** Warn staff when the selected pickup time exceeds closing.
+> - **A-11:** Use a configurable tax rate. Use 8.25% for the Tracy demo. Define
+>   deterministic rounding and preserve historical totals. Validate against an actual
+>   restaurant receipt before live use.
+> - **A-15:** Keep one-level modifiers for Stage A, but support: multiple modifier groups
+>   per menu item; required and optional selections; minimum and maximum selection
+>   counts; single-select and multi-select options; additional modifier pricing. Defer
+>   nested modifiers.
+> - **A-16:** Item-level availability is sufficient for Stage A. Avoid decisions that
+>   would prevent future modifier-level availability.
+> - **A-17:** Separate ordinary instructions from allergy declarations.
+> - **A-20:** Accept browser-based tracking for Stage A. Preserve the ability to support
+>   future SMS, WhatsApp and voice channels.
+> - **A-21:** No authentication is acceptable only for an isolated demonstration using
+>   fictional information. Staff authentication is required before external deployment.
+> - **A-23:** One Chrome laptop is acceptable for Stage A testing. Design the dashboard
+>   to accommodate tablet-sized screens.
+> - **A-26:** Rerun relevant evaluations following changes to models, prompts, tools,
+>   menu interpretation or business rules. Define when partial and complete evaluations
+>   are required.
+> - **A-28:** Define test conversation retention and deletion policies.
+> - **A-29:** Keep component accuracy targets provisional. Define their denominators,
+>   measurement methods and minimum sample sizes. Do not assume component accuracy
+>   targets mathematically guarantee complete-order accuracy.
+> - **A-38:** Clearly communicate differences between estimated and confirmed pickup
+>   times.
+>
+> **Evaluation.** Treat the 12-order unscripted trial as an exploratory usability and
+> failure-discovery exercise. Report actual counts as well as percentages. Do not use
+> this small sample as definitive evidence of production readiness.
+>
+> **Effort and delivery.** Correct the A0–A3 estimate to 145–230 hours based on the
+> individual estimates currently provided. Provide two effort estimates: (1) conventional
+> founder-led development; (2) AI-assisted founder-led development using Claude Code and
+> Codex, including review, testing and learning time. Explain the assumptions behind both
+> estimates. Identify opportunities to deliver a working end-to-end demonstration earlier
+> without compromising order integrity. Do not add new infrastructure or production
+> capabilities merely to accommodate hypothetical future requirements.
+>
+> **Final review.** After updating the documents: (1) verify every acceptance criterion
+> against the approved product brief and subsequent decisions; (2) present any remaining
+> contradictions; (3) present a concise list of material changes; (4) identify any new
+> assumptions introduced by these changes; (5) confirm that every approved capability
+> remains traceable; (6) present the final requirements approval checklist. Avoid another
+> full document rewrite unless necessary.
+>
+> Keep D-19 as a separate pending decision and present it after the requirements review.
+> No paid services, remote repository publication, application implementation or final
+> architecture decisions are authorized. Do not mark the requirements Approved until I
+> explicitly approve them.
+
+**How this is classified.** Everything quoted above is OWNER-CONFIRMED. The readings in
+the third column are the main session's and are **not** decisions; each is carried into
+the requirements as an assumption for the owner to see at the final review.
+
+| Item | What is now decided (OC) | Reading or gap that is not decided |
+|---|---|---|
+| Version control | Local Git repository, baseline commit, no remote. Incremental changes; material differences reported. | The commit identity was set for this repository only, from the computer's account name and the owner's email. |
+| Q-016 | Same-day scheduled pickup during operating hours is in full Stage A, after the minimum demonstration. Future-date ordering and submission while closed are deferred. | With several operating periods in a day: whether an order placed in one period may be scheduled for a later period the same day. |
+| Q-017 | Staff review is a recorded condition of acceptance, with no separate status. An explicit way to declare allergies; keyword and AI detection supplementary; verbatim; never silently truncated; over the limit, submission is prevented until resolved or referred to staff; the AI never removes a declaration and never guarantees safety; staff explicitly review before acceptance. | What "referred to staff" means when Stage A has no staff channel; the limit's value; whether a supplementary detection adds a declaration by itself or prompts the customer. |
+| Q-018 | Five-minute notification (provisional): not accepted, preparation unconfirmed, contact the restaurant if necessary; an accessible contact option; nothing accepted or rejected automatically in Stage A; a bounded policy for unacknowledged orders and dashboard outages before a live pilot. | What the contact option is for a fictional restaurant. The bounded policy is Stage C work (D-4). |
+| Q-019 | Boundaries accepted, including A0. Integrity tests accompany the functionality; A5 consolidates and expands; a violation blocks acceptance until corrected and regression-tested; previously accepted milestones are reassessed; fifty is a minimum. A3 can start with a mock AI provider; real-model evaluation needs separate authorisation when a paid service is needed. | What A3's acceptance means while only the mock provider has run; which earlier milestones are "relevant" to a violation. |
+| Assumptions | The remaining applicable assumptions are accepted, with the fourteen amendments quoted. | "Configurable" in Stage A is read as changeable by the founder without a screen (A-22, accepted). "Isolated demonstration" needs a definition that still allows the volunteer trial. "Accommodate tablet-sized screens" is a layout constraint, not a tested device. The constraints "avoid decisions that would prevent…" and "preserve the ability to support…" are read as limits on design, with nothing built for them, in line with "do not add new infrastructure or production capabilities merely to accommodate hypothetical future requirements". |
+| "Tracy demo" | The demonstration uses a tax rate of 8.25%. | Read as the demonstration restaurant being set in Tracy, California (brief section 4 names Tracy as the target area). |
+| Evaluation | The 12-order trial is exploratory; counts as well as percentages; not definitive evidence. | Whether E-3's 15% figure remains a pass mark for the trial, or is only reported. |
+| Effort | A0–A3 is 145–230 hours on the figures given; two estimates with assumptions; earlier end-to-end demonstration opportunities. | The estimates remain the main session's ESTIMATE. |
+| Authorisation | No paid services, remote publication, implementation or final architecture decisions. D-19 stays pending. The requirements are not Approved. | None. |
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing
