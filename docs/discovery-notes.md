@@ -1264,6 +1264,32 @@ the requirements as an assumption for the owner to see at the final review.
 | Effort | A0–A3 is 145–230 hours on the figures given; two estimates with assumptions; earlier end-to-end demonstration opportunities. | The estimates remain the main session's ESTIMATE. |
 | Authorisation | No paid services, remote publication, implementation or final architecture decisions. D-19 stays pending. The requirements are not Approved. | None. |
 
+### Owner's answers to the five final-review questions (2026-12-13)
+
+Given after the final review was presented (verification result, remaining
+contradictions, material changes, new assumptions, traceability, the two effort estimates
+and the approval checklist) with five questions and a recommendation for each. The
+requirements document is **not** approved by this answer.
+
+The questions as put to the owner, with the recommendation beside each:
+
+| # | Question | Recommendation |
+|---|---|---|
+| 1 | How is A3 accepted while only the mock provider exists? | Two parts: mechanism on the mock (lets A4 begin), then real-model evaluation after your authorisation |
+| 2 | What does "isolated demonstration" require for the volunteer trial? | Your own devices, in person. Nothing to build or host; the draft currently allows access you give personally, so this is one small edit |
+| 3 | Allergy details: one declaration per order up to 500 characters; over the limit the order cannot be submitted online; ingredient questions get the referral? | Accept all three. The second narrows your "or referred to staff" to "shown the restaurant's number" |
+| 4 | Does "one Chrome laptop" cover the diner site too? | No: keep the iPhone check for the diner site, since diners order on phones |
+| 5 | Accept the other new assumptions as written, including the trial's 15% not being a pass mark and later-period pickup after a cutoff? | Yes |
+
+The owner's answer, in full:
+
+> Accept all five
+
+**How this is classified.** OWNER-CONFIRMED: each of the five recommendations as worded
+above. Recorded in requirements section 11.2 (A-43 to A-69) and in Q-021. Not decided by
+this answer: approval of the requirements document, D-19, any paid service, any
+architecture decision.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing
