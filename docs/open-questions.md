@@ -21,6 +21,9 @@ Only the product owner resolves an entry. Resolved entries stay in the log.
 | Q-005 | 2026-12-12 | Question | Legal and platform rules: what WhatsApp's business-messaging and AI-provider terms permit for an ordering assistant, and who must hold the account. | Switching on the WhatsApp channel with real customers. Nothing else. | product-manager |
 | Q-006 | 2026-12-12 | Question | Legal: card-payment compliance scope, who is the merchant, and who is responsible for refunds, disputes and sales tax. | Taking any live payment (switching a payment integration out of test mode). Does not block prototype development in test mode. | product-manager |
 | Q-007 | 2026-12-12 | Question | Legal: liability for allergen and order errors, the terms of a pilot agreement, and handling a restaurant's customer data. | Letting the assistant answer allergen or dietary questions for real customers; signing a pilot with any restaurant; receiving call or order records that identify customers. Does not block prototype development or interviews. | product-manager |
+| Q-022 | 2026-12-13 | Question | Recording, consent and data handling for the voice feasibility experiment (D-19, Step 1): twelve questions, R-1 to R-12, in [voice-feasibility-plan.md](voice-feasibility-plan.md) section 11 — volunteers' agreement to be recorded and to processing by a named supplier, recordings on a phone call, storage and deletion, where participants are, whether voice sent to a speech service needs a particular form of consent, and in whose name accounts are opened. | Collecting any volunteer recording; sending any audio to an outside provider. Does not block Stage A design, preparing the experiment's materials, or anything in Stage A. | ai-architect (logged by the main session) |
+| Q-023 | 2026-12-13 | Conflict | The voice experiment plan: (1) the owner's named candidates (Telnyx, OpenAI Realtime, Gemini Live) against the approved Step 1 method, a file-transcription test that cannot exercise a speech-to-speech model or a managed assistant; (2) the consent gate against the two-week box; (3) the plan's assumptions VA-1 to VA-7 and its provisional criteria K1 to K11. | Approval of the experiment plan, and so the start of Step 1. Nothing in Stage A. | ai-architect (logged by the main session) |
+| Q-024 | 2026-12-13 | Assumption | The architecture draft's assumptions AS-1 to AS-7 ([architecture.md](architecture.md) section 13) and the timing of the brief's D-8 (one restaurant or many). Two need the owner before the documents they affect are written: AS-4 (the owner reads Python at least as comfortably as TypeScript — it is the tie-breaker in ADR-0003) and D-8 (due before the architecture is approved; needed for the data model). | AS-4: the decision on ADR-0003. D-8: `data-model.md` and approval of `architecture.md`. The others: the documents named in the entry. | software-architect (logged by the main session) |
 
 ## Resolved
 
@@ -1311,3 +1314,127 @@ milestone's acceptance means.
 **Recommendation:** option 1.
 
 **Resolution:** resolved by the owner on 2026-12-13: "Accept all five". The main session had put the 27 assumptions to the owner as five questions with a recommendation each; they differ from the six groups above in two ways. A-57 was recommended, and accepted, in its stricter form (option (b): the founder's own devices, in person), because it needs nothing built or hosted. A-62 and A-45/A-46 were put inside the fifth question ("accept the other new assumptions as written, including the trial's 15% not being a pass mark and later-period pickup after a cutoff"), and A-66 was put with the allergy question. All 27 are now decided or accepted in requirements section 11.2.
+
+### Q-022: Recording, consent and data handling for the voice feasibility experiment
+
+- **Kind:** Question
+- **Raised:** 2026-12-13 by ai-architect; logged by the main session
+- **Blocks:** collecting any volunteer recording, and sending any audio to an outside
+  provider (stages 2 and 3 of the plan). It does not block Stage A, the preparation of
+  the experiment's materials, or the role-play, which records nothing.
+
+**The owner's direction (2026-12-13):** "Resolve applicable recording, consent and
+data-handling questions before collecting volunteer recordings or transmitting audio to
+external providers", and, under Q-007, "Bring forward any recording-related questions that
+affect the voice feasibility experiment."
+
+**What is unknown:** the twelve questions R-1 to R-12 in
+[voice-feasibility-plan.md](voice-feasibility-plan.md), section 11, each with a proposed
+practice and the most conservative option. In short: nine look like something the owner
+can settle by a simple practice or by the way the experiment is designed (a written
+volunteer agreement; volunteers record a voice memo and are never on a recorded call;
+audio kept on the founder's computer under speaker codes and deleted after the report; a
+volunteer's voice sent only where "not used for training" is confirmed). Two are
+recommended for the legal consultation: R-3, recording a phone call, if a volunteer were
+ever on one; and R-8, whether any law treats a voice recording sent to a speech service
+as biometric data needing a particular form of consent. One is a business decision with
+no recommendation: R-10, whether accounts are opened in the founder's name or the
+company's. Nothing in the plan is legal advice.
+
+**Impact if left unresolved:** Step 1 can produce only a result in the founder's own
+voice, which says nothing about accents — the experiment's main question.
+
+**Options** (plan section 11, "Three ways through the gate"):
+1. The founder's voice only, on the founder's own computer; no volunteer and nothing sent
+   out. The most conservative.
+2. Option 1 first; then the founder's voice through each service the owner authorises;
+   then volunteers, once the owner has settled R-1, R-2, R-5, R-6 and R-12 by the proposed
+   practices and confirmed R-7. R-3 and R-4 are designed out; R-8 goes to the consultation.
+3. Volunteers wait for the consultation (by 2027-02-28); the founder-only result is
+   reported as an interim.
+
+**Recommendation:** option 2, with R-3 and R-8 added to the Q-003/Q-007 question pack. It
+is the only path that fits "Run Step 1 alongside Stage A design where practical". Option 3
+is the safer choice if the owner would rather a lawyer saw the volunteer agreement first.
+
+**Resolution:** —
+
+### Q-023: The voice experiment plan — approach coverage, timetable and assumptions
+
+- **Kind:** Conflict, with assumptions
+- **Raised:** 2026-12-13 by ai-architect; logged by the main session
+- **Blocks:** approval of [voice-feasibility-plan.md](voice-feasibility-plan.md), and so
+  the start of Step 1. Nothing in Stage A.
+
+**Statement A** — the owner, 2026-12-13 (discovery-notes.md, section 2)
+> Evaluate the relevance of three architectural approaches: Managed voice AI assistants.
+> Native speech-to-speech models with function calling. Separate STT, LLM and TTS
+> pipelines. Consider Telnyx, OpenAI Realtime and Gemini Live among the candidates.
+
+**Statement B** — product-brief.md, section 16, D-19, Step 1 (the option the owner approved)
+> listening and timing tests that need no part of the product
+
+and, in the proposal's design, each recording "is passed through two or three speech
+services, using the services' own trial tools".
+
+**Why they conflict:** a test that turns a recording into a transcript measures the first
+stage of a separate pipeline. A speech-to-speech model does not work from a transcript,
+and a managed assistant is only approximated. Two of the three named candidates are
+therefore not exercised by Step 1 as approved, and a poor or a good transcription result
+could be misread as a result about them (plan section 9).
+
+**Options** (plan section 9):
+- A. Core Step 1 only, reported as evidence about recognition by transcript and nothing
+  else. No extra cost.
+- B. Add a listening check through the providers' own test screens, with no code, in the
+  founder's voice: about 2 founder hours and $5–$15 (ESTIMATE), with terms and a payment
+  card accepted at up to three providers. A first look, not a comparison.
+- C. Feed the recorded files to the speech-to-speech models by script. Rigorous, but it
+  needs code, and the owner would have to decide who writes it and under what rule.
+
+**Recommendation:** A now; decide on B after the founder's first pass; not C in Step 1.
+
+**Second tension — the consent gate against the timetable.** "Resolve … before collecting
+volunteer recordings", with the consultation due by 2027-02-28, against "Run Step 1
+alongside Stage A design where practical" and the proposal's two-week box. They fit only
+under Q-022's option 2, or with a founder-only interim result (option 3).
+
+**Assumptions for the owner to accept or change** (plan section 14): VA-1 every
+participant is an adult in California when recording; VA-2 three volunteers with the
+accents wanted can be found, and "per accent" is read as "per speaker"; VA-3 installing a
+free audio editor and free speech-recognition software on the founder's own computer is
+not building anything; VA-4 audio deleted within 30 days of the report, and within 7 days
+on request; VA-5 the call-shape, pause and repair figures stand until timed; VA-6 the
+16-hour box is unchanged because Claude prepares the materials; VA-7 the thresholds K2 to
+K6 and K11 are the architect's judgement and have no source.
+
+**Differences from the approved proposal** that approving the plan would accept: the
+telephone and noise conditions are made from the same recordings, not recorded separately;
+no volunteer is recorded on a phone call; the criteria are restated for what Step 1 can
+measure, with spoken complete-order accuracy, order integrity and the reply pause carried
+to Step 2; about 264 results are scored, not about 180; ten test dish names and three
+off-menu names are added as test vocabulary, not as menu items.
+
+**Resolution:** —
+
+### Q-024: The architecture draft's assumptions, and the timing of D-8
+
+- **Kind:** Assumption
+- **Raised:** 2026-12-13 by software-architect; logged by the main session
+- **Blocks:** nothing in the first pass. Each assumption blocks the document named beside
+  it if it is still open when that document is written.
+
+The assumptions are stated in [architecture.md](architecture.md), section 13. In the order
+in which an answer is needed:
+
+| ID | Assumption | Needed before | Options | Recommendation |
+|---|---|---|---|---|
+| AS-4 | The owner reads Python at least as comfortably as TypeScript. On the approved requirements alone, Python with FastAPI and TypeScript throughout are both sound; the owner's stated preference and learning objectives break the tie | The decision on ADR-0003 | (a) True: ADR-0003 as proposed. (b) Not true: TypeScript for the backend as well, and ADR-0005 and ADR-0006 are redrafted | The owner's to say |
+| D-8 | One restaurant or many (brief section 16), due "before the Stage A architecture is approved". Not needed for review groups 1 and 2; needed for the data model | Review group 3 | The brief's three options; it recommends 2 — operate one restaurant, build nothing that assumes there will only ever be one | Decide with group 3, as its own decision record |
+| AS-1 | Requirements section 10.7, opportunity 1: "No free-text field of any kind reaches an order until the allergy declaration, the flag and the staff review exist". Read literally this includes the diner's name, so first-slice orders carry an order number and no name or phone number; REQ-020 arrives in the next slice with allergy handling | The first slice's task plan | (a) As read: neither. (b) The name and phone number both join the first slice. (c) The phone number only — BR-030 makes it a 10-digit number, not free text — and the name later | (a): it is what the approved text says, it keeps REQ-020 whole, and it costs one slice of realism. Under (a) REQ-023.2 and REQ-060.2 are met only in part until the next slice |
+| AS-2 | NFR-033 says the product "shall not be reachable by anyone else", and its criterion 1 tests only networks "the founder does not control"; NFR-010.1 needs Safari on an iPhone, which cannot reach a loopback address. Proposed: loopback only by default, and for the phone check a mode switched on deliberately, only on a network with nothing but the founder's own devices on it — for example the iPhone's own hotspot | Section 8.3 of the architecture is completed (pass 2) | (a) As proposed. (b) The founder's home network is also allowed, as criterion 1 permits. (c) The iPhone check is made another way | (a): it satisfies both readings of NFR-033 |
+| AS-5, AS-6 | In the chat, a read-back's figures are produced by the ordering engine and not written by the model; and a confirmation also passes a fixed, non-AI test of the diner's reply (BR-051) | `ai-design.md` (group 4) | For `ai-architect` to confirm or replace | Accept both: they make REQ-050.2 and I-4 properties of the design, not rates |
+| AS-7 | A browser slows timers in a tab that is not in front, which threatens the five-second tolerances of REQ-063 and REQ-072. The approved criteria have no "tab in front" condition, and the glossary's "operational" is satisfied by a hidden tab — so the design must keep reminders and the overdue mark on time in a hidden tab | Group 3 (how changes reach open screens); milestone A4 | (a) The design keeps reminders on time in a hidden tab. (b) The owner changes the approved requirement so that "operational" means the dashboard is in front | (a) is the obligation as the requirements stand. (b) would be a change to an approved requirement and is put to the owner only if (a) proves costly, with that cost |
+| AS-3 | The founder's machine is a Mac | The foundations task | — | Confirm when convenient; it changes an install command only |
+
+**Resolution:** —

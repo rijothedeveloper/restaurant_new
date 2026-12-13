@@ -682,8 +682,8 @@ service is used; recording, consent and data-handling questions are resolved bef
 volunteer recording is collected or any audio is sent to a provider; no production voice
 infrastructure is implemented; and no conclusion about end-to-end voice ordering is drawn
 from isolated speech-recognition tests. The plan is
-[voice-feasibility-plan.md](voice-feasibility-plan.md), and for Step 1 it governs where
-it differs from the proposal below. The proposal as written: added on 2026-12-12 at the
+[voice-feasibility-plan.md](voice-feasibility-plan.md), a Draft until the owner approves
+it; once approved it governs Step 1 where it differs from the proposal below. The proposal as written: added on 2026-12-12 at the
 owner's direction, after approval: "Propose the experiment, effort, cost and success
 criteria before changing the approved scope." Nothing in the approved scope changes
 unless the owner decides D-19. Everything here is R, every number is provisional, and
