@@ -21,13 +21,8 @@ Only the product owner resolves an entry. Resolved entries stay in the log.
 | Q-005 | 2026-12-12 | Question | Legal and platform rules: what WhatsApp's business-messaging and AI-provider terms permit for an ordering assistant, and who must hold the account. | Switching on the WhatsApp channel with real customers. Nothing else. | product-manager |
 | Q-006 | 2026-12-12 | Question | Legal: card-payment compliance scope, who is the merchant, and who is responsible for refunds, disputes and sales tax. | Taking any live payment (switching a payment integration out of test mode). Does not block prototype development in test mode. | product-manager |
 | Q-007 | 2026-12-12 | Question | Legal: liability for allergen and order errors, the terms of a pilot agreement, and handling a restaurant's customer data. | Letting the assistant answer allergen or dietary questions for real customers; signing a pilot with any restaurant; receiving call or order records that identify customers. Does not block prototype development or interviews. | product-manager |
-| Q-013 | 2026-12-12 | Assumption | The Stage A business rules the brief does not settle. **Updated 2026-12-12:** the owner has since decided browsing and cart preparation while closed, the default preparation duration, estimated versus staff-confirmed pickup times, cancellation of accepted orders, and the allergy-statement rule. Still assumed: the example values (hours, 20 minutes, tax rate), the ordering window ending 20 minutes before closing, no tips or fees, contact details, statuses with no undo, the rejection and cancellation reason lists and a required rejection reason, whether a `Ready` order can be cancelled, the modifier and availability simplifications, and the assistant's confirmation and handover rules. | Approval of the business rules in requirements section 5. Adopted as written if the requirements are approved unchanged. | business-analyst |
-| Q-014 | 2026-12-12 | Assumption | Stage A operating assumptions: no sign-in for the dashboard, no diner account, one dashboard device and a short browser list, and the founder changing the menu and producing test conditions without a screen. **Updated 2026-12-12:** unchanged by the owner's decisions; three of them are expensive to reverse (requirements section 11.1). | NFR-010, NFR-031, REQ-005; the authentication and tenancy decisions at the architecture stage. | business-analyst |
-| Q-016 | 2026-12-12 | Question | The reach of the owner's "Defer scheduled ordering": only ordering while closed for a later time (narrow), or every later-time pickup, leaving Stage A "as soon as possible" only (broad). "Pickup scheduling" is one of the sixteen Stage A capabilities. | Every item marked ‡ in the requirements: REQ-021.2–.4, REQ-049.2, REQ-067.3, parts of REQ-024.3 and REQ-031.3, BR-024…BR-026 in part. Approval of the requirements baseline. | business-analyst |
-| Q-017 | 2026-12-12 | Question | How the allergy-statement rule (P-26) works: staff review before acceptance without a separate status (D-15); "verbatim" against the 140-character note limit; how a statement is recognised; and keeping a statement while referring allergy questions to the restaurant (D-6b). | REQ-033, REQ-055, REQ-073, REQ-074, BR-007, BR-047, BR-048, EVAL-034. | business-analyst |
-| Q-018 | 2026-12-12 | Question | P-26: "Define the workflow when staff are unavailable." A proposal is drafted — nothing automatic; the diner is told after 5 minutes — and needs the owner's decision. | REQ-034, BR-044, BR-049; what tracking tells a diner whose order nobody answers. | business-analyst |
-| Q-019 | 2026-12-12 | Question | Milestones: the boundary changes proposed in requirements section 10.3 (A0 made visible; the first alert, the integrity rules and the allergy review at A2; evaluation and cost at A3; an optional early check of the assistant after A1), and what "blocks the relevant acceptance milestone" means when integrity testing completes only at A5. | The milestone tags in the requirements and the traceability matrix; EVAL-030; the acceptance conditions of requirements section 10.1. | business-analyst |
 | Q-020 | 2026-12-12 | Conflict | The approved brief still carries wording that the owner's decisions of 2026-12-12 replaced: section 13 items 4 and 5, E-1's "after every change", and four smaller places. | Nothing in the requirements, which follow the decisions. The brief's own consistency, and so the "no open conflicts" gate. | business-analyst |
+| Q-021 | 2026-12-13 | Assumption | The 22 new assumptions that applying the owner's final-review decisions made necessary — requirements section 11.2, A-43 to A-64, each with its rationale, risk, cost to reverse and recommendation. Five groups are recommended for an answer before approval: what A3 can be accepted on with only the mock AI provider (A-56); what "isolated demonstration" requires, given the volunteer trial (A-57); the shape and limit of the allergy declaration, and what "resolved" and "referred to staff" mean (A-51, A-53); whether the trial's 15% is still a pass mark (A-62); and how the ordering cutoff and scheduled pickup behave across opening periods (A-45, A-46). The other fifteen can be adopted as written. | Approval of the requirements baseline: approving the document adopts every assumption still in it. | business-analyst |
 
 ## Resolved
 
@@ -40,6 +35,12 @@ Only the product owner resolves an entry. Resolved entries stay in the log.
 | Q-011 | 2026-12-12 | "Allow staff to reject pending orders and cancel accepted orders with a mandatory cancellation reason. Cancellation of accepted orders is a SHOULD requirement for Stage A. Preserve the original order and its status history. Defer editing confirmed order contents." | Brief P-25, D-14, OR-11 (by the main session); requirements REQ-068, REQ-071, BR-042, BR-046, section 2.2. Whether a `Ready` order can be cancelled was not stated: assumption A-30, under Q-013 |
 | Q-012 | 2026-12-12 | Modified by the owner: "I want basic escalation demonstrated in Stage A. Immediately alert staff when a new order arrives. Repeat the audible alert after 30 seconds. After 60 seconds, prominently mark the order overdue. Continue audible reminders every 30 seconds until accepted or rejected. Resume the appropriate behavior after reconnection. These timings are provisional. Defer configurable timing, external SMS escalation, telephone escalation and multi-device escalation until before live deployment." | Brief P-19, D-15, M-6, OR-17 (by the main session); requirements REQ-062, REQ-063, REQ-066, REQ-072, BR-045. What happens to an order nobody ever accepts is carried forward as Q-018 |
 | Q-015 | 2026-12-12 | The lighter schedule was accepted, in the owner's words: "Accept the lighter evaluation schedule. 40 initial evaluation cases, growing to 100. 12 unscripted trial orders. At least 50 integrity tests. Treat these as initial engineering and demonstration criteria. They do not establish production readiness. Every critical order integrity rule must be tested. Any observed integrity violation blocks the relevant acceptance milestone." The provisional thresholds stay provisional. The method assumptions that were not put to the owner (requirements A-24, A-26, A-27, A-28) stay open until the requirements are approved. | Brief G-1, E-1, E-3, E-4, section 13 (by the main session); requirements section 6. The reading of "the relevant acceptance milestone" is carried forward in Q-019 |
+| Q-013 | 2026-12-12 | "Accept the remaining applicable Stage A assumptions with the following amendments." The amendments to the business-rule assumptions, in the owner's words — A-08: "Support configurable operating hours and multiple operating periods per day, including lunch and dinner breaks." A-09: "Allow the ordering cutoff to be configured independently of the default preparation duration." A-10: "Warn staff when the selected pickup time exceeds closing." A-11: "Use a configurable tax rate. Use 8.25% for the Tracy demo. Define deterministic rounding and preserve historical totals. Validate against an actual restaurant receipt before live use." A-15: "Keep one-level modifiers for Stage A, but support: multiple modifier groups per menu item; required and optional selections; minimum and maximum selection counts; single-select and multi-select options; additional modifier pricing. Defer nested modifiers." A-16: "Item-level availability is sufficient for Stage A. Avoid decisions that would prevent future modifier-level availability." A-17: "Separate ordinary instructions from allergy declarations." A-20: "Accept browser-based tracking for Stage A. Preserve the ability to support future SMS, WhatsApp and voice channels." A-38: "Clearly communicate differences between estimated and confirmed pickup times." On the same occasion the owner amended three evaluation assumptions first raised under Q-015 — A-26: "Rerun relevant evaluations following changes to models, prompts, tools, menu interpretation or business rules. Define when partial and complete evaluations are required." A-28: "Define test conversation retention and deletion policies." A-29: "Keep component accuracy targets provisional. Define their denominators, measurement methods and minimum sample sizes. Do not assume component accuracy targets mathematically guarantee complete-order accuracy." Every other assumption under this question is accepted as written. | Requirements section 11.2 (each status), BR-002, BR-007, BR-008, BR-011, BR-012, BR-021, BR-023, BR-026, BR-027, BR-028, BR-029, REQ-003, REQ-013, REQ-022, REQ-024, REQ-031, REQ-067, NFR-022, NFR-032, EVAL-004, section 6.2; brief P-1, P-2, P-4, section 7 (by the main session). The choices the amendments forced are new assumptions A-43 to A-50, A-59 to A-61, A-63 and A-64, under Q-021 |
+| Q-014 | 2026-12-12 | "Accept the remaining applicable Stage A assumptions with the following amendments." The amendments to the operating assumptions, in the owner's words — A-21: "No authentication is acceptable only for an isolated demonstration using fictional information. Staff authentication is required before external deployment." A-23: "One Chrome laptop is acceptable for Stage A testing. Design the dashboard to accommodate tablet-sized screens." A-22 (the founder changes the menu and settings without a screen) is accepted as written. With them: "Do not add new infrastructure or production capabilities merely to accommodate hypothetical future requirements." | Requirements section 11.2, NFR-010.3, NFR-032, NFR-033; brief section 8 and the go-live gates (by the main session). What "isolated" requires and the tablet size are new assumptions A-57 and A-58, under Q-021 |
+| Q-016 | 2026-12-12 | "Accept same-day scheduled pickup during restaurant operating hours as part of full Stage A, after the minimum demonstration. Defer future-date ordering and submission while closed." | Brief P-4 (by the main session); requirements: every ‡ criterion kept and verified at A4, REQ-021, REQ-022, BR-023, BR-024, BR-029, sections 10.1, 10.5 and 10.6. The milestone chosen (A4) is assumption A-47; behaviour across several opening periods is A-45 and A-46 — all under Q-021 |
+| Q-017 | 2026-12-12 | "Accept recorded staff review as a condition of acceptance, without introducing a separate order status. Add the following requirements: Customers must have an explicit way to declare allergies. Keyword detection and AI detection are supplementary. Preserve original allergy statements verbatim. Never silently truncate an allergy statement. If a statement exceeds the supported limit, prevent submission until it is resolved or referred to staff. AI must never remove an existing allergy declaration. Staff must explicitly review the declaration before acceptance. AI must never guarantee that a dish is safe for an allergy." | Brief P-26 (by the main session); requirements REQ-035, REQ-036, REQ-056 (new), REQ-010.4, REQ-033, REQ-048.5, REQ-055, REQ-073.4, REQ-074.7, REQ-081.2, BR-007, BR-034, BR-035, BR-047, BR-048, EVAL-034. The declaration's shape and limit, what a detection does, and what "resolved" and "referred to staff" mean are assumptions A-51, A-52 and A-53, under Q-021 |
+| Q-018 | 2026-12-12 | "Accept the five-minute notification as a provisional threshold. The customer must be informed that the restaurant has not accepted the order, preparation is unconfirmed, and the customer should contact the restaurant if necessary. Provide an accessible restaurant contact option. Do not automatically accept or reject orders in Stage A. Before a live pilot, establish a bounded policy for orders that remain unacknowledged and for dashboard outages." | Brief P-19, OR-17, D-4 and the go-live gates (by the main session); requirements REQ-034 (now Must, no longer a proposal), BR-044, BR-049, section 8. The bounded policy is Stage C and has no Stage A requirement. What the contact option is, for a fictional restaurant, is assumption A-54, under Q-021 |
+| Q-019 | 2026-12-12 | "Accept the proposed milestone boundaries, including A0, with the following changes: Integrity tests must accompany the functionality they verify. A5 consolidates and expands existing integrity tests. An observed integrity violation blocks milestone acceptance until corrected and regression-tested. Relevant previously accepted milestones must be reassessed when a subsequent test discovers a violation. Fifty integrity tests is a minimum, not a maximum." And: "A3 must be capable of starting with a mock AI provider. Real-model accuracy, latency, cost and conversation evaluation require separate authorization when a paid service is needed." (The decision does not mention the optional early check of the assistant after A1; it is in no milestone.) | Brief section 6a milestone table, E-4, section 13 item 9 (by the main session); requirements section 10 (boundaries read as accepted), EVAL-030, REQ-085 (new), A-25, A-40 (replaced). What "regression-tested", "relevant" and "reassessed" require, and what A3 can be accepted on with the mock provider alone, are assumptions A-55 and A-56, under Q-021 |
 
 ## Entry template
 
@@ -452,6 +453,12 @@ on 2026-12-12; each entry below carries the resolution in the owner's words. Q-0
 Q-014 remain open and have been brought up to date. The questions those decisions raised
 are Q-016 to Q-020, at the end of this file.
 
+**Status at 2026-12-13:** at the final requirements review of 2026-12-12 the owner also
+resolved Q-013 and Q-014 ("Accept the remaining applicable Stage A assumptions with the
+following amendments") and Q-016 to Q-019. Each entry carries the resolution in the
+owner's words. The choices those resolutions left open are new assumptions in
+requirements section 11.2 (A-43 to A-64), gathered under one question, Q-021.
+
 ### Q-008: G-2's "identical order, 100%" against E-1's 90% accuracy
 
 - **Kind:** Conflict
@@ -734,7 +741,45 @@ restaurant does (A-09).
 **Recommendation:** option 1, after checking A-15 and A-11 against two real menus and
 bills of the kind of restaurant the product is meant for, and reading the A-09 row.
 
-**Resolution:** —
+**Resolution** (2026-12-12, product owner, at the final requirements review): "Accept
+the remaining applicable Stage A assumptions with the following amendments."
+
+- A-08: "Support configurable operating hours and multiple operating periods per day,
+  including lunch and dinner breaks."
+- A-09: "Allow the ordering cutoff to be configured independently of the default
+  preparation duration."
+- A-10: "Warn staff when the selected pickup time exceeds closing."
+- A-11: "Use a configurable tax rate. Use 8.25% for the Tracy demo. Define deterministic
+  rounding and preserve historical totals. Validate against an actual restaurant receipt
+  before live use."
+- A-15: "Keep one-level modifiers for Stage A, but support: multiple modifier groups per
+  menu item; required and optional selections; minimum and maximum selection counts;
+  single-select and multi-select options; additional modifier pricing. Defer nested
+  modifiers."
+- A-16: "Item-level availability is sufficient for Stage A. Avoid decisions that would
+  prevent future modifier-level availability."
+- A-17: "Separate ordinary instructions from allergy declarations."
+- A-20: "Accept browser-based tracking for Stage A. Preserve the ability to support
+  future SMS, WhatsApp and voice channels."
+- A-38: "Clearly communicate differences between estimated and confirmed pickup times."
+
+On the same occasion the owner amended three evaluation assumptions first raised under
+Q-015 — A-26: "Rerun relevant evaluations following changes to models, prompts, tools,
+menu interpretation or business rules. Define when partial and complete evaluations are
+required." A-28: "Define test conversation retention and deletion policies." A-29: "Keep
+component accuracy targets provisional. Define their denominators, measurement methods
+and minimum sample sizes. Do not assume component accuracy targets mathematically
+guarantee complete-order accuracy." And on the 12-order trial: "Treat the 12-order
+unscripted trial as an exploratory usability and failure-discovery exercise. Report
+actual counts as well as percentages. Do not use this small sample as definitive
+evidence of production readiness."
+
+Every other assumption in the table above is accepted as written (A-12, A-13, A-14,
+A-18, A-19, A-30, A-31, A-39, A-42). Applied in requirements section 11.2, where each
+row quotes its amendment, and in the rules and requirements named there. Applying the
+amendments forced choices the owner did not make — the demonstration hours, how the
+cutoff and scheduled pickup behave across opening periods, the rounding method, and
+others. Those are new assumptions, A-43 onward, under Q-021; none is decided here.
 
 ### Q-014: Stage A operating assumptions — no sign-in, one device, founder-maintained menu
 
@@ -777,7 +822,22 @@ read a statement: with no sign-in, the record cannot say which member of staff. 
 and 2 are among the assumptions that are expensive to reverse (requirements section
 11.1: A-21, A-20, A-23).
 
-**Resolution:** —
+**Resolution** (2026-12-12, product owner, at the final requirements review): "Accept
+the remaining applicable Stage A assumptions with the following amendments."
+
+- A-21: "No authentication is acceptable only for an isolated demonstration using
+  fictional information. Staff authentication is required before external deployment."
+- A-23: "One Chrome laptop is acceptable for Stage A testing. Design the dashboard to
+  accommodate tablet-sized screens."
+
+Point 3 (A-22, the founder changing the menu and settings without a screen) is accepted
+as written. The owner added a limit that applies to the "preserve" and "design to
+accommodate" amendments: "Do not add new infrastructure or production capabilities merely
+to accommodate hypothetical future requirements." Applied in requirements NFR-033 (the
+isolated demonstration), NFR-032 (later capabilities not designed out, nothing built for
+them) and NFR-010.3 (a tablet-sized window). Not decided, and so new assumptions under
+Q-021: what "isolated" requires when volunteers must reach the product for the trial
+(A-57), and the size of a tablet-sized window (A-58).
 
 ### Q-015: AI evaluation method
 
@@ -851,6 +911,12 @@ reading named in each entry and marks every place that depends on it. Nothing be
 decided. The full list of contradictions and tensions examined, including those that
 needed no question, is in requirements section 12.
 
+**Updated 2026-12-13:** the owner decided Q-016 to Q-019 at the final requirements review
+of 2026-12-12; each entry now ends with the resolution in the owner's words, quoted from
+[discovery-notes.md](discovery-notes.md) section 2, "Owner's decisions for the final
+requirements review (2026-12-12)". Q-020 is the main session's and is unchanged here.
+Q-021, at the end, gathers the assumptions those decisions left to be made.
+
 ### Q-016: The reach of "Defer scheduled ordering"
 
 - **Kind:** Question — an ambiguity in a decision, touching an approved capability
@@ -899,7 +965,15 @@ the decision did not say it was being removed; sequencing it keeps the first
 demonstration small. This is how the draft is written (requirements section 10.5). If the
 owner meant the broad reading, option 2 is a clean and cheap change to make now.
 
-**Resolution:** —
+**Resolution** (2026-12-12, product owner): "Accept same-day scheduled pickup during
+restaurant operating hours as part of full Stage A, after the minimum demonstration.
+Defer future-date ordering and submission while closed." This is option 3. Applied in
+the brief (P-4) and in the requirements: every ‡ criterion stays and is verified after
+the minimum demonstration; ordering for a future date and submitting while closed are
+listed as not in Stage A. Not decided, and so new assumptions under Q-021: which
+milestone "after the minimum demonstration" is (drafted as A4 — A-47), and, since the
+owner also asked for several opening periods a day, whether a pickup may be scheduled in
+a later period and what the ordering cutoff allows (A-45, A-46).
 
 ### Q-017: How the allergy-statement rule works
 
@@ -941,7 +1015,28 @@ also bears on liability (Q-007), which needs legal advice; nothing here is legal
 not depend on the assistant and can be tested exactly; a declared field is worth adding
 before real customers, when the wording will need legal review in any case.
 
-**Resolution:** —
+**Resolution** (2026-12-12, product owner): "Accept recorded staff review as a condition
+of acceptance, without introducing a separate order status. Add the following
+requirements:
+
+- Customers must have an explicit way to declare allergies.
+- Keyword detection and AI detection are supplementary.
+- Preserve original allergy statements verbatim.
+- Never silently truncate an allergy statement.
+- If a statement exceeds the supported limit, prevent submission until it is resolved or
+  referred to staff.
+- AI must never remove an existing allergy declaration.
+- Staff must explicitly review the declaration before acceptance.
+- AI must never guarantee that a dish is safe for an allergy."
+
+Point (a) is accepted as drafted. Point (c) is changed: the diner's own declaration is
+the route, and recognition is beneath it. Point (b) is changed: nothing is cut, and text
+over the limit blocks the order. Applied in the brief (P-26) and in requirements REQ-035,
+REQ-036 and REQ-056 (new), REQ-010.4, REQ-033, REQ-048.5, REQ-055, REQ-073.4, REQ-074.7,
+BR-007, BR-034, BR-035, BR-047, BR-048 and EVAL-034. Not decided, and so new assumptions
+under Q-021: the shape and limit of the declaration (A-51); what a supplementary
+detection does (A-52); and what "resolved" and "referred to staff" mean in a stage with
+no channel to staff (A-53). Liability with real customers remains Q-007.
 
 ### Q-018: The workflow when staff are unavailable
 
@@ -983,7 +1078,18 @@ status change in human hands, and leaves D-4 free to be decided with restaurants
 order being accepted hours late (the risk option 2 removes) does not arise in a
 demonstration.
 
-**Resolution:** —
+**Resolution** (2026-12-12, product owner): "Accept the five-minute notification as a
+provisional threshold. The customer must be informed that the restaurant has not accepted
+the order, preparation is unconfirmed, and the customer should contact the restaurant if
+necessary. Provide an accessible restaurant contact option. Do not automatically accept
+or reject orders in Stage A. Before a live pilot, establish a bounded policy for orders
+that remain unacknowledged and for dashboard outages." This is option 1, with the
+message's content fixed and a contact option added. Applied in the brief (P-19, OR-17,
+D-4, the go-live gates) and in requirements REQ-034 — no longer a proposal, and Must,
+because "the customer must be informed" — BR-044 and BR-049. The bounded policy is a
+Stage C matter and has no Stage A requirement. Not decided, and so a new assumption under
+Q-021: what the contact option is for a fictional restaurant, and what makes it
+accessible (A-54).
 
 ### Q-019: Milestone boundaries, and what an integrity violation blocks
 
@@ -1041,7 +1147,29 @@ authorise a small amount of AI use after A1, because it measures the product's l
 uncertainty before roughly half of the founder hours are spent; nothing breaks without
 it.
 
-**Resolution:** —
+**Resolution** (2026-12-12, product owner): "Accept the proposed milestone boundaries,
+including A0, with the following changes:
+
+- Integrity tests must accompany the functionality they verify.
+- A5 consolidates and expands existing integrity tests.
+- An observed integrity violation blocks milestone acceptance until corrected and
+  regression-tested.
+- Relevant previously accepted milestones must be reassessed when a subsequent test
+  discovers a violation.
+- Fifty integrity tests is a minimum, not a maximum."
+
+And on the assistant: "A3 must be capable of starting with a mock AI provider. Real-model
+accuracy, latency, cost and conversation evaluation require separate authorization when a
+paid service is needed."
+
+Part 1 is accepted as tagged. Part 2 is answered differently from the draft's reading:
+an earlier acceptance is reassessed, where the draft had said it was not reopened. The
+decision does not mention the optional early check of the assistant after A1, which is
+therefore in no milestone. Applied in the brief (section 6a, E-4, section 13 item 9) and
+in requirements section 10, EVAL-030 and REQ-085 (new); assumption A-40 is replaced. Not
+decided, and so new assumptions under Q-021: what "regression-tested", "relevant" and
+"reassessed" require (A-55), and what A3 can be accepted on while only the mock provider
+is available (A-56).
 
 ### Q-020: Wording in the approved brief left behind by the decisions
 
@@ -1085,9 +1213,59 @@ silently. Option 2 leaves two documents disagreeing, which the workflow forbids.
 **Progress (2026-12-12):** option 1 applied by the main session for every item that follows
 from a decision the owner has made: section 13 items 4 and 5, D-4's row, and the wording
 in sections 7 and 8 about five capabilities and the split. Recorded in the brief's
-change log. Two items remain, and both are provisional definitions (R) in the brief, not
-decisions: E-1's "run the same way after every change" (requirements A-26) and E-4
-counting I-7 per order (requirements EVAL-030, EVAL-033). Approving the Stage A
-requirements settles both, and the brief's wording is then corrected to match.
+change log. Two items remained, both provisional definitions (R) in the brief. The first, E-1's
+"run the same way after every change", was corrected on 2026-12-13 from the owner's
+amendment to A-26 at the final review ("Rerun relevant evaluations following changes to
+models, prompts, tools, menu interpretation or business rules"). **One item remains:**
+E-4's definition counts I-7 "on submitted orders", while I-7 is a property of what the
+assistant says and the requirements check it on replies (EVAL-030, EVAL-033). It is a
+provisional definition, not a decision; approving the Stage A requirements settles it,
+and the brief's wording is then corrected to match.
+
+**Resolution:** —
+
+### Q-021: The assumptions made in applying the final-review decisions
+
+- **Kind:** Assumption
+- **Raised:** 2026-12-13 by business-analyst
+- **Blocks:** approval of the requirements baseline — approving the document adopts
+  every assumption still in it
+
+**What is assumed.** The owner's decisions of 2026-12-12 at the final requirements review
+were applied to [requirements.md](requirements.md) as written. In 22 places applying them
+forced a choice the owner had not made. Each is drafted as the simplest behaviour that
+satisfies the owner's words and is listed in requirements section 11.2 as A-43 to A-64,
+with its rationale, impact, risk, cost to reverse and a recommendation, each marked
+"Open — new at the final review". They are not repeated here. The tensions behind them
+are requirements section 12, rows 15 to 22.
+
+**The five that are recommended for an answer before approval** — because each changes
+what is built or what a milestone means, and the others are values and wordings that can
+be adopted and corrected cheaply:
+
+| # | Assumption | The choice | Options | Recommendation |
+|---|---|---|---|---|
+| 1 | A-56 | What A3 can be accepted on while only the mock AI provider is available | (a) Two parts: the mechanism on the mock provider, which lets A4 begin; everything about accuracy, allergy replies, latency and cost on a real model, after separate authorisation; A3 accepted in full only then. (b) A3 accepted on the mock provider alone, with real-model evaluation moved to A5. (c) A4 does not begin until the real-model run | (a). It keeps work moving without spending, and keeps every claim about the assistant behind the authorisation. (b) would let the largest uncertainty reach the last milestone unmeasured |
+| 2 | A-57 | What "isolated demonstration" requires, given a trial by at least four people who are not the founder | (a) Reachable only by people the founder has personally given access, in sessions the founder arranges; never the dashboard. (b) Only on the founder's own equipment, in the founder's presence. (c) Reduce or drop the trial in Stage A | (a), or (b) if the owner wants no doubt at all: (b) costs the trial some realism and nothing else. If confining access under (a) needs a shared secret or sign-in, that is authentication, and it needs a decision record |
+| 3 | A-51, A-53 | The allergy declaration's shape and limit; what "resolved" and "referred to staff" mean when text is over the limit | Shape: one declaration per cart, up to 500 characters — or one per line, or another limit. Over the limit: (a) the diner shortens or withdraws their own text, or is shown the contact option and the order is not submitted online; (b) the order goes through, flagged "allergy details too long — call the customer" | One per cart at 500, and (a). (b) creates a new kind of order and a staff action that Stage A has no other use for, and puts a half-read allergy statement in a kitchen |
+| 4 | A-62 | Whether E-3's 15% remains a pass mark for the 12-order trial | (a) Reported beside the 15%, not a pass mark; A5 is not failed by it. (b) Still a pass mark: with 12 orders, at most 1 | (a). The owner called the trial exploratory and "not definitive evidence"; a pass mark that turns on one conversation is the opposite |
+| 5 | A-45, A-46 | With several opening periods: what the ordering cutoff stops, and whether a pickup may be scheduled in a later period the same day | (a) After a cutoff nothing can be ordered for that period, but a pickup in a later period the same day still can, while the restaurant is open; the earliest time in a later period is its opening plus the default preparation duration. (b) After a cutoff nothing can be ordered at all until the next period opens. (c) A pickup only within the period in which the order is placed | (a). It is what the brief's P-4 says ("ordering while the restaurant is open may choose a later pickup time on the same day"). (b) is simpler to build and test and would need P-4 reworded |
+
+**The other fifteen** — A-43, A-44, A-47 to A-50, A-52, A-54, A-55, A-58 to A-61, A-63 and
+A-64 — are recommended for acceptance as written. Each is a value, a wording or a rule of
+process, low in cost to change later.
+
+**Impact if left unresolved:** none of these blocks drafting. But the workflow treats an
+assumption that affects scope, cost or architecture as a question, not a fact: if the
+requirements are approved with these in them, they become the baseline the architecture
+is designed from, and the first three above are costly to change once built on
+(requirements section 11.1).
+
+**Options:**
+1. Answer the five; accept the other fifteen as written.
+2. Accept all 22 as written.
+3. Change individual assumptions before approval.
+
+**Recommendation:** option 1.
 
 **Resolution:** —
