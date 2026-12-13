@@ -21,7 +21,6 @@ Only the product owner resolves an entry. Resolved entries stay in the log.
 | Q-005 | 2026-12-12 | Question | Legal and platform rules: what WhatsApp's business-messaging and AI-provider terms permit for an ordering assistant, and who must hold the account. | Switching on the WhatsApp channel with real customers. Nothing else. | product-manager |
 | Q-006 | 2026-12-12 | Question | Legal: card-payment compliance scope, who is the merchant, and who is responsible for refunds, disputes and sales tax. | Taking any live payment (switching a payment integration out of test mode). Does not block prototype development in test mode. | product-manager |
 | Q-007 | 2026-12-12 | Question | Legal: liability for allergen and order errors, the terms of a pilot agreement, and handling a restaurant's customer data. | Letting the assistant answer allergen or dietary questions for real customers; signing a pilot with any restaurant; receiving call or order records that identify customers. Does not block prototype development or interviews. | product-manager |
-| Q-020 | 2026-12-12 | Conflict | Wording in the approved brief left behind by the owner's decisions. Corrected on 2026-12-12 and 2026-12-13 except one item: E-4's definition counts I-7 "on submitted orders", while the requirements check I-7 on the assistant's replies. | Nothing in the requirements, which follow the decisions. The brief's own consistency, and so the "no open conflicts" gate. | business-analyst |
 
 ## Resolved
 
@@ -41,6 +40,7 @@ Only the product owner resolves an entry. Resolved entries stay in the log.
 | Q-018 | 2026-12-12 | "Accept the five-minute notification as a provisional threshold. The customer must be informed that the restaurant has not accepted the order, preparation is unconfirmed, and the customer should contact the restaurant if necessary. Provide an accessible restaurant contact option. Do not automatically accept or reject orders in Stage A. Before a live pilot, establish a bounded policy for orders that remain unacknowledged and for dashboard outages." | Brief P-19, OR-17, D-4 and the go-live gates (by the main session); requirements REQ-034 (now Must, no longer a proposal), BR-044, BR-049, section 8. The bounded policy is Stage C and has no Stage A requirement. What the contact option is, for a fictional restaurant, is assumption A-54, under Q-021 |
 | Q-019 | 2026-12-12 | "Accept the proposed milestone boundaries, including A0, with the following changes: Integrity tests must accompany the functionality they verify. A5 consolidates and expands existing integrity tests. An observed integrity violation blocks milestone acceptance until corrected and regression-tested. Relevant previously accepted milestones must be reassessed when a subsequent test discovers a violation. Fifty integrity tests is a minimum, not a maximum." And: "A3 must be capable of starting with a mock AI provider. Real-model accuracy, latency, cost and conversation evaluation require separate authorization when a paid service is needed." (The decision does not mention the optional early check of the assistant after A1; it is in no milestone.) | Brief section 6a milestone table, E-4, section 13 item 9 (by the main session); requirements section 10 (boundaries read as accepted), EVAL-030, REQ-085 (new), A-25, A-40 (replaced). What "regression-tested", "relevant" and "reassessed" require, and what A3 can be accepted on with the mock provider alone, are assumptions A-55 and A-56, under Q-021 |
 | Q-021 | 2026-12-13 | "Accept all five" — the owner's answer to the five recommendations put by the main session: (1) A3 is accepted in two parts, the mechanism on the mock AI provider and then real-model evaluation after authorisation; (2) an isolated demonstration means the founder's own devices, in person — the stricter of the two readings; (3) one allergy declaration per order of up to 500 characters, an over-limit statement blocks online submission, and ingredient questions get the referral; (4) the Chrome laptop is the dashboard's test device and the diner site is still checked on an iPhone; (5) the other new assumptions are accepted as written, including the trial's 15% not being a pass mark and a later-period pickup after a cutoff. | Requirements: NFR-033, glossary, section 11.2 statuses A-43 to A-69, section 12 rows 15 to 24. Brief: P-8, P-26, the A3 milestone row, E-3, section 13 item 3, section 8, the go-live gates (by the main session) |
+| Q-020 | 2026-12-13 | Resolved when the owner approved the Stage A requirements ("Approve"), having been told the brief's last stale definition would then be corrected: E-4 now counts I-1 to I-4 on submitted orders and I-7 on the assistant's replies. The other items had been corrected on 2026-12-12 and 2026-12-13 from decisions the owner had already made. | Brief: section 7 (E-4), change log. Requirements: EVAL-030 and section 12 row 14 now say resolved |
 
 ## Entry template
 
@@ -459,9 +459,9 @@ following amendments") and Q-016 to Q-019. Each entry carries the resolution in 
 owner's words. The choices those resolutions left open are new assumptions in
 requirements section 11.2 (A-43 to A-64; A-65 to A-69 were added the same day, from the
 independent verification of the requirements), gathered under one question, Q-021. Later on
-2026-12-13 the owner resolved Q-021 ("Accept all five"). Open now: Q-002 to Q-007, the
-legal questions, none of which blocks Stage A; and Q-020, one definition in the brief,
-corrected when the requirements are approved.
+2026-12-13 the owner resolved Q-021 ("Accept all five"). The owner then approved
+the Stage A requirements ("Approve"), which resolved Q-020. Open now: Q-002 to Q-007, the
+legal questions, none of which blocks Stage A.
 
 ### Q-008: G-2's "identical order, 100%" against E-1's 90% accuracy
 
@@ -1234,7 +1234,7 @@ assistant says and the requirements check it on replies (EVAL-030, EVAL-033). It
 provisional definition, not a decision; approving the Stage A requirements settles it,
 and the brief's wording is then corrected to match.
 
-**Resolution:** —
+**Resolution:** resolved 2026-12-13. The owner approved the Stage A requirements ("Approve") after being told that on approval the brief's E-4 definition would be corrected to match them. E-4 in the brief now reads as two counts — I-1 to I-4 on submitted orders, I-7 on the assistant's replies — and the brief's change log records it. No stale wording from the decisions remains in the brief.
 
 ### Q-021: The assumptions made in applying the final-review decisions
 

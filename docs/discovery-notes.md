@@ -1290,6 +1290,27 @@ above. Recorded in requirements section 11.2 (A-43 to A-69) and in Q-021. Not de
 this answer: approval of the requirements document, D-19, any paid service, any
 architecture decision.
 
+### Owner's approval of the Stage A requirements (2026-12-13)
+
+Given after the five answers above had been applied and the document presented for
+approval. The question as put to the owner: "Do you approve the Stage A requirements in
+docs/requirements.md as the baseline?" It was put with these statements: approval sets
+the Stage A requirements as the baseline, with the provisional numbers adopted as targets
+for Stage A; it does not authorise any paid service, architecture or technology decision,
+implementation task, application code, or remote publication; and on approval the main
+session would mark the document Approved, correct the brief's E-4 definition, update the
+document index, present D-19 as a separate decision, and ask for the Q-007 dates.
+
+The owner's answer, in full:
+
+> Approve
+
+**How this is classified.** OWNER-CONFIRMED: approval of `docs/requirements.md` as the
+Stage A requirements baseline, and with it the correction of the brief's E-4 definition
+(Q-020). Not decided by this answer: D-19; the Q-007 dates; any paid service; any
+architecture or technology decision; any implementation; any production or real-world
+action.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

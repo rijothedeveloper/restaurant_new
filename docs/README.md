@@ -14,8 +14,8 @@ created, approved, and changed is described in [workflow.md](workflow.md).
 | [decisions/](decisions/) | Architecture decision records | `software-architect` | — |
 | [discovery-notes.md](discovery-notes.md) | Working record of discovery: the owner's inputs verbatim, interview answers, research. Input to the brief, never authoritative | `product-manager` | Live |
 | [customer-discovery-kit.md](customer-discovery-kit.md) | What the owner takes to restaurants: interview guide, qualification criteria, data requests, pilot terms | `product-manager` | Draft |
-| [product-brief.md](product-brief.md) | Vision, users, goals, the four stages and their scope, success measures, outstanding decisions | `product-manager` | Approved 2026-12-12 |
-| [requirements.md](requirements.md) | Functional and non-functional requirements, business rules and AI evaluation criteria, with acceptance criteria. Stage A only so far | `business-analyst` | Draft — Stage A awaiting owner review |
+| [product-brief.md](product-brief.md) | Vision, users, goals, the four stages and their scope, success measures, outstanding decisions | `product-manager` | Approved 2026-12-12; last changed, with the owner's approval, 2026-12-13 |
+| [requirements.md](requirements.md) | Functional and non-functional requirements, business rules and AI evaluation criteria, with acceptance criteria. Stage A only so far | `business-analyst` | Approved 2026-12-13 (Stage A) |
 | `architecture.md` | Components, stack, deployment, security, cross-cutting concerns | `software-architect` | Not started |
 | `api.md` | API contracts | `software-architect` | Not started |
 | `data-model.md` | Entities, schema, constraints, tenancy, data handling | `database-architect` | Not started |

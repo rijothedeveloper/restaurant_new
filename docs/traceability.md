@@ -10,8 +10,8 @@ row is scope creep. Both must be raised with the product owner.
 ## Requirements → tasks → reviews
 
 **Stage A.** The rows below come from [requirements.md](requirements.md), which is
-`Draft` (revised 2026-12-13) and not yet approved: no task may cite a requirement until
-it is. Business rules (`BR-###`) and AI evaluation criteria (`EVAL-###`) are numbering
+`Approved` (product owner, 2026-12-13). No task exists yet: tasks are written at task
+planning, a slice at a time, after the design that slice depends on is approved. Business rules (`BR-###`) and AI evaluation criteria (`EVAL-###`) are numbering
 series internal to that document; they have no rows of their own and are reached through
 the requirements that cite them (the evaluation criteria through REQ-080 to REQ-083).
 
@@ -139,7 +139,7 @@ Example row, for format only:
 
 | Date | Item | Kind | Raised with owner | Resolution |
 |---|---|---|---|---|
-| 2026-12-12 | All 82 Stage A requirements (65 REQ, 17 NFR; 76 before the final review of 2026-12-12) have no task | Gap — expected: the requirements are Draft and task planning has not begun | Returned to the main session 2026-12-12 | Open until the slices are planned |
+| 2026-12-12 | All 82 Stage A requirements (65 REQ, 17 NFR; 76 before the final review of 2026-12-12) have no task | Gap — expected: the requirements were approved on 2026-12-13; design and task planning have not begun | Returned to the main session 2026-12-12 | Open until the slices are planned |
 | 2026-12-12 | Brief §13 Stage A item 6, "founder hours against plan" — no requirement | Approved item with no requirement: a project log, not a property of the product | Returned to the main session 2026-12-12; requirements §9 | Requirements §10.4 now gives the plan to log against |
 | 2026-12-12 | D-2 simulated online payment; D-14 "require staff intervention" beyond rejection; D-15 "configurable alerts and escalation" — no baseline requirement | Approved decisions not yet met by the baseline, pending the owner | Q-010, Q-011, Q-012 | Decided by the owner 2026-12-12: D-2 deferred (REQ-100…REQ-107, priority Later); D-14 met by REQ-068 and REQ-071; D-15 met by REQ-062, REQ-063, REQ-072 and REQ-066 (P-19), configurable and external escalation deferred |
 | 2026-12-12 | REQ-005, REQ-015, REQ-070, NFR-020.1, NFR-023, NFR-031, and the allergy notice in BR-007 — no approved capability names them | Scope beyond the approved items; each justified in requirements §9, REQ-015, REQ-070 and NFR-023 marked removable | Returned to the main session 2026-12-12 | — |
@@ -148,4 +148,4 @@ Example row, for format only:
 | 2026-12-12 | REQ-034 (proposal), REQ-064, and the listed-term recognition of allergy statements (BR-047) — no approved capability names them | Scope beyond the approved items; each justified in requirements §9 | Q-018, Q-017 | REQ-034: decided 2026-12-12, no longer beyond scope. Listed-term recognition: kept as supplementary to the explicit declaration (Q-017, decided 2026-12-12). REQ-064: unchanged |
 | 2026-12-12 | A0 — the Stage A design documents, decision records, repository and automated checks — has no requirement and so no row | Work with no product requirement: it comes from the workflow, not from a capability. Not scope creep, but it must be visible in the plan | Q-019; requirements §10.1 and §10.3 | A0 accepted by the owner 2026-12-12 (Q-019). It now holds one requirement, NFR-032, checked by reading the design |
 | 2026-12-13 | REQ-085, NFR-032, NFR-033 — requirements on how Stage A is tested, designed and run, not on what a diner or staff member can do | Not scope creep: each states a condition the owner set on 2026-12-12 (mock AI provider; later capabilities not designed out; isolated demonstration). NFR-032 forbids building anything for the later capabilities, so a task citing only NFR-032 would itself be scope creep | Returned to the main session 2026-12-13 | — |
-| 2026-12-13 | NFR-006 and NFR-015 (both Should) — no approved capability names them; found by the independent verification | Scope beyond the approved items; each justified in requirements §9 and marked removable | Returned to the main session 2026-12-13 | — |
+| 2026-12-13 | NFR-006 and NFR-015 (both Should) — no approved capability names them; found by the independent verification | Scope beyond the approved items; each justified in requirements §9 and marked removable | Returned to the main session 2026-12-13; shown to the owner at the final review as going beyond the brief | Approved with the requirements, 2026-12-13 |
