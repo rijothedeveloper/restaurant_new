@@ -1311,6 +1311,213 @@ Stage A requirements baseline, and with it the correction of the brief's E-4 def
 architecture or technology decision; any implementation; any production or real-world
 action.
 
+### Owner's decisions on D-19, Q-007 and the start of Stage A design (2026-12-13)
+
+Given after the requirements were approved, in answer to three recommendations put by the
+main session: D-19 option 3 with Step 1 only for now; the Q-007 dates as proposed; and
+starting the Stage A design drafts. The owner's message, in full:
+
+> I accept all three recommendations with the following
+> directions.
+>
+> 1. D-19 — VOICE FEASIBILITY
+>
+> Approve Option 3, Step 1 only.
+>
+> Run Step 1 alongside Stage A design where practical.
+> Step 2 remains pending separate approval after the real-model
+> typed conversation evaluation has passed.
+>
+> Prepare an experiment plan covering:
+>
+> - Indian dish-name recognition.
+> - Similar-sounding menu items.
+> - Different English accents, including Indian accents.
+> - Quantities and modifiers.
+> - Customer corrections.
+> - Background noise.
+> - Natural speech, hesitation and interruptions.
+> - Telephone-quality audio.
+> - Estimated conversation duration.
+> - Estimated cost per minute and completed order.
+>
+> Distinguish between transcription accuracy, menu-item
+> recognition accuracy and complete-order accuracy.
+>
+> Define the test dataset, scoring method, success criteria,
+> failure criteria and limitations before execution.
+>
+> Avoid drawing conclusions about end-to-end voice ordering
+> from isolated speech recognition tests.
+>
+> Evaluate the relevance of three architectural approaches:
+>
+> - Managed voice AI assistants.
+> - Native speech-to-speech models with function calling.
+> - Separate STT, LLM and TTS pipelines.
+>
+> Consider Telnyx, OpenAI Realtime and Gemini Live among
+> the candidates.
+>
+> Do not implement production voice infrastructure.
+>
+> The proposed Step 1 budget is not spending authorization.
+> Present named providers, current pricing, data-handling
+> terms and expected expenditure before using paid services.
+>
+> Resolve applicable recording, consent and data-handling
+> questions before collecting volunteer recordings or
+> transmitting audio to external providers.
+>
+> 2. Q-007 — LEGAL CONSULTATION
+>
+> Accept the proposed timeline.
+>
+> - January 15, 2027: budget and consultation scope.
+> - January 31, 2027: question pack and lawyer selection.
+> - February 28, 2027: consultation completed, or earlier
+>   if pilot discussions require it.
+> - Within two weeks after consultation: review the pilot
+>   outline and close resolved questions.
+>
+> Include Q-003 in the consultation scope and evaluate
+> including Q-006 if commercially reasonable.
+>
+> Bring forward any recording-related questions that affect
+> the voice feasibility experiment.
+>
+> No legal expenditure or external communication is
+> authorized by this decision.
+>
+> 3. STAGE A DESIGN
+>
+> Authorize the preparation of Stage A design drafts.
+>
+> Cover the complete Stage A architecture at a high level
+> and the first end-to-end implementation slice in detail.
+>
+> The first slice should demonstrate:
+>
+> Menu → Cart → Validation → Order submission →
+> Restaurant dashboard → Staff acknowledgement.
+>
+> Prepare the following design documents in a logical order:
+>
+> - System architecture.
+> - Component responsibilities and boundaries.
+> - Data model and state machines.
+> - API contracts.
+> - AI conversation and tool-calling design.
+> - Order integrity and concurrency design.
+> - Error handling and recovery.
+> - Security and data-handling design.
+> - Testing and evaluation strategy.
+> - Local development and future deployment approach.
+>
+> Keep documentation proportional to Stage A.
+>
+> ARCHITECTURE PRINCIPLES
+>
+> Evaluate a modular monolith with a shared deterministic
+> ordering engine and channel-specific adapters as a candidate.
+>
+> All future ordering channels should be capable of using
+> the same underlying business rules.
+>
+> AI must interpret customer intent, while deterministic
+> application logic controls prices, availability, validation,
+> order creation and state transitions.
+>
+> Avoid premature microservices, distributed infrastructure,
+> unnecessary abstraction and speculative future features.
+>
+> Preserve the approved Stage A isolation requirements.
+>
+> TECHNOLOGY EVALUATION
+>
+> My preferred technologies for evaluation include:
+>
+> - Python and FastAPI
+> - PostgreSQL
+> - Native SQL and asyncpg
+> - Pydantic
+> - Next.js and TypeScript
+> - Native AI function calling
+> - LangGraph where justified
+> - Rust where justified
+> - Firebase Authentication
+> - Google Cloud
+> - Docker
+> - Terraform
+> - OpenTelemetry
+> - Telnyx
+> - OpenAI and Gemini
+>
+> These are candidates, not approved technology decisions.
+>
+> Challenge my preferences when simpler or commercially
+> stronger alternatives exist.
+>
+> For every significant architectural decision, provide:
+>
+> - Decision and problem being solved.
+> - Recommended approach.
+> - Simpler alternative.
+> - Other credible alternatives.
+> - Advantages and disadvantages.
+> - Development and operational complexity.
+> - Estimated costs.
+> - Learning value.
+> - Vendor lock-in and reversibility.
+> - Consequences for future voice and messaging channels.
+> - Recommendation and justification.
+>
+> My learning objectives include AI engineering, software
+> engineering, cloud engineering, platform engineering
+> and SRE.
+>
+> Learning value may influence a decision when the competing
+> alternatives are independently reasonable.
+>
+> EXPLAIN AS WE PROGRESS
+>
+> I am building this product both as a commercial business
+> and as a practical engineering learning project.
+>
+> For major design decisions, explain:
+>
+> - What problem the technology solves.
+> - How it works.
+> - Why it is appropriate here.
+> - What would happen without it.
+> - When we would outgrow the simpler solution.
+>
+> Use diagrams and concrete restaurant-ordering examples
+> where helpful.
+>
+> WORKFLOW
+>
+> Begin with the system architecture and proposed technology
+> decision records.
+>
+> Present related decisions in manageable groups for review.
+> Avoid producing every detailed design document before
+> the foundational architectural decisions are accepted.
+>
+> Preserve the approved requirements baseline.
+>
+> No paid services, application implementation, production
+> infrastructure, remote repository publication or final
+> technology decisions are authorized at this stage.
+
+**How this is classified.**
+
+| Item | What the owner decided (OWNER-CONFIRMED) | Not decided |
+|---|---|---|
+| D-19 | Option 3, Step 1 only, alongside Stage A design where practical. An experiment plan is prepared first, covering the ten listed topics, with dataset, scoring, success and failure criteria and limitations defined before execution. | Step 2 — pending separate approval after the real-model typed-conversation evaluation has passed. Any spending: the Step 1 budget is not a spending authorisation. Any voice architecture or supplier. Collection of recordings or sending audio to a provider, until the recording, consent and data-handling questions are resolved. |
+| Q-007 | The timeline: 2027-01-15, 2027-01-31, 2027-02-28 (or earlier if pilot discussions require it), then within two weeks. Q-003 is in the consultation's scope; Q-006 is to be evaluated for inclusion if commercially reasonable; recording-related questions that affect the voice experiment are brought forward. | Any legal expenditure or external communication. The budget ceiling. The choice of lawyer. |
+| Stage A design | Preparation of design drafts is authorised: the whole of Stage A at a high level, the first slice (menu → cart → validation → order submission → restaurant dashboard → staff acknowledgement) in detail, beginning with the system architecture and proposed decision records, presented in manageable groups. The architecture principles and the eleven items every significant decision record provides. | Every technology: the listed technologies are "candidates, not approved technology decisions". Any paid service, application implementation, production infrastructure, remote repository publication or final technology decision. |
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

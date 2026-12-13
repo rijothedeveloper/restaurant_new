@@ -220,6 +220,14 @@ stage, the assistant says at the outset that it is automated, and no real custom
 audio or conversation is kept. If Pilot A is chosen (D-17), items 2 to 4 are still
 needed before website chat goes live.
 
+**Owner's direction (2026-12-13):** "Include Q-003 in the consultation scope" of the
+Q-007 consultation, and "bring forward any recording-related questions that affect the
+voice feasibility experiment" (D-19, Step 1). Those questions — the consent of volunteers
+to be recorded, recordings made over a phone call, and sending recorded speech to outside
+providers — are set out in the experiment plan,
+[voice-feasibility-plan.md](voice-feasibility-plan.md), and must be resolved before any
+recording is collected or any audio is sent to a provider.
+
 **Blocks the current stage:** no.
 
 **Latest decision point:** before a pilot containing voice or live website chat is
@@ -435,6 +443,16 @@ brief; each step below that spends money needs the owner's authorisation.
 
 If a step slips, discovery interviews and prototype development continue; only pilot
 recruitment waits.
+
+**Owner's decision (2026-12-13):** "Accept the proposed timeline. January 15, 2027: budget
+and consultation scope. January 31, 2027: question pack and lawyer selection. February 28,
+2027: consultation completed, or earlier if pilot discussions require it. Within two weeks
+after consultation: review the pilot outline and close resolved questions. Include Q-003
+in the consultation scope and evaluate including Q-006 if commercially reasonable. Bring
+forward any recording-related questions that affect the voice feasibility experiment. No
+legal expenditure or external communication is authorized by this decision." The dates
+in the table above are therefore the accepted dates. The question itself stays open until
+the consultation is held and its answer recorded here.
 
 **Next step:** the owner confirms or changes the dates above.
 
