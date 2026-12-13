@@ -377,9 +377,9 @@ Stage A also demonstrates basic escalation (P-19), cancellation of an accepted o
 with a mandatory reason (P-25, Should), and the allergy flag with staff review before
 acceptance (P-26). These add to the five capabilities confirmed earlier for the first
 demonstration; configurable timing and SMS, telephone and multi-device escalation stay
-before live deployment. Stage A is tested on one Chrome laptop, and the dashboard is
-designed to accommodate tablet-sized screens (OC, 2026-12-12); support across mobile,
-tablet and desktop browsers remains M-7.
+before live deployment. On the test device the owner said (OC, 2026-12-12): "One Chrome
+laptop is acceptable for Stage A testing. Design the dashboard to accommodate
+tablet-sized screens." Support across mobile, tablet and desktop browsers remains M-7.
 
 | # | Capability the owner lists | ID | Stage |
 |---|---|---|---|
