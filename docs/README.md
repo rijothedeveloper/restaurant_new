@@ -17,9 +17,9 @@ created, approved, and changed is described in [workflow.md](workflow.md).
 | [product-brief.md](product-brief.md) | Vision, users, goals, the four stages and their scope, success measures, outstanding decisions | `product-manager` | Approved 2026-12-12; last changed, with the owner's approval, 2026-12-13 |
 | [requirements.md](requirements.md) | Functional and non-functional requirements, business rules and AI evaluation criteria, with acceptance criteria. Stage A only so far | `business-analyst` | Approved 2026-12-13 (Stage A) |
 | [voice-feasibility-plan.md](voice-feasibility-plan.md) | Plan for Step 1 of the voice feasibility experiment (D-19): dataset, scoring, criteria, limitations, candidate services and the consent gate. Authorises nothing | `ai-architect` | Draft |
-| [architecture.md](architecture.md) | Components and their boundaries, the first slice, the proposed stack, cross-cutting design, the decision map | `software-architect` | Draft — first pass, 2026-12-13; rests on proposed ADR-0002 to ADR-0006 |
+| [architecture.md](architecture.md) | Components and their boundaries, the first slice, the proposed stack, cross-cutting design, the decision map | `software-architect` | Draft, 2026-12-13; rests on accepted ADR-0002 to ADR-0011; sections 8.1 to 8.5 to be completed |
 | `api.md` | API contracts | `software-architect` | Not started |
-| `data-model.md` | Entities, schema, constraints, tenancy, data handling | `database-architect` | Not started |
+| [data-model.md](data-model.md) | Entities, schema, constraints, transactions and locking, restaurant scoping, migrations, data handling | `database-architect` | Draft, 2026-12-13 — awaiting the owner's review |
 | `ai-design.md` | AI features: models, prompts, grounding, guardrails, evaluation, cost | `ai-architect` | Not started |
 
 Documents marked "Not started" are created when their stage begins, so that an empty

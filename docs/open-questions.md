@@ -25,6 +25,7 @@ Only the product owner resolves an entry. Resolved entries stay in the log.
 | Q-023 | 2026-12-13 | Conflict | The voice experiment plan: (1) the owner's named candidates (Telnyx, OpenAI Realtime, Gemini Live) against the approved Step 1 method, which scores transcripts and so does not evaluate a speech-to-speech model — a limit of the method, not of recorded audio (reworded 2026-12-13); (2) the consent gate against the two-week box; (3) the plan's assumptions VA-1 to VA-9 and its provisional criteria K1 to K11. | Approval of the experiment plan, and so the start of Step 1. Nothing in Stage A. | ai-architect (logged by the main session) |
 | Q-024 | 2026-12-13 | Assumption | The architecture draft's assumptions AS-1 to AS-7 ([architecture.md](architecture.md) section 13) and the timing of the brief's D-8 (one restaurant or many). AS-4 was settled by the owner on 2026-12-13 (Python is the owner's preferred backend language). Still needing the owner before the documents they affect are written: D-8 (proposed in ADR-0007; needed for the data model) and AS-2 (how NFR-033 is enforced and verified during the iPhone check). | D-8: `data-model.md` and approval of `architecture.md`. AS-2: section 8.3 of the architecture. The others: the documents named in the entry. | software-architect (logged by the main session) |
 | Q-025 | 2026-12-13 | Assumption | The Group 3 decision records' questions and assumptions (ADR-0007 to ADR-0011): the standard reviewers use for restaurant-scoping work; whether a dashboard tab that the browser has frozen or discarded is "Operational"; order lookup limited to the browser that placed the order; cookie lifetime and cart expiry; founder commands not announced to open screens; and a wording difference between the requirements and the brief on when one restaurant's data is separated from another's. | Each blocks the record named beside it, and through ADR-0007 the data model. | software-architect (logged by the main session) |
+| Q-026 | 2026-12-13 | Assumption | The data model draft's assumptions DM-1 to DM-12 and findings F-1 to F-9 ([data-model.md](data-model.md) section 13), and one finding from the main session's focused review. | Approval of `data-model.md`. | database-architect (logged by the main session) |
 
 ## Resolved
 
@@ -1492,3 +1493,31 @@ generation; which data is product-wide; whole cents on the wire; a re-sent chat 
 not acted on twice; evaluation orders that would remind indefinitely on an open dashboard).
 
 **Resolution:** partly resolved by the owner, 2026-12-13, on accepting ADR-0007 to ADR-0011. Settled: item 1 (option 2); item 2 (a recorded architectural exception — "Do not create another product requirement"); items 4, 5 and 7 (ADR-0008 and ADR-0009 accepted as proposed); item 6 (withdrawn); item 9 (the per-restaurant reading of BR-031, accepted with the interpretations as stated). **Still open:** item 3 (whether a frozen or discarded dashboard tab is "Operational" — decided with the hidden-tab validation); item 8 (wording, before Stage C is planned).
+
+### Q-026: The data model draft — assumptions, findings and one review finding
+
+- **Kind:** Assumption
+- **Raised:** 2026-12-13 by database-architect; logged by the main session
+- **Blocks:** approval of [data-model.md](data-model.md). Nothing else.
+
+The twelve assumptions DM-1 to DM-12 and the nine findings F-1 to F-9 are set out, with
+options and recommendations, in data-model.md section 13; they are not repeated here.
+Those that need the owner rather than another document:
+
+| Item | For the owner | Recommendation |
+|---|---|---|
+| DM-1, DM-2 | Order numbers do not restart after a reset, and start at 1001 | Accept both |
+| DM-5 | Over-limit allergy text is stored whole (REQ-036.2) with no upper bound; a transport ceiling of 10,000 characters is proposed for `docs/api.md` | Accept as a transport limit, not a business rule |
+| DM-6 | The database stores a SHA-256 fingerprint of the browser token, never the token | Accept |
+| DM-8 | Allergy terms, reason lists, preparation times and escalation timings are constants, not editable data | Accept |
+| DM-11 | AS-1 (Q-024, open) works under any answer | Decide AS-1 before the first slice's task plan |
+| F-1, F-2, F-3 | Three refinements of ADR-0008's wording, none changing its decision: the menu lock's exact strength; the reset, which the record's command table omits; a revision counter in place of "the time it committed" | Accept as refinements recorded in the data model; no superseding record |
+
+**Review finding (main session, 2026-12-13), for the next revision of the draft.** Section
+6.7: the change stamp counts status-history rows, and a founder deletion lowers the count.
+A deletion that removes one row and a new order that adds one within the same one-second
+tick leave the stamp unchanged, so an open dashboard would not learn of the new order.
+Participant deletion should advance `menu_revision`, as the reset already does. Minor:
+it needs a founder command and a new order in the same second.
+
+**Resolution:** —
