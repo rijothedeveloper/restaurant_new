@@ -2528,6 +2528,56 @@ migration grants; Codex to run locally on the Mac, its environment verified firs
 private repository preferred, with a review and a recommendation before any push;
 Terraform as already recorded in ADR-0014. Nothing remote is authorised.
 
+### Owner's decision on Q-032 and authorisation of TASK-001 for local implementation (2026-12-14)
+
+The owner's message, in full:
+
+> I accept the recommended direction for Q-032.
+>
+> I want the repository to be public now.
+>
+> I accept that branch protection will be enforced
+> through our development workflow until the GitHub
+> plan supports native enforcement.
+>
+> Before remote CI execution, verify the billing
+> controls and read-only workflow permissions.
+>
+> Do not change repository visibility or GitHub
+> settings on my behalf. I will handle those actions.
+>
+> Record the migration-grant review findings when
+> the security architect finishes.
+>
+> Keep TASK-002 in Draft until its prerequisites
+> are satisfied.
+>
+> TASK-001 is now authorized for local implementation
+> by Codex.
+>
+> Provide the exact TASK-001 implementation prompt
+> for Codex, including the relevant task filename,
+> branch name, approved scope, verification commands
+> and completion reporting requirements.
+>
+> Do not start implementation yourself.
+>
+> No push, pull request or remote operation is authorized.
+>
+> After Codex completes TASK-001, you will independently
+> review the Git diff and verification results.
+>
+> Keep your response concise.
+
+**How this is classified.** OWNER-CONFIRMED: TASK-001 authorised for local implementation
+by Codex; no push, pull request or remote operation; the owner alone changes repository
+visibility and GitHub settings; billing controls and read-only workflow permissions are
+verified before any remote CI run; TASK-002 stays Draft; the main session reviews
+TASK-001's diff and results independently. **Not clear — put back to the owner:** the
+message accepts "the recommended direction for Q-032", which was a *private* repository
+on the free plan, and accepts workflow-enforced branch protection, which is the
+consequence of private; but it also says "I want the repository to be public now".
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

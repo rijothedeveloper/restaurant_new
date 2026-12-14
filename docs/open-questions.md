@@ -1754,4 +1754,4 @@ move to (b) before a second person or an external pilot. Under either, before th
 remote run: confirm no payment method is on file or set a zero Actions budget, and set
 default workflow permissions to read-only.
 
-**Resolution:** —
+**Resolution:** partly resolved by the owner, 2026-12-14. Settled: the owner changes visibility and every GitHub setting personally; branch protection rests on the development workflow until the plan supports native enforcement; billing controls and read-only workflow permissions are verified before any remote CI run; no push is authorised. **Still open — one word:** the owner accepted the recommended direction (a private repository on the free plan) and its consequence, and in the same message wrote "I want the repository to be public now". Which is meant is asked again before any push; it does not affect local work.
