@@ -2190,6 +2190,121 @@ in full:
 
 > Yes, start review
 
+### Owner's approval of the architecture (2026-12-14)
+
+The owner's message, in full:
+
+> I approve docs/architecture.md with all four Q-029
+> recommendations and the following clarifications.
+>
+> 1. TEST DATABASE CREDENTIALS
+>
+> Accept storing test credentials in the tools credential
+> file, loaded through a tests-only settings object.
+>
+> The FastAPI application must never load administrative,
+> migration or test database credentials.
+>
+> Preserve the existing database identity and destructive
+> operation safeguards.
+>
+> 2. APP_RUNTIME ROLE
+>
+> Accept the clarification of ADR-0013.
+>
+> Explicitly document all authorized processes using
+> app_runtime, including approved founder commands and
+> the read-only integrity check.
+>
+> Do not expand application runtime privileges unnecessarily
+> to accommodate administrative operations.
+>
+> If privileged operations require additional permissions,
+> keep them outside the application server.
+>
+> 3. DATABASE CLOCK
+>
+> Accept relative-time testing for the first implementation
+> slice.
+>
+> Keep the settable clock in its planned later slice.
+>
+> Ensure tests remain reliable across operating hours,
+> midnight and transaction boundaries.
+>
+> Document the PostgreSQL clock semantics used by the
+> ordering engine.
+>
+> 4. SECURITY AND API ALIGNMENT
+>
+> Accept the proposed wording corrections.
+>
+> Maintain the distinction between internal engine faults
+> and external HTTP responses.
+>
+> Preserve structured errors and prevent sensitive database
+> exception details from reaching logs or API responses.
+>
+> Update the credential file references to match ADR-0013.
+>
+> APPROVAL
+>
+> Mark the architecture document Approved after incorporating
+> these clarifications.
+>
+> Resolve Q-029 and record the approved phone-check procedure.
+>
+> Confirm that my development machine is a Mac running macOS.
+>
+> Docker installation and acceptance of its terms remain
+> my separate responsibility.
+>
+> Preserve all implementation-time verification obligations,
+> including:
+>
+> - Uvicorn socket address verification.
+> - Vite proxy Host header behavior.
+> - Database transaction and concurrency tests.
+> - Security and isolation tests.
+> - Hidden dashboard tab behavior.
+> - iPhone connectivity and isolation.
+>
+> Update the affected documentation, index and handoff
+> incrementally.
+>
+> Commit locally. Do not push to GitHub.
+>
+> No further comprehensive architecture review is needed
+> unless a material new conflict is discovered.
+>
+> NEXT STEP
+>
+> Present the remaining Stage A0 design activities and
+> identify which are prerequisites for the foundations
+> implementation task.
+>
+> Distinguish between:
+>
+> - Work required before foundations implementation.
+> - Work required before A1.
+> - Work that can be completed alongside development.
+> - Work required before A3.
+>
+> Prepare a proposed foundations task plan suitable for
+> Codex, including scope, dependencies, acceptance criteria,
+> testing obligations and completion conditions.
+>
+> Do not begin application implementation yet.
+>
+> Keep the response concise and recommend the reasoning
+> effort for the next task.
+
+**How this is classified.** OWNER-CONFIRMED: `docs/architecture.md` approved; Q-029
+resolved with clarifications; the phone-check procedure approved; the development machine
+is a Mac running macOS; Docker remains the owner's own action; every implementation-time
+verification obligation stands; a foundations task plan to be proposed; no
+implementation and no push.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

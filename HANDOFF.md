@@ -8,12 +8,12 @@ them. Where it differs from a document under `docs/`, the document decides.
 - **No application code exists, and none is authorised yet.** There are no `Ready` tasks.
 - **Approved:** `docs/workflow.md`, `docs/product-brief.md`, `docs/requirements.md`
   (Stage A baseline, 2026-12-13).
-- **Approved:** `docs/data-model.md`, `docs/security.md`, `docs/api.md` and `docs/ui-design.md` (2026-12-13).
+- **Approved:** `docs/data-model.md`, `docs/security.md`, `docs/api.md` and `docs/ui-design.md` (2026-12-13); `docs/architecture.md` (2026-12-14).
 - **Limit of the first slice:** isolated development, demonstration and verification only. Its dashboard cannot show a lost connection (REQ-065 is A4); a working indicator is mandatory before any live pilot.
 - **Accepted decisions:** ADR-0001 to ADR-0013 in `docs/decisions/` (index in its
   `README.md`). Each accepted record ends with an "Acceptance" section holding the
   owner's directions — read it with the record.
-- **Draft, not authoritative:** `docs/architecture.md`, `docs/voice-feasibility-plan.md`.
+- **Draft, not authoritative:** `docs/voice-feasibility-plan.md`; `tasks/PLAN-A0-foundations.md` (a proposal).
 - **Not written yet:** `docs/ai-design.md`, any task.
 - The repository has one remote, `origin` on GitHub, added and first pushed at the owner's
   instruction on 2026-12-13. Each later push still needs the owner's instruction.
@@ -52,10 +52,9 @@ proposed in `docs/architecture.md` section 8.5 and fixed in the foundations task
 
 ## Remaining design work (Claude)
 
-1. `docs/architecture.md` — cross-document review done 2026-12-14 and its corrections applied; still Draft, awaiting the owner's approval and Q-029 (AS-9 to AS-12).
-2. `docs/ai-design.md` and the Group 4 records.
-3. `docs/architecture.md` completed (sections 8.1 to 8.5) and put to the owner for approval.
-4. Task plans, each approved by the owner before any task is `Ready`.
+1. The foundations task plan — proposed in `tasks/PLAN-A0-foundations.md`, awaiting the owner's approval.
+2. `docs/ai-design.md` and the Group 4 records — before milestone A3.
+3. Task plans, each approved by the owner before any task is `Ready`.
 
 ## Next implementation milestones (Codex — none started)
 

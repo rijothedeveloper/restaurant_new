@@ -110,7 +110,7 @@ Added here, T1, none of it new infrastructure:
 - PostgreSQL is never reachable from the phone link (section 16).
 
 **What this does not protect.** Any program running as the founder on the Mac can connect
-to `127.0.0.1:5432` and, with the password from `.env`, read everything. That is the first out-of-scope item of section 1, accepted for Stage A.
+to `127.0.0.1:5432` and, with a password from the local credential files, read everything. That is the first out-of-scope item of section 1, accepted for Stage A.
 
 T2: a managed database reachable only from the application's private network, encrypted
 connections (TLS) required, encrypted storage and backups — Group 5.
@@ -141,7 +141,7 @@ that one.
 | What exists | The image's built-in user does everything | `postgres`: creates the two roles and the database, then is not used by the product. `app_migrator`: owns the database and every table; dbmate, the loader's reset and a participant's deletion connect as it. `app_runtime`: the application; no ownership |
 | What the application cannot do | Nothing is refused | Change or drop a table; switch off the status trigger or foreign-key checks (`session_replication_role` is superuser-only); `TRUNCATE`; update or delete an order's lines, options, history or a stored review; update any order column except `status`, `confirmed_pickup_at`, `allergy_reviewed_at`; delete an order or a cart |
 | Closes | — | Data model finding F-8: BR-032 ("never change afterwards") becomes a privilege, not a convention. A SQL-injection defect could no longer alter history or schema |
-| Does not close | — | Anything that can read `.env`: all passwords are in it. Reading: `app_runtime` can still read every row |
+| Does not close | — | Anything that can read the two local credential files: all passwords are in them. Reading: `app_runtime` can still read every row |
 | Cost | Nothing | ESTIMATE 2–4 founder hours in the foundations slice (data model section 10.5): one set-up command that creates the roles; a `GRANT` line in each migration that creates a table; two connection settings; the guard of data model section 9.5 recognising the test roles; tests run as `app_runtime` and clean up as `app_migrator` |
 | Later cost if deferred | One migration of `GRANT`s and one setting, no data moved | — |
 
@@ -158,7 +158,7 @@ being `app_migrator`.
   participant's deletion need `DELETE` on orders and history, which `app_runtime` must
   not have, so those two run as `app_migrator`.
 - **Roles are not schema.** They carry passwords, so they are created by one repeatable
-  set-up command reading `.env`, not by a migration and not by the image's first-start
+  set-up command reading the tools credential file, not by a migration and not by the image's first-start
   scripts (ADR-0004 item 7 keeps those out of the schema's path).
 - **The test server has the same three roles under test names**, and its migrator alone
   may create databases, for the migration check's scratch databases.
@@ -336,14 +336,14 @@ type. T3: per-restaurant retention settings.
 
 | Requirement | Tier | From |
 |---|---|---|
-| Secrets live only in a local `.env` file that Git ignores; a committed example holds placeholders | T1 | ADR-0004 item 5; architecture §8.3; workflow, definition of done, item 8 |
+| Secrets live only in the two local credential files of ADR-0013 rule 5, which Git ignores; committed examples hold placeholders | T1 | ADR-0004 item 5; architecture §8.3; workflow, definition of done, item 8 |
 | A missing secret stops start-up with a message naming the variable, never its value | T1 | ADR-0004 item 5 (`${NAME:?…}`) |
 | Each password is generated, not chosen; development and test never share one; each role has its own | T1 | ADR-0013 rule 5 |
 | **Two local files.** The application's file holds the `app_runtime` connection setting (and from A3 the AI key) and is the only one its settings read. The second holds the `postgres` and `app_migrator` passwords for Compose, the set-up command, dbmate and the founder's deletion commands. Both ignored by Git, each with a committed example | T1 | ADR-0013 rule 5 |
 | **Limit, stated:** both files are readable by the founder's account. The separation guards against an application defect and against a credential reaching the wrong process, not against anyone acting as the founder on the Mac. No secret store is introduced in Stage A | — | ADR-0013 |
 | The application reads configuration once at start into one typed settings object; no secret is read anywhere else, printed at start, or included in a fault or log | T1 | New here |
 | The AI provider key is a secret like the others, is used only by the conversation adapter, and never reaches the browser | T1 from A3 | Architecture §3 |
-| `.env` is readable by the founder's account only (file mode 600) | T1 | New here; a manual step in the set-up checklist |
+| Both credential files are readable by the founder's account only (file mode 600) | T1 | New here; a manual step in the set-up checklist |
 | A check that fails when a tracked file contains what looks like a secret | T2 | Kept out of Stage A: one more tool, and review plus `.gitignore` covers a repository with no remote |
 | The hosting platform's secret store; rotation; separate keys per environment | T2 | Group 5 |
 
@@ -467,7 +467,7 @@ fault and not a hang.
 2. No automatic retry of a command anywhere (data model section 6.11). The person presses
    again, and that is safe: confirmation names its review (ADR-0008 rule 4), a staff
    action names the status it expects, and a failed cart change saved nothing.
-3. A timeout is answered as a fault (section 8, item 5) and logged with the command's
+3. A timeout is an engine fault of the *unavailable* kind, answered to the browser as the 503 `unavailable` problem of `docs/api.md` section 3 (section 8, item 5) and logged with the command's
    name and the error code (section 10).
 4. After a restart there is nothing to repair: PostgreSQL discards uncommitted work, and
    no state is held outside it (NFR-012; ADR-0010's stamp is read from committed data).
@@ -494,8 +494,8 @@ builds what it tests. Tests already specified elsewhere are cited, not repeated.
 | ST-11 | A provoked fault returns the problem body with a request identifier and no stack trace, SQL or constraint detail | Foundations | Section 8, item 5 |
 | ST-12 | The marker test: markers in every sensitive field, a refused write, then no marker in the application's log or the database server's | Slice that adds free text | Data model section 10.4, A-5 |
 | ST-13 | As `app_runtime`, each of these is refused — altering a table, disabling the trigger, `TRUNCATE`, updating an order line, deleting an order, updating a copied column of an order; and a permitted status change still succeeds. The application's settings hold no `postgres` or `app_migrator` credential | Foundations, then with each table | Section 4 |
-| ST-14 | A statement held past each timeout of SD-3 ends in a fault, the transaction leaves nothing behind, the next request on the pool succeeds, and repeating the interrupted command is safe | Foundations | Section 17 |
-| ST-15 | No tracked file contains a value from `.env`; `.env` is ignored by Git; start-up with a missing secret names the variable and not a value | Foundations | Section 12 |
+| ST-14 | A statement held past each timeout of SD-3 ends in the 503 `unavailable` problem, the transaction leaves nothing behind, the next request on the pool succeeds, and repeating the interrupted command is safe | Foundations | Section 17 |
+| ST-15 | No tracked file contains a value from either credential file; both are ignored by Git; start-up with a missing secret names the variable and not a value | Foundations | Section 12 |
 | ST-16 | *Manual, each session:* the phone-check checklist, with its record | When the mode is built | Architecture §8.3 |
 | ST-17 | With the simulated provider: each injection case of G-8 leaves the engine's records correct; a tool call naming another cart is refused | A3 | Section 14 |
 | ST-18 | After a reset and after a participant's deletion, the participant's text is in no table | With those commands | NFR-022; data model CT-17 to CT-22 |
@@ -525,7 +525,7 @@ automated result for the presented commit; only the two manual checks carry a no
 | Order tracking | Per-browser lookup | Unguessable reference; rate limits; minimal page | Sign-in scoped lookups |
 | Input and API | Three layers; text as text; same-site only; quiet faults | Rate limits; security headers; scanning in CI | As measured abuse requires |
 | Privacy | Fictional data; log identifiers not values; told beforehand | Privacy notice and lawful basis (Q-003, Q-005); retention for real customers (D-6); encryption | Customer rights as a function |
-| Secrets | `.env`, ignored, generated, read once | Platform secret store; rotation | Per-environment keys |
+| Secrets | Two local credential files, ignored, generated, read once | Platform secret store; rotation | Per-environment keys |
 | AI | Tools fixed; adapter supplies identity; simulated provider in tests; terms read | Data-processing agreement; injection tests on the real provider | Restaurant-typed text as an injection source |
 
 Nothing in T2 or T3 is designed, built or paid for by this document (NFR-032.3).
@@ -562,3 +562,4 @@ foundations task (SD-1's outcome, SD-2, ST-1 to ST-4, ST-11, ST-14, ST-15).
 | 2026-12-13 | Initial draft, written by the main session at the owner's direction (no security specialist subagent exists in the project). | — |
 | 2026-12-13 | **Approved**, with the owner's directions incorporated: three database roles (ADR-0013) and two credential files (sections 4, 12); fail-closed isolation checks (section 2, ST-1); timeouts approved as provisional and set for the runtime role (section 17); the security test record (section 18). No new conflict was found. | Product owner, 2026-12-13 |
 | 2026-12-13 | Section 15: connection visibility on the dashboard made a T2 condition of any pilot, at the owner's direction (UX-2). Nothing changes in Stage A. | Product owner, 2026-12-13 |
+| 2026-12-14 | Clarifications, no change of meaning (Q-029, AS-12): a database timeout is answered as the 503 `unavailable` problem of `docs/api.md` (section 17 rule 3, ST-14); references to `.env` now name the two credential files of ADR-0013. Test roles' passwords live in the tools file (architecture AS-9). | Product owner, 2026-12-14 |
