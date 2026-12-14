@@ -359,8 +359,12 @@ or targets individual files directly. No real customer or business data is used.
 
 ### Check results
 
-Round 1 fixes, fresh offline local clone of `bd7cbe426fbfd6166da6a5fb627e9a2afc218678`, based on
+QA round 1 fixes, fresh offline local clone of `ecdecb6d3d2fbdab0e8e7661f5f4aa933d68bbe3`, based on
 local main `c9f9558c9a195c9284c5f9ac53cc4adcfd7ab8e8`. Git status remained clean.
+On macOS arm64, the documented uv bootstrap ran outside the clone with a
+temporary target. `uv pip install --target "$scratch/uv-0.13.15" uv==0.13.15`
+exited 0 (one cached package), `export PATH="$scratch/uv-0.13.15/bin:$PATH"`
+exited 0 and `uv --version` exited 0 (0.13.15).
 
 | Command | Exit | Summary output |
 |---|---|---|
@@ -369,7 +373,7 @@ local main `c9f9558c9a195c9284c5f9ac53cc4adcfd7ab8e8`. Git status remained clean
 | `make lint` | 0 | Ruff defaults and INP001 passed, 12 already formatted, 3 contracts kept and 0 broken, Biome checked 4 files |
 | `make typecheck` | 0 | mypy found no issues in 12 source files, tsc --noEmit emitted no diagnostics |
 | `make unit` | 0 | pytest 1 passed, Vitest 1 passed |
-| `make integration` | 0 | 75 passed in 7.10s |
+| `make integration` | 0 | 78 passed in 8.00s |
 | `make build` | 0 | Vite transformed 15 modules, emitted nonempty index.html and 218.94 kB JS |
 | Migration validation | n/a | No migrations in TASK-001 |
 | GitHub Actions | Not run | No authorisation. No run addresses, remote SHA, cache hits or displayed name available |
@@ -381,7 +385,7 @@ C denotes `tests/integration/test_checks.py` and W denotes
 
 | Criterion | Result | Test or evidence |
 |---|---|---|
-| AC-1 | Met | Fresh clone above and C `test_locked_recipes` and `test_locked_install` for each edited lock, offline, named failure with no installation or rewrite |
+| AC-1 | Met | Fresh clone above, C `test_locked_recipes`, `test_locked_install` for both direct pins and `test_transitive_lock_edit` for uv’s own offline refusal. No packages installed or locks rewritten on failure |
 | AC-2 | Met | C `test_versions`, locked installation and compatibility table |
 | AC-3 | Met | Commands above, C `test_empty_input` for all five checks including both unit runners, `tests/unit/test_skeleton.py::test_empty_interface` and `frontend/src/App.test.tsx` |
 | AC-4 | Met | C `test_diagnostics` through Make (F401, unformatted, no-untyped-def, pydantic-field, three Biome rules and TS2322). Strict mypy without plug-in on model.py returned 0 as a control |
@@ -396,7 +400,7 @@ C denotes `tests/integration/test_checks.py` and W denotes
 | AC-13 | Waiting on remote run | W checks both cache inputs. Need repeat-run hits on unchanged commit |
 | AC-14 | Met | W checks permissions, publishers, SHA format and forbidden event |
 | AC-15 | Met | W compares named steps with AGENTS.md and requires the failure-independent condition |
-| AC-16 | Met | W enforces the complete step list and rejects 29 mutations for their named reasons across the workflow conditions. Fixture inspection found only synthetic values |
+| AC-16 | Met | W enforces the complete step list and rejects 31 mutations for their named reasons across the workflow conditions. Fixture inspection found only synthetic values |
 | AC-17 | Waiting on remote run | No remote operations authorised. See sequencing issue below |
 | AC-18 | Met | W `test_manual_table` checks the heading and four columns |
 
@@ -415,29 +419,24 @@ None. The owner explicitly reserved the remote evidence and requested In Progres
 
 ### Questions / spec issues
 
-AC-17 requires a manual run on this branch before review, but this first
-workflow is absent from local main. [GitHub's manual-run prerequisites](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
-require the workflow on the default branch for dispatch. AC-11 also asks for
-the main merge run before the workflow's pre-merge gate can be met. Can the
-owner and Claude place first manual dispatch and main-run confirmation after
-the first merge, with PR evidence before review? No change to the gate or
-trigger set has been made.
+The owner confirmed the first-run sequence above. AC-11 and AC-17 each
+require evidence on the pull request and after merge. AC-13 requires both
+cache hits on the repeat run. These observations are still outstanding.
 
 ### Follow-ups suggested
 
-Resolve the first-run sequence before remote verification. Account checks,
+Obtain delta reviews for the QA fixes. Account checks,
 push and PR authorisations remain with the owner. Record run URLs, SHA,
 displayed name, counts and cache results when available. Branch protection
 remains the owner's action.
 
 ### Review responses
 
-Round 1 against `87455ff0957ad7a9f8cc19b1292666225f6619c5`. Changes below
-await independent delta review. The original 61 tests passed but I overstated
+Round 1 against `87455ff0957ad7a9f8cc19b1292666225f6619c5`. Code review round 2 approved
+the fixes at `bd7cbe426fbfd6166da6a5fb627e9a2afc218678`. The original 61 tests passed but I overstated
 AC-4 coverage because the tests bypassed the Make recipes. The updated results
 above cover the fixes. Per the owner's task-specific instruction and S-3, status
-returns to In Progress while AC-17 is outstanding. The proposed sequence above
-still awaits confirmation. No QA review or remote run was performed.
+returns to In Progress while AC-17 is outstanding. QA round 1 subsequently reviewed that implementation. No remote run was performed.
 
 | Finding | Evaluation and action |
 |---|---|
@@ -451,3 +450,18 @@ still awaits confirmation. No QA review or remote run was performed.
 | CR-8 Note | Update the empty interface and credential placeholders when their owning tasks add behaviour. Keep the related pins aligned. |
 | CR-9 Note | Initial publisher tag lookups matched checkout v6.0.2 at de0fac2e4500dabe0009e67214ff5f5447ce83dd, setup-uv v7.3.1 at 5a095e7a2014a4212f075830d4f7277575a9d098 and setup-node v6.3.0 at 53b83947a5a98c8d113130e565377fae1a50d02f. Workflow unchanged. No fresh remote lookup this round. Runner versions remain unverified. |
 | CR-10 Note | Preserved the locks, CI workflow, contracts and diagnostic checks. |
+
+
+#### QA round 1
+
+The QA verdict was Approve with notes on `bd7cbe426fbfd6166da6a5fb627e9a2afc218678`.
+Both fixes are in `ecdecb6d3d2fbdab0e8e7661f5f4aa933d68bbe3` and await delta review.
+The workflow and both committed locks are unchanged.
+
+| Finding | Evaluation and action |
+|---|---|
+| QA-1 Minor | Agreed. Both new mutations initially hit the commands assertion. The secrets check now rejects the standalone context token case-insensitively, including bracket access. This conservative text check also rejects the word in a comment. The credentials check also rejects a URL containing a username and password. Each new case requires its own named failure before step validation. |
+| QA-2 Minor | Agreed. Added an offline Make install case that changes only the transitive Starlette version from 1.10.0 to 1.9.0 in a temporary uv.lock. The direct checks pass. uv sync --locked rejects the inconsistent wheel version. The test requires uv’s parse diagnostic, unchanged edited lock, no installed distributions and no node_modules. |
+| QA-3 Note | No change requested. The reviewer verified front-end formatting failure and repair manually. |
+| QA-4 Note | No change requested. Future top-level packages need explicit coverage. Static contracts have limits for indirect and dynamic imports. |
+| QA-5 Note | No remote evidence collected. Linux execution, run counts, cache hits and the displayed check name remain unverified. |
