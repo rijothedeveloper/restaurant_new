@@ -13,7 +13,8 @@ them. Where it differs from a document under `docs/`, the document decides.
   `README.md`). Each accepted record ends with an "Acceptance" section holding the
   owner's directions — read it with the record.
 - **Draft, not authoritative:** `docs/architecture.md`, `docs/voice-feasibility-plan.md`.
-- **Not written yet:** `docs/api.md`, `docs/ai-design.md`, any task.
+- **Draft, not authoritative:** `docs/api.md`.
+- **Not written yet:** `docs/ai-design.md`, any task.
 - The repository has one remote, `origin` on GitHub, added and first pushed at the owner's
   instruction on 2026-12-13. Each later push still needs the owner's instruction.
 
@@ -51,10 +52,10 @@ proposed in `docs/architecture.md` section 8.5 and fixed in the foundations task
 
 ## Remaining design work (Claude)
 
-1. `docs/api.md` for the first slice, on ADR-0009 to ADR-0011.
+1. `docs/api.md` for the first slice — drafted 2026-12-13, awaiting the owner's approval.
+2. `docs/ai-design.md` and the Group 4 records.
 3. `docs/architecture.md` completed (sections 8.1 to 8.5) and put to the owner for approval.
-4. `docs/ai-design.md` and the Group 4 records.
-5. Task plans, each approved by the owner before any task is `Ready`.
+4. Task plans, each approved by the owner before any task is `Ready`.
 
 ## Next implementation milestones (Codex — none started)
 
