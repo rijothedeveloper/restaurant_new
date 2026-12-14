@@ -25,7 +25,7 @@ Only the product owner resolves an entry. Resolved entries stay in the log.
 | Q-023 | 2026-12-13 | Conflict | The voice experiment plan: (1) the owner's named candidates (Telnyx, OpenAI Realtime, Gemini Live) against the approved Step 1 method, which scores transcripts and so does not evaluate a speech-to-speech model — a limit of the method, not of recorded audio (reworded 2026-12-13); (2) the consent gate against the two-week box; (3) the plan's assumptions VA-1 to VA-9 and its provisional criteria K1 to K11. | Approval of the experiment plan, and so the start of Step 1. Nothing in Stage A. | ai-architect (logged by the main session) |
 | Q-024 | 2026-12-13 | Assumption | The architecture draft's assumptions AS-1 to AS-7 ([architecture.md](architecture.md) section 13) and the timing of the brief's D-8 (one restaurant or many). AS-4 was settled by the owner on 2026-12-13 (Python is the owner's preferred backend language). Still needing the owner before the documents they affect are written: D-8 (proposed in ADR-0007; needed for the data model) and AS-2 (how NFR-033 is enforced and verified during the iPhone check). | D-8: `data-model.md` and approval of `architecture.md`. AS-2: section 8.3 of the architecture. The others: the documents named in the entry. | software-architect (logged by the main session) |
 | Q-025 | 2026-12-13 | Assumption | The Group 3 decision records' questions and assumptions (ADR-0007 to ADR-0011): the standard reviewers use for restaurant-scoping work; whether a dashboard tab that the browser has frozen or discarded is "Operational"; order lookup limited to the browser that placed the order; cookie lifetime and cart expiry; founder commands not announced to open screens; and a wording difference between the requirements and the brief on when one restaurant's data is separated from another's. | Each blocks the record named beside it, and through ADR-0007 the data model. | software-architect (logged by the main session) |
-| Q-026 | 2026-12-13 | Assumption | The data model draft's assumptions DM-1 to DM-12 and findings F-1 to F-9 ([data-model.md](data-model.md) section 13), and one finding from the main session's focused review. | Approval of `data-model.md`. | database-architect (logged by the main session) |
+| Q-026 | 2026-12-13 | Assumption | The data model draft's assumptions DM-1 to DM-18 and findings F-1 to F-12 ([data-model.md](data-model.md) sections 13 and 15), and the main session's review findings. | Approval of `data-model.md`. | database-architect (logged by the main session) |
 
 ## Resolved
 
@@ -1519,5 +1519,52 @@ A deletion that removes one row and a new order that adds one within the same on
 tick leave the stamp unchanged, so an open dashboard would not learn of the new order.
 Participant deletion should advance `menu_revision`, as the reset already does. Minor:
 it needs a founder command and a new order in the same second.
+
+**Second draft (2026-12-13), after the owner's review.** The owner approved the direction,
+agreed in principle with the recommendations above and with AS-1 option (a), kept the
+document in Draft, and asked for seven refinements (discovery-notes.md section 2). None
+of the items above is settled until the owner approves the revised document.
+
+- **The review finding above is answered** by data-model.md section 6.7: a per-restaurant
+  counter, `order_revision`, advanced inside every transaction that creates, changes or
+  deletes an order. The suggestion made here (advance `menu_revision`) was not taken, for
+  the reasons in that section.
+- **New items for the owner**, each set out with options in data-model.md section 13:
+
+| Item | For the owner | Recommendation |
+|---|---|---|
+| DM-16 | The change stamp reads a transactional counter; the two founder deletions advance it by convention and test; the diner's stamp moves on any order change at the restaurant | Accept |
+| DM-13 | One refusing database trigger stops an illegal change of order status; needs a note against ADR-0005 (AM-2) | Accept |
+| DM-14 | Database refusal of changes to an order's copied columns | Not now; with the restricted role (Group 5) |
+| DM-17 | Change history as a whole price list per revision; `tax_rate_versions` and three columns removed | Accept |
+| DM-15 | The application's database role in Stage A | Keep the superuser, as ADR-0004 item 5 |
+| DM-18 | `log_error_verbosity = terse` on both servers; a lock timeout on application connections | Accept; for architecture section 8 |
+| F-11 | How a refinement that changes no decision is recorded against an accepted ADR: (a) a dated note beneath its Acceptance section, or (b) one short new record | (b) — the workflow says accepted records are immutable |
+
+- **For other documents, not the owner:** F-10 (a typed card number against NFR-030.2's
+  verbatim messages) for `business-analyst` and `ai-architect` before A3; F-12 (tests
+  added to ADR-0008's list) for task planning; data-model.md sections 10.4 and 11 hand
+  rules to architecture sections 8.3 and 8.6 and to `docs/ai-design.md`.
+
+**Independent review by the main session (2026-12-13)** of the second draft, against
+ADR-0002 to ADR-0011, the approved requirements and the architecture draft. Read in full:
+sections 1.1, 4.1 to 4.4, 4.8, 6.7, 6.8, 6.10, 6.11, 7, 8, 9.5, 9.6, 10.2, 10.4, 10.5, 13
+and 15; sections 4.5 to 4.7 and 6.1 to 6.6 in the first draft. Not read line by line:
+5, 6.12's individual rows, 9.1 to 9.4, 10.3, 10.6, 11, 12, 14. Mechanical checks: no
+undefined requirement identifier; 25 tables defined; no leftover of the removed tables or
+of the withdrawn deadlock claim; 31 quotations in section 15 found verbatim in the
+accepted records.
+
+- **Blocking defects:** none found.
+- **Non-blocking, for later documents:**
+  1. The document has doubled, to about 1,800 lines. The testing strategy, the security
+     design and the tasks should cite its sections (6.12, 10) and not restate them.
+  2. About 28 of the 34 concurrency tests arrive with the first slice. Task planning
+     spreads them across that slice's tasks.
+  3. Every order write at a restaurant now passes one counter row, so one stalled
+     transaction holds up that restaurant's order writes. The lock timeout of DM-18 is
+     the net; CT-23 and CT-30 measure the ordinary case.
+- **Nothing has been run.** Every definition, the trigger and the lock tables are
+  specification until the first migration and its tests exist.
 
 **Resolution:** —
