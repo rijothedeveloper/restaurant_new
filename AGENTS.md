@@ -98,9 +98,20 @@ Unit tests, integration tests, linting, type checking, and — when a change inc
 migrations — database migration validation.
 
 - Each is one command in the **Commands** section below. Keep them accurate.
-- When the repository is on GitHub, the same commands run in GitHub Actions on every
-  push to a task branch and on `main`. You build and maintain that pipeline, from a
-  task. Until then, run them locally and record the results.
+- The same commands run in GitHub Actions — on pull requests that target `main`, on
+  pushes to `main`, and when started by hand. You build that pipeline in TASK-001 and
+  extend it in each later task with the checks that task adds. Run every check locally
+  as well and record the results.
+- **Never push to `main`.** Work on `task/TASK-###-slug`; a task reaches `main` only
+  through a pull request. **Pushing a branch, opening or merging a pull request, and
+  changing any repository setting each need the product owner's explicit
+  authorisation** — ask, and wait. Until a push is authorised, the local results are
+  the evidence.
+- The pipeline uses standard GitHub-hosted runners, fictional test data and disposable
+  test databases whose credentials exist only in the workflow run. It never uses local
+  development credentials, never deploys, and never uses a paid runner or service.
+- Checks that need the physical Mac or the iPhone are listed in each task as manual
+  checks; they are not part of the pipeline.
 - Run all of them before handing off. Do not hand off with a failing check; if a
   failure is pre-existing or cannot be resolved, say so explicitly.
 - Never skip, disable, or weaken a check to make a change pass.
@@ -145,12 +156,14 @@ When Claude sets the task to `Reviewed` and records the reviewed commit:
    `tasks/`, or `docs/`. If it lists anything else — or if bringing the branch up to
    date with `main` required resolving a conflict in an implementation file — do not
    merge. Set the task back to `In Review` so the change can be reviewed.
-2. Merge the task branch into `main`.
+2. Merge the task branch into `main` through its pull request, once its required
+   status checks pass and the owner has authorised the merge. Never push to `main`.
 3. Confirm the quality checks pass on `main`. If they fail, fixing that comes first,
    and the fix is reviewed like any other change.
 4. Record the merge commit in the task's metadata and set the `Status` to `Done`.
 
-No separate approval is needed for this merge. Do not merge a task in any other status.
+No separate *review* approval is needed for this merge; the remote action itself needs
+the owner's authorisation, as every push does. Do not merge a task in any other status.
 
 ## Production and real-world actions
 
@@ -167,8 +180,8 @@ test modes, sandboxes, and synthetic data for all development and testing.
 ## Commands
 
 _The stack is decided (ADR-0002 to ADR-0011 in `docs/decisions/`; summary in `HANDOFF.md`).
-The exact commands are fixed by the foundations task: record them here when it is
-implemented and keep them current._
+The exact commands are fixed by the foundations tasks (`tasks/TASK-001` to `TASK-004`):
+record each here when it is implemented and keep them current._
 
 | Purpose | Command |
 |---|---|

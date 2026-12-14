@@ -29,6 +29,8 @@ Only the product owner resolves an entry. Resolved entries stay in the log.
 | Q-027 | 2026-12-13 | Conflict | Database roles in Stage A: the owner's three roles (`postgres`, `app_migrator`, `app_runtime`) against ADR-0004 item 5 and the approved data model (DM-15), which keep one superuser. Also the security draft's proposals SD-2 to SD-4. | Approval of `docs/security.md`; the foundations task. | Main session |
 | Q-028 | 2026-12-13 | Question | Approval of `docs/api.md` after its focused review: two points that touch accepted or approved text, and the owner's message that arrived cut off. | Approval of `docs/api.md`. | Main session |
 | Q-029 | 2026-12-14 | Question | Four points from the cross-document architecture review (architecture AS-9 to AS-12): the test roles' password file; the reading of ADR-0013 rule 4; the clock in the first slice; one wording difference between security.md and api.md. | AS-9, AS-10: the foundations task. AS-11: the first slice's task plan. | Main session |
+| Q-030 | 2026-12-14 | Question | How the owner's authorisation for remote actions is given during a task, and who merges a pull request. | The first push of TASK-001 — not its local implementation. | Main session |
+| Q-031 | 2026-12-14 | Assumption | Three assumptions and three questions in the foundations task files (TA-1 to TA-3; the meaning of "security checks" in CI; where Playwright first appears; whether Codex runs on the owner's Mac). | TASK-002 (TA-1) and TASK-004 (TA-2, TA-3) becoming `Ready`. TASK-001 is not blocked. | Main session |
 
 ## Resolved
 
@@ -1660,3 +1662,52 @@ corrections are in [architecture.md](architecture.md) (still Draft; change log,
 | AS-12 | `security.md` section 17 rule 3 and ST-14 say a timeout "is answered as a fault"; `api.md` section 3 answers it 503 `unavailable`. Also `security.md` sections 3 and 12 and ST-15 say `.env` in the singular, against ADR-0013's two files | (a) `security-architect` aligns the wording of `security.md` — clarifications, no change of meaning. (b) Leave it, with the architecture's reading on record | (a) |
 
 **Resolution:** resolved by the owner, 2026-12-14, with the approval of `docs/architecture.md`: option (a) on all four, with clarifications recorded in architecture sections 8.2, 8.3, 8.4 and 13 and in the change log of `docs/security.md`. With the same message the owner approved the phone-check procedure (Q-024 AS-2) and confirmed a Mac running macOS (Q-024 AS-3). Docker's installation and terms remain the owner's own action (AS-8).
+
+### Q-030: Authorising pushes and merges during a task
+
+- **Kind:** Question
+- **Raised:** 2026-12-14 by the main session
+- **Blocks:** the first push of TASK-001's branch. Local implementation is not blocked.
+
+The owner, 2026-12-14: "Remote pushes and repository setting changes require my explicit
+authorization." and "Use feature branches and pull requests." The checks run in GitHub
+Actions only once a branch is pushed and a pull request is open, and a task usually
+takes several pushes (review rounds). `docs/workflow.md` says a task that is ready to
+merge "is merged without a separate approval request".
+
+| # | Point | Options | Recommendation |
+|---|---|---|---|
+| 1 | How often authorisation is asked | (a) Once per task: "push TASK-001's branch and open its pull request" covers later pushes to that same branch. (b) Every push | (a): the branch is the unit the owner approved work on; nothing reaches `main` by it |
+| 2 | Who merges the pull request once the task is `Reviewed` and the checks pass | (a) The owner presses merge on GitHub — the authorisation and the action are one. (b) Codex merges after the owner says so in its session | (a) |
+| 3 | The proposed branch protection for `main` (in TASK-001) | Approve, change, or leave unprotected for now | Approve once TASK-001's workflow has reported its check names, since a required check that never reports blocks every merge |
+
+The repository is public (checked 2026-12-14), where standard GitHub-hosted runners are
+normally free of charge; the owner verifies the included usage and spending controls
+before the first remote run, as directed.
+
+**Resolution:** —
+
+### Q-031: Assumptions in the foundations task files
+
+- **Kind:** Assumption
+- **Raised:** 2026-12-14 by `software-architect`; logged by the main session
+- **Blocks:** TA-1 blocks TASK-002 becoming `Ready`; TA-2 and TA-3 block TASK-004. TASK-001
+  and TASK-003 are not blocked.
+
+| # | Point | As written in the task | Options | Recommendation |
+|---|---|---|---|---|
+| TA-1 | How one migration file names its grantee on both servers. ADR-0013 rule 1 puts each grant "in the migration that creates each table"; rule 7 gives the test server "the same three roles under test names" | Migrations grant to `app_runtime`. On the test server `app_runtime` and `app_migrator` also exist as roles that cannot log in, and the test login roles are members that inherit from them | (a) As written. (b) Another mechanism from `database-architect` or `security-architect` | (a), after one confirmation by `security-architect` that it keeps ADR-0013's guarantees and the guard's `session_user` check |
+| TA-2 | How the phone link answers an address outside its allow-list. No approved document says | 404 `not_found`, since no Stage A reply is 401 or 403 (`docs/api.md` section 3) | (a) 404. (b) 403 | (a) |
+| TA-3 | Whether "answers one client address only" covers loopback | The one-client rule applies to the phone-link listener only; the founder can still use the dashboard on the Mac while the phone uses the diner site | (a) As written. (b) One client in total while the mode runs | (a): the trial procedure has the founder at the dashboard while a participant orders |
+| 4 | "Security checks" in CI (the owner's F-1 list) | The automated security tests as they arrive, the secret-file test, locked installs, a test of the workflow file's own triggers and permissions, and actions pinned to commit SHAs. No dependency audit or secret scanner: `docs/security.md` places those at T2 | (a) As written. (b) Add an audit or scanner now — a change to the approved security design | (a) |
+| 5 | Where Playwright first appears | Declared and pinned in TASK-001; first used, and browsers downloaded, in TASK-003 | (a) As written. (b) Wholly in TASK-003 | (b): it matches "introduce checks incrementally" |
+| 6 | Who runs the Mac-side checks | Codex runs the listening-port checks on the owner's Mac and records them; the owner alone changes Docker, network, hotspot and sharing settings and does everything at the iPhone | Confirm that Codex runs on that Mac | Confirm |
+
+Recorded, not for decision: the populated previous-version migration check
+(`docs/data-model.md` section 9.2) and the API type generator (ADR-0011 rule 7) need the
+first slice's tables and routes and are carried to its tasks; Safari cookie persistence
+likewise (`docs/api.md` section 2 says "the foundations task" — to be clarified there when
+the first slice is planned). The iPhone's real width is recorded by the owner; the
+360-pixel case of NFR-010.1 is an automated browser test.
+
+**Resolution:** —

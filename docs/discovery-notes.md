@@ -2305,6 +2305,105 @@ is a Mac running macOS; Docker remains the owner's own action; every implementat
 verification obligation stands; a foundations task plan to be proposed; no
 implementation and no push.
 
+### Owner's approval of the foundations plan, with continuous integration from the beginning (2026-12-14)
+
+The owner's message, in full:
+
+> I approve the foundations plan with one change to F-1.
+>
+> F-1 — USE GITHUB ACTIONS FROM THE BEGINNING
+>
+> Implement both local quality checks and GitHub Actions
+> continuous integration.
+>
+> CI/CD is an important part of my cloud engineering,
+> platform engineering and SRE learning objectives.
+>
+> Use GitHub Actions for:
+>
+> - Python dependency installation with uv.
+> - Ruff linting and formatting checks.
+> - Static type checking with mypy.
+> - pytest unit and integration tests.
+> - PostgreSQL 18 integration testing.
+> - Database migration verification.
+> - Architecture boundary checks.
+> - Security checks.
+> - Frontend TypeScript checks, linting and builds
+>   when applicable.
+>
+> Introduce checks incrementally as their corresponding
+> components are implemented.
+>
+> CI REQUIREMENTS
+>
+> - Use standard Linux runners.
+> - Run automatically on pull requests targeting main.
+> - Run automatically on pushes to main.
+> - Support manual workflow execution.
+> - Avoid duplicate workflow runs.
+> - Cancel superseded pull request runs.
+> - Use dependency caching where appropriate.
+> - Apply least-privilege GitHub Actions permissions.
+> - Use isolated disposable test databases.
+> - Never use local development database credentials.
+> - Keep local and CI quality commands consistent.
+> - Document checks that require physical Mac or iPhone
+>   verification separately.
+>
+> Use GitHub-hosted runners only for automated testing
+> with fictional test data.
+>
+> Do not deploy the application.
+>
+> Do not authorize paid GitHub Actions usage.
+>
+> Before remote execution, verify available included
+> usage and spending controls.
+>
+> Use feature branches and pull requests.
+>
+> Prepare the proposed branch protection and required
+> status-check configuration for my approval.
+>
+> Do not push directly to main.
+> Remote pushes and repository setting changes require
+> my explicit authorization.
+>
+> F-2 — FOUR TASKS
+>
+> Accept the proposed four-task structure and sequence.
+>
+> F-3 — IPHONE TESTING
+>
+> Keep TASK-004 within foundations.
+>
+> Update TASK-001 to include the initial functioning
+> GitHub Actions workflow.
+>
+> Extend the workflow incrementally through subsequent
+> tasks.
+>
+> Prepare all four task files with scope, dependencies,
+> acceptance criteria, testing requirements, definition
+> of Done and recommended reasoning effort.
+>
+> Update HANDOFF.md and AGENTS.md accordingly.
+>
+> Commit the planning documents locally.
+>
+> Do not begin implementation yet.
+>
+> Once ready, provide the initial Codex implementation
+> prompt for TASK-001.
+
+**How this is classified.** OWNER-CONFIRMED: the foundations plan approved; F-1 changed
+to GitHub Actions from the beginning, with the listed requirements; feature branches and
+pull requests, no direct push to `main`; remote pushes and repository settings need
+explicit authorisation; no paid usage; F-2 and F-3 as proposed; four task files to be
+prepared; no implementation yet. The direction changes `docs/workflow.md` ("every push
+to a task branch"; merging), recorded in its change log.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

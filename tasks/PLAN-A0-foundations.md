@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | Draft — a proposal for the owner. No task below exists as a task file yet, and none is `Ready`. |
+| **Status** | Approved, with F-1 changed by the owner. The four task files are in `tasks/`. |
 | **Owner** | Claude (main session); the task files are written by `software-architect` |
-| **Approved by / on** | — |
+| **Approved by / on** | Product owner, 2026-12-14 |
 | **Last changed** | 2026-12-14 |
 
 The foundations slice is "the project skeleton and the automated quality checks running
@@ -24,7 +24,7 @@ the approved documents cited, once the owner approves this plan.
 |---|---|---|
 | **Before foundations implementation** | This plan approved, and the four task files written and made `Ready` | To do |
 | | Docker Desktop installed and its terms accepted (Q-024 AS-8) | The owner's own action |
-| | Whether task branches are pushed to GitHub, so that the checks run in GitHub Actions (section 5, F-1) | The owner's decision |
+| | The owner's authorisation for the first push and pull request, after checking the included Actions usage and spending controls (section 5, F-1) | The owner's action |
 | **Before A1** (menu and cart) | The first slice's task plan, from the approved data model, API contract and UI design | To do — no further design document is needed |
 | | A testing-strategy note only if the task plans leave a gap: test obligations already live in `docs/architecture.md` section 8.4, `docs/data-model.md` sections 6.12 and 9.6 and `docs/security.md` section 18 | Not planned as a separate document |
 | **Alongside development** | Hidden and frozen dashboard tab behaviour (AS-7; Q-025 item 3) — validated at A2 in part, A4 in full | Open design obligation |
@@ -53,7 +53,7 @@ review in one sitting.
   - Each check — unit tests, integration tests, lint, type check, migration validation — is one command, recorded in `AGENTS.md`, and passes on an empty product (workflow, "Automated quality checks").
   - The import contract fails when an adapter imports the database driver or anything of the engine but its command interface, and passes otherwise; the test package is exempt (ADR-0002; architecture sections 8.1 and 8.5).
   - Installs use the locked forms; both lock files are committed; every tool version is pinned (architecture section 8.5; `docs/security.md` section 1).
-  - The same commands run in GitHub Actions on a push, and the workflow deploys nothing (workflow).
+  - The same commands run in GitHub Actions on pull requests to `main`, pushes to `main` and by hand; least-privilege permissions; superseded runs cancelled; nothing deploys (workflow; F-1).
 - **Tests.** One deliberately failing fixture per check, showing that the check can fail; the import contract's two cases.
 
 ### TASK-002 — Database, roles and migration pipeline
@@ -112,16 +112,17 @@ functional requirements: NFR-012, NFR-015.4, NFR-020.1, NFR-033; ADR-0002 to ADR
 ADR-0011 and ADR-0013; the workflow's automated quality checks. Each task file cites
 them per acceptance criterion. Nothing in this slice implements a `REQ`.
 
-## 5. Decisions for the owner
+## 5. Decisions
 
-| ID | Decision | Options | Recommendation |
+| ID | Decision | Options | Outcome |
 |---|---|---|---|
-| F-1 | **Continuous integration.** The repository is on GitHub, and the workflow says the checks then run in GitHub Actions on every push to a task branch. Each push so far has needed the owner's instruction, and Actions minutes can cost money on a private repository | (a) A standing instruction that Codex may push task branches, and the checks run in Actions within GitHub's free allowance; the owner confirms the plan's cost is nil. (b) Checks run locally only for now, recorded in the implementation notes and in each review, as the workflow allows before hosting | (b) until the owner has checked the Actions allowance; the workflow file is still written in TASK-001 so that (a) is a switch, not a task |
-| F-2 | **Four tasks, in this order** | (a) As proposed. (b) Fewer, larger tasks | (a): each has one focused-review area and can be reviewed in one sitting |
-| F-3 | **TASK-004 needs the owner at the iPhone** for its manual check | (a) Keep it in the foundations slice. (b) Move it beside the first slice, when there are screens to look at | (a): the approved procedure is proved before any diner screen depends on it |
+| F-1 | **Continuous integration.** | — | **Decided by the owner, 2026-12-14 — changed from the recommendation:** GitHub Actions from the beginning, beside the local checks. TASK-001 delivers the first working workflow and each later task extends it. Triggers: pull requests to `main`, pushes to `main`, manual. Feature branches and pull requests; no direct push to `main`; no paid usage; remote pushes and repository settings need the owner's explicit authorisation. The proposed branch protection is in TASK-001 for the owner's approval |
+| F-2 | **Four tasks, in this order** | — | **Accepted by the owner, 2026-12-14** |
+| F-3 | **TASK-004 needs the owner at the iPhone** | — | **Decided by the owner, 2026-12-14:** it stays in the foundations slice |
 
 ## Change log
 
 | Date | Change | Approved |
 |---|---|---|
 | 2026-12-14 | Initial proposal, written by the main session after the architecture's approval. | — |
+| 2026-12-14 | **Approved** with F-1 changed: GitHub Actions from the beginning, pull requests, no direct push to `main`. F-2 and F-3 as proposed. | Product owner, 2026-12-14 |

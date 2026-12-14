@@ -93,16 +93,16 @@ requirement, NFR-032, which is checked by reading the design documents.
 | NFR-006 | Prototype load | Should | A4 | G-3 | — | — | — | Not started |
 | NFR-010 | Supported browsers for the Stage A demonstration | Must | A1 | G-1, G-3 | — | — | — | Not started |
 | NFR-011 | The cart survives | Must | A1 | G-1 | — | — | — | Not started |
-| NFR-012 | No confirmed order is lost or duplicated by an interruption | Must | A2 | G-10 | — | — | — | Not started |
-| NFR-015 | Accessibility basics | Should | A1 | G-1 | — | — | — | Not started |
-| NFR-020 | No real customer data, and plainly a demonstration | Must | A1 | G-1 | — | — | — | Not started |
+| NFR-012 | No confirmed order is lost or duplicated by an interruption | Must | A2 | G-10 | TASK-002 (foundations only, in part) | — | — | Not started |
+| NFR-015 | Accessibility basics | Should | A1 | G-1 | TASK-003 (foundations only, in part) | — | — | Not started |
+| NFR-020 | No real customer data, and plainly a demonstration | Must | A1 | G-1 | TASK-001, TASK-003 (foundations only, in part) | — | — | Not started |
 | NFR-021 | No outbound messages | Must | A2 | G-1 | — | — | — | Not started |
 | NFR-022 | Test data kept, and removable | Must | A3 | G-1 | — | — | — | Not started |
 | NFR-023 | Bounded AI spend | Should | A3 | G-8 | — | — | — | Not started |
 | NFR-030 | Records for evaluation, integrity and timing | Must | A2 | G-10 | — | — | — | Not started |
 | NFR-031 | Test conditions can be produced on demand | Must | A1 | G-10 | — | — | — | Not started |
 | NFR-032 | Later capabilities are not designed out, and nothing is built for them (checked by reading the design) | Must | A0 | G-2, G-3 | — | — | — | Not started |
-| NFR-033 | Stage A runs only as an isolated demonstration | Must | A1 | G-3, G-10 | — | — | — | Not started |
+| NFR-033 | Stage A runs only as an isolated demonstration | Must | A1 | G-3, G-10 | TASK-002, TASK-003, TASK-004 (foundations only, in part) | — | — | Not started |
 
 **Stage A totals:** 65 functional requirements (62 Must, 3 Should) and 17 non-functional
 (12 Must, 5 Should). By milestone, functional + non-functional: A0 0 + 1; A1 10 + 7;
@@ -147,5 +147,6 @@ Example row, for format only:
 | 2026-12-12 | P-26, "the workflow when staff are unavailable" — only a proposal exists (REQ-034, BR-049) | Approved capability whose content the owner has not decided | Q-018 | Decided by the owner 2026-12-12 (Q-018): REQ-034 is a requirement (Must, A4) and now sits under P-19. A bounded policy for unacknowledged orders and dashboard outages is Stage C, before a live pilot — not a Stage A gap |
 | 2026-12-12 | REQ-034 (proposal), REQ-064, and the listed-term recognition of allergy statements (BR-047) — no approved capability names them | Scope beyond the approved items; each justified in requirements §9 | Q-018, Q-017 | REQ-034: decided 2026-12-12, no longer beyond scope. Listed-term recognition: kept as supplementary to the explicit declaration (Q-017, decided 2026-12-12). REQ-064: unchanged |
 | 2026-12-12 | A0 — the Stage A design documents, decision records, repository and automated checks — has no requirement and so no row | Work with no product requirement: it comes from the workflow, not from a capability. Not scope creep, but it must be visible in the plan | Q-019; requirements §10.1 and §10.3 | A0 accepted by the owner 2026-12-12 (Q-019). It now holds one requirement, NFR-032, checked by reading the design |
+| 2026-12-14 | TASK-001 to TASK-004 (the foundations slice) implement no `REQ`; their criteria cite NFR-012, NFR-015, NFR-020, NFR-033, accepted ADRs, the workflow's quality checks and the owner's CI decision | Not scope creep: the workflow requires the checks and the accepted ADRs require the rest; approved by the owner with the slice plan, 2026-12-14 | Recorded |
 | 2026-12-13 | REQ-085, NFR-032, NFR-033 — requirements on how Stage A is tested, designed and run, not on what a diner or staff member can do | Not scope creep: each states a condition the owner set on 2026-12-12 (mock AI provider; later capabilities not designed out; isolated demonstration). NFR-032 forbids building anything for the later capabilities, so a task citing only NFR-032 would itself be scope creep | Returned to the main session 2026-12-13 | — |
 | 2026-12-13 | NFR-006 and NFR-015 (both Should) — no approved capability names them; found by the independent verification | Scope beyond the approved items; each justified in requirements §9 and marked removable | Returned to the main session 2026-12-13; shown to the owner at the final review as going beyond the brief | Approved with the requirements, 2026-12-13 |

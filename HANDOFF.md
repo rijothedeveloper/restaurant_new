@@ -13,7 +13,7 @@ them. Where it differs from a document under `docs/`, the document decides.
 - **Accepted decisions:** ADR-0001 to ADR-0013 in `docs/decisions/` (index in its
   `README.md`). Each accepted record ends with an "Acceptance" section holding the
   owner's directions — read it with the record.
-- **Draft, not authoritative:** `docs/voice-feasibility-plan.md`; `tasks/PLAN-A0-foundations.md` (a proposal).
+- **Draft, not authoritative:** `docs/voice-feasibility-plan.md`; none of the foundations documents.
 - **Not written yet:** `docs/ai-design.md`, any task.
 - The repository has one remote, `origin` on GitHub, added and first pushed at the owner's
   instruction on 2026-12-13. Each later push still needs the owner's instruction.
@@ -52,7 +52,7 @@ proposed in `docs/architecture.md` section 8.5 and fixed in the foundations task
 
 ## Remaining design work (Claude)
 
-1. The foundations task plan — proposed in `tasks/PLAN-A0-foundations.md`, awaiting the owner's approval.
+1. The foundations slice — plan approved 2026-12-14 (`tasks/PLAN-A0-foundations.md`); task files `tasks/TASK-001` to `TASK-004`.
 2. `docs/ai-design.md` and the Group 4 records — before milestone A3.
 3. Task plans, each approved by the owner before any task is `Ready`.
 
@@ -61,9 +61,12 @@ proposed in `docs/architecture.md` section 8.5 and fixed in the foundations task
 Milestones A0 to A5 are defined in `docs/requirements.md` and mapped in
 `docs/architecture.md` section 6. In order:
 
-1. **Foundations slice (A0):** repository layout, the automated quality checks, the
-   Compose file and its isolation checks, the import-boundary rule, an empty engine.
-   The commands it fixes are recorded in `AGENTS.md`.
+1. **Foundations slice (A0):** TASK-001 skeleton, quality checks and the first GitHub
+   Actions workflow → TASK-002 database, roles and migrations → TASK-003 server shell
+   and isolation → TASK-004 phone-check mode. The commands they fix are recorded in
+   `AGENTS.md`. Work is on task branches and reaches `main` only through a pull
+   request; every push, pull request and repository setting needs the owner's
+   authorisation. TASK-002 waits on the owner installing Docker Desktop.
 2. **First end-to-end slice:** menu → cart → validation → order submission → restaurant
    dashboard → staff acknowledgement (`docs/architecture.md` section 5).
 3. Later slices follow the milestones; the AI conversation waits for Group 4.
