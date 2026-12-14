@@ -2,7 +2,7 @@
 
 | Field | Value | Set by |
 |---|---|---|
-| **Status** | In Progress | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
+| **Status** | Changes Requested | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
 | **Slice** | A0 — Foundations | Claude |
 | **Requirements** | No `REQ` — foundations work implements no functional requirement (`tasks/PLAN-A0-foundations.md` section 4). NFR-020 (fictional data only, as it applies to test data). Every other criterion traces to an accepted ADR (ADR-0002, ADR-0003, ADR-0005, ADR-0006), to the workflow's automated quality checks, to an approved document section, or to the owner's decision F-1 of 2026-12-14 (continuous integration from the beginning) | Claude |
 | **Architecture documents** | docs/architecture.md §2 (the one dependency rule), §8.4, §8.5 (development tools, pinned dependencies, compatibility, the two flags); docs/security.md §1 (pinned versions), §8 (T2 row: scanning is not Stage A), §12; docs/workflow.md "Automated quality checks", "Production and real-world actions"; ADR-0002, ADR-0003, ADR-0005 rule 1, ADR-0006 | Claude |
@@ -228,6 +228,39 @@ This task must not: deploy anything; start, upgrade or sign up for any paid serv
 **Proving that checks can fail.** A check that has never been seen to fail may be checking nothing — a misconfigured path makes a linter pass on zero files. One failing fixture per check costs minutes and removes that doubt for every later task.
 
 ---
+
+## First-run sequence — one-time bootstrap exception
+
+_Added 2026-12-14. The owner approved a one-time bootstrap exception for this task in
+principle on 2026-12-14; the split below is Claude's proposal and awaits the owner's
+confirmation. It changes when evidence is gathered, not what any criterion requires._
+
+**Why.** GitHub offers a manual run only for a workflow file that already exists on the
+default branch, and this task adds the first one. AC-17's manual run and AC-11's
+merge-to-`main` run therefore cannot exist before the first merge. Raised by Codex under
+"Questions / spec issues" and by the reviewer as S-1
+(`reviews/TASK-001-code-review-r1.md`).
+
+| When | What must be shown | Criteria |
+|---|---|---|
+| **Before the push** | Every Major finding fixed and covered by a passing delta review. Each action's commit SHA compared with its version tag in the publisher's own repository, and the result recorded (CR-9) | AC-14 |
+| **Before the merge** — on the pull request | All local criteria met at the commit under review. The pull-request run finishes with `checks` successful for that commit; its address, the SHA and the displayed status-check name are recorded. One pushed commit started exactly one run. A re-run of the same commit reports a cache hit for uv and for npm | AC-1 to AC-10, AC-12, AC-14 to AC-16, AC-18; AC-17 (pull-request half); AC-11 (pull-request half); AC-13 |
+| **After the merge** — on `main` | The merge started exactly one run on `main`, and it succeeded. One manual run (`workflow_dispatch`) on `main` succeeded. Both addresses recorded | AC-11 (`main` half); AC-17 (manual-run half) |
+
+**Rules.**
+
+- No criterion is removed or weakened. A half that has not been observed is recorded as
+  not yet met, never as met.
+- For this task only, Claude may set `Reviewed` with the two after-merge halves
+  outstanding, naming them in the header. Codex sets `Done` only when both are recorded.
+- If either after-merge run fails, fixing it is the first priority and the fix is
+  reviewed like any implementation change. TASK-002 does not become `Ready` before then.
+- The exception does not carry to any later task: from TASK-002 on, the workflow exists
+  on `main` and every criterion is met before `Reviewed`.
+
+**Review of an `In Progress` task (S-3).** The round-1 code review ran while the status
+was `In Progress`, at the owner's explicit request of 2026-12-14, because `In Review`
+waits on AC-17. The QA review the Standard level requires has not been run.
 
 ## Implementation notes (Codex)
 

@@ -2646,6 +2646,86 @@ The owner's message, in full:
 published pages. It decides nothing: no architecture is chosen, no account, expenditure
 or recording is authorised (D-19), and `docs/voice-feasibility-plan.md` is unchanged.
 
+### Owner requests the independent review of TASK-001 and approves a bootstrap exception in principle (2026-12-14)
+
+The owner's message, in full:
+
+> Codex has completed the local implementation of TASK-001.
+>
+> Branch:
+> task/TASK-001-project-skeleton-and-quality-checks
+>
+> Commit:
+> 87455ff0957ad7a9f8cc19b1292666225f6619c5
+>
+> Status: In Progress.
+>
+> All seven local verification commands passed from a
+> fresh local clone.
+>
+> 15 of 18 acceptance criteria are reported as met.
+> AC-11, AC-13 and AC-17 await remote verification.
+>
+> Perform an independent pre-merge code review of
+> TASK-001 against the approved task specification,
+> architecture, security design and relevant ADRs.
+>
+> Review the complete Git diff against main.
+>
+> Use the project's code-reviewer subagent if available.
+> I authorize that specific subagent for this review.
+>
+> Review the following:
+>
+> 1. Project structure and maintainability.
+> 2. Python and frontend dependency management.
+> 3. Dependency version compatibility and lock files.
+> 4. Import boundary enforcement.
+> 5. Quality check effectiveness and negative fixtures.
+> 6. Test quality and meaningful coverage.
+> 7. GitHub Actions workflow correctness and security.
+> 8. Credential-file handling and accidental disclosure.
+> 9. Compliance with all 18 acceptance criteria.
+> 10. Unnecessary complexity and implementation defects.
+>
+> Independently verify local checks where practical.
+>
+> Codex identified a specification issue concerning
+> GitHub workflow_dispatch requiring the workflow to
+> exist on the default branch.
+>
+> I approve in principle a one-time bootstrap exception
+> for TASK-001.
+>
+> Define which acceptance criteria must pass before
+> merging and which require post-merge verification.
+>
+> Preserve all acceptance criteria. Do not declare
+> untested criteria passed.
+>
+> Classify findings as:
+>
+> - Blocking
+> - Major
+> - Minor
+> - Suggestions
+>
+> Provide file references, reasoning and actionable
+> instructions for Codex to address each finding.
+>
+> Do not modify application code.
+> Do not push or create a pull request.
+> Do not merge anything.
+> Do not begin TASK-002.
+>
+> Provide a concise review report and your recommendation
+> on whether the implementation is ready for remote CI.
+
+**How this is classified.** OWNER-CONFIRMED: the `code-reviewer` subagent is authorised
+for this review; a one-time bootstrap exception for TASK-001 is approved in principle
+(which criteria are verified before the merge and which after it is to be defined, with
+every criterion preserved); no push, pull request, merge or TASK-002 work is authorised.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing
