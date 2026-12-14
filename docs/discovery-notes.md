@@ -2768,6 +2768,20 @@ evidence is gathered before the push, before the merge and after it); the `qa-re
 subagent is authorised for TASK-001's QA review. Not authorised: any push, pull request
 or merge of the task branch.
 
+### Owner reports Codex's fixes for QA-1 and QA-2 (2026-12-14)
+
+The owner's message, in full:
+
+> QA-1 and QA-2 are fixed and committed locally.
+>
+> * QA-1: Added named rejection tests for bracket-form secrets and connection URLs containing credentials. The workflow remains unchanged.
+> * QA-2: Added an offline transitive dependency test that verifies uv’s own refusal without installing packages or rewriting the lock.
+>
+> All seven commands passed in a fresh offline clone. 78 integration tests and 2 unit tests passed.
+
+**How this is classified.** A report of Codex's work, not a decision. The claims were
+checked by the two delta reviews, not taken as evidence.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

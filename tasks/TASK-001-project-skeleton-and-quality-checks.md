@@ -258,6 +258,23 @@ merge-to-`main` run therefore cannot exist before the first merge. Raised by Cod
 - The exception does not carry to any later task: from TASK-002 on, the workflow exists
   on `main` and every criterion is met before `Reviewed`.
 
+**Before-the-push evidence, recorded by Claude on 2026-12-14.**
+
+- *Reviews.* Code review round 3 (`reviews/TASK-001-code-review-r3.md`, Approve) and QA
+  review round 2 (`reviews/TASK-001-qa-review-r2.md`, Approve) both cover implementation
+  commit `ecdecb6d3d2fbdab0e8e7661f5f4aa933d68bbe3`. No Blocker, Major or Minor finding
+  is open.
+- *Action pins (CR-9).* `git ls-remote --tags` against each publisher's own repository
+  returned, for the tag named in the workflow's comment, exactly the pinned commit:
+  `actions/checkout` v6.0.2 → `de0fac2e4500dabe0009e67214ff5f5447ce83dd`;
+  `astral-sh/setup-uv` v7.3.1 → `5a095e7a2014a4212f075830d4f7277575a9d098`;
+  `actions/setup-node` v6.3.0 → `53b83947a5a98c8d113130e565377fae1a50d02f`.
+- *Still the owner's, before any push:* the account's included Actions usage and
+  spending controls, the read-only workflow permission setting, and the authorisation
+  to push this branch.
+- *Remote evidence (QA S-4).* When Codex records the run addresses, Claude confirms that
+  each run belongs to the reviewed commit and succeeded before setting `Reviewed`.
+
 **Review of an `In Progress` task (S-3).** The round-1 code review ran while the status
 was `In Progress`, at the owner's explicit request of 2026-12-14, because `In Review`
 waits on AC-17. The QA review the Standard level requires has not been run.
