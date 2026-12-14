@@ -1937,6 +1937,116 @@ single superuser in Stage A (DM-15, option (a)). The two cannot both hold: Q-027
 **Note:** the project has no security specialist subagent; the main session wrote the
 security design itself and invoked no subagent.
 
+### Owner's approval of the security design, and the three database roles (2026-12-13)
+
+Given in answer to the draft of `docs/security.md` and its four recommendations (SD-1 to
+SD-4; Q-027). The owner's message, in full:
+
+> I approve the Stage A security and data protection
+> design with all four recommendations.
+>
+> 1. DATABASE ROLES — Q-027
+>
+> Approve the introduction of three database roles
+> from the foundations milestone:
+>
+> - postgres: bootstrap and administration.
+> - app_migrator: schema ownership and migrations.
+> - app_runtime: restricted application operations.
+>
+> Record ADR-0013 and update the affected sections of
+> the approved data model through the established
+> change-control process.
+>
+> The application runtime must not own the schema,
+> have superuser privileges or have permission to
+> modify immutable historical order data.
+>
+> Preserve legitimate order status transitions.
+>
+> Separate bootstrap, migration and runtime credentials.
+> The FastAPI process should receive only its required
+> runtime credentials.
+>
+> Keep credentials outside version control.
+>
+> Document the limitations of local credential isolation
+> without introducing unnecessary secret-management
+> infrastructure during Stage A.
+>
+> 2. START-UP ISOLATION
+>
+> Approve listening-address verification in ordinary
+> mode and phone-check mode.
+>
+> The application must fail closed when required
+> isolation checks fail.
+>
+> 3. DATABASE TIMEOUTS
+>
+> Approve the following provisional application settings:
+>
+> - lock_timeout: 5 seconds
+> - statement_timeout: 10 seconds
+> - idle_in_transaction_session_timeout: 15 seconds
+>
+> Validate these during implementation.
+>
+> Ensure appropriate transaction rollback, connection
+> pool recovery and safe retry behavior.
+>
+> Keep migration timeout settings separate.
+>
+> 4. SECURITY TEST RECORDS
+>
+> Approve the proposed security test records for each
+> milestone.
+>
+> Include verification of:
+>
+> - Database privilege restrictions.
+> - Immutable order data protection.
+> - Restaurant data scoping.
+> - Network isolation.
+> - Browser session ownership.
+> - Sensitive information in logs.
+> - Database timeout recovery.
+> - AI tool authorization when applicable.
+>
+> Keep records concise and reference automated test
+> results wherever possible.
+>
+> APPROVAL AND NEXT STEPS
+>
+> Mark the security design Approved after incorporating
+> these directions, provided no new material conflict
+> is discovered.
+>
+> Update the affected ADRs, data model, architecture,
+> open questions and handoff documentation incrementally.
+>
+> Commit the changes locally.
+>
+> Proceed to API contract design at Medium effort.
+>
+> Use the existing main session for API design.
+> No additional subagent is required at this stage.
+>
+> Preserve the approved architecture, database and
+> security decisions.
+>
+> Do not begin application implementation.
+>
+> Avoid unnecessary document rewrites and repeated reviews.
+
+**How this is classified.** OWNER-CONFIRMED: `docs/security.md` approved with SD-1 to SD-4;
+three database roles from the foundations milestone (ADR-0013, accepted by this message;
+it refines ADR-0004 item 5 and changes `docs/data-model.md` sections 9.5, 9.6 and 10.5);
+fail-closed isolation checks; the three provisional timeouts; the security test record.
+Next step authorised: API contract design by the main session at Medium effort.
+**Earlier the same day** the owner asked for the Git remote to be added and pushed
+("add git remote … and push"); later pushes still need the owner's instruction.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

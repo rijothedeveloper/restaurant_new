@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Approved |
 | **Owner** | Claude (main session) |
-| **Approved by / on** | — |
+| **Approved by / on** | Product owner, 2026-12-13 |
 | **Last changed** | 2026-12-13 |
 
 What protects the Stage A demonstration, what does not, and what must exist before anyone
@@ -89,7 +89,7 @@ authentication.**
 | The demonstration notice on every page | T1 | NFR-020.1 |
 | The Vite development server, where used, also bound to loopback | T1 | New here: it is a second listener, and its default must be confirmed in the foundations task |
 
-**SD-2 (proposal).** The start-up check that already lists what the phone-check mode
+**SD-2 (approved 2026-12-13).** In both modes the application **fails closed**: if a required isolation check cannot be made or does not pass, it does not serve. The start-up check that already lists what the phone-check mode
 listens on (architecture §8.3) also runs in the ordinary mode: at start the application
 prints its one listening address, and stops if it is not loopback. One check instead of
 two code paths; no new mechanism.
@@ -116,6 +116,8 @@ T2: a managed database reachable only from the application's private network, en
 connections (TLS) required, encrypted storage and backups — Group 5.
 
 ## 4. Database roles and least privilege
+
+**Decided 2026-12-13: option B, three roles — ADR-0013.** The owner approved SD-1; the rules are ADR-0013's and are not repeated here. The text below is the comparison as it was put to the owner.
 
 **An open conflict — Q-027.** The owner's message of 2026-12-13 refers to "the previously
 requested restricted database roles": `postgres` for bootstrap and administration,
@@ -176,7 +178,7 @@ changes.
 
 | Tier | Requirement |
 |---|---|
-| T1 | Per SD-1's outcome. Under either option: no engine statement changes the schema, disables a trigger or sets `session_replication_role` (data model section 10.5, point 2) |
+| T1 | ADR-0013. In addition: no engine statement changes the schema, disables a trigger or sets `session_replication_role` (data model section 10.5, point 2) |
 | T2 | Restricted roles are mandatory whatever was chosen for Stage A; the superuser has no network login; each role's password is held by the hosting platform's secret store |
 | T3 | Per-restaurant enforcement in the database (row-level security or equivalent) — ADR-0007, "Revisit when" |
 
@@ -336,7 +338,9 @@ type. T3: per-restaurant retention settings.
 |---|---|---|
 | Secrets live only in a local `.env` file that Git ignores; a committed example holds placeholders | T1 | ADR-0004 item 5; architecture §8.3; workflow, definition of done, item 8 |
 | A missing secret stops start-up with a message naming the variable, never its value | T1 | ADR-0004 item 5 (`${NAME:?…}`) |
-| Each password is generated, not chosen; development and test never share one; under SD-1 option B each role has its own | T1 | New here |
+| Each password is generated, not chosen; development and test never share one; each role has its own | T1 | ADR-0013 rule 5 |
+| **Two local files.** The application's file holds the `app_runtime` connection setting (and from A3 the AI key) and is the only one its settings read. The second holds the `postgres` and `app_migrator` passwords for Compose, the set-up command, dbmate and the founder's deletion commands. Both ignored by Git, each with a committed example | T1 | ADR-0013 rule 5 |
+| **Limit, stated:** both files are readable by the founder's account. The separation guards against an application defect and against a credential reaching the wrong process, not against anyone acting as the founder on the Mac. No secret store is introduced in Stage A | — | ADR-0013 |
 | The application reads configuration once at start into one typed settings object; no secret is read anywhere else, printed at start, or included in a fault or log | T1 | New here |
 | The AI provider key is a secret like the others, is used only by the conversation adapter, and never reaches the browser | T1 from A3 | Architecture §3 |
 | `.env` is readable by the founder's account only (file mode 600) | T1 | New here; a manual step in the set-up checklist |
@@ -439,7 +443,7 @@ Approved so far: a lock timeout on application connections (data model DM-18); o
 detected deadlock the engine rolls back, reports a fault and does not retry (data model
 section 6.11); no transaction waits for a person or a network call (L-6).
 
-**SD-3 (proposal): three timeouts, set on the application's connections.**
+**SD-3 (approved 2026-12-13, provisional values to be validated during implementation): three timeouts, set for the `app_runtime` role. Migration settings are separate (ADR-0013 rule 8).**
 
 | Setting | Proposed | What it bounds | Without it |
 |---|---|---|---|
@@ -476,7 +480,7 @@ builds what it tests. Tests already specified elsewhere are cited, not repeated.
 
 | ID | Proves | Arrives | Requirement |
 |---|---|---|---|
-| ST-1 | The application refuses to start on a wildcard address, and at start lists loopback as its only listener | Foundations | NFR-033.1 |
+| ST-1 | The application refuses to start on a wildcard address, lists loopback as its only listener, and does not serve when an isolation check fails or cannot be made | Foundations | NFR-033.1 |
 | ST-2 | A request with a foreign `Host` header is refused — page, API and stream | Foundations | ADR-0009 rule 8 |
 | ST-3 | *Manual, recorded:* ports 5432 and 5433 listen on `127.0.0.1` only; re-run after each Docker Desktop update | Foundations | ADR-0004 item 2; NFR-033.1 |
 | ST-4 | The destructive-operation guard refuses a development port, a wrong database name and a wrong role | Foundations | Data model section 9.5 |
@@ -488,17 +492,27 @@ builds what it tests. Tests already specified elsewhere are cited, not repeated.
 | ST-10 | Over-length fields and an over-size request are refused with the right kind of answer (typed outcome or fault) and store nothing | With each field | Section 8, item 2 |
 | ST-11 | A provoked fault returns the problem body with a request identifier and no stack trace, SQL or constraint detail | Foundations | Section 8, item 5 |
 | ST-12 | The marker test: markers in every sensitive field, a refused write, then no marker in the application's log or the database server's | Slice that adds free text | Data model section 10.4, A-5 |
-| ST-13 | *Under SD-1 option B:* as `app_runtime`, each of these is refused — altering a table, disabling the trigger, `TRUNCATE`, updating an order line, deleting an order, updating a copied column of an order | Foundations, then with each table | Section 4 |
-| ST-14 | A statement held past each timeout of SD-3 ends in a fault, the transaction leaves nothing behind, and the next request on the pool succeeds | Foundations | Section 17 |
+| ST-13 | As `app_runtime`, each of these is refused — altering a table, disabling the trigger, `TRUNCATE`, updating an order line, deleting an order, updating a copied column of an order; and a permitted status change still succeeds. The application's settings hold no `postgres` or `app_migrator` credential | Foundations, then with each table | Section 4 |
+| ST-14 | A statement held past each timeout of SD-3 ends in a fault, the transaction leaves nothing behind, the next request on the pool succeeds, and repeating the interrupted command is safe | Foundations | Section 17 |
 | ST-15 | No tracked file contains a value from `.env`; `.env` is ignored by Git; start-up with a missing secret names the variable and not a value | Foundations | Section 12 |
 | ST-16 | *Manual, each session:* the phone-check checklist, with its record | When the mode is built | Architecture §8.3 |
 | ST-17 | With the simulated provider: each injection case of G-8 leaves the engine's records correct; a tool call naming another cart is refused | A3 | Section 14 |
 | ST-18 | After a reset and after a participant's deletion, the participant's text is in no table | With those commands | NFR-022; data model CT-17 to CT-22 |
 
-**Acceptance.** NFR-033.5 already requires isolation to be checked when each milestone
-is presented. This document proposes that the record shown then is: ST-1 to ST-4 passing
-on the presented commit, the latest ST-3 and ST-16 records, and — from the slice that
-adds free text — ST-12.
+**The security test record (SD-4, approved 2026-12-13).** Shown when each milestone is
+presented (NFR-033.5). One short table: each line names the tests and points at the
+automated result for the presented commit; only the two manual checks carry a note.
+
+| The record verifies | By |
+|---|---|
+| Database privilege restrictions | ST-13 |
+| Immutable order data protection | ST-13; data model CT-25, CT-29; the integrity check (REQ-081) |
+| Restaurant data scoping | ST-8; data model section 8, tests 1 to 6 |
+| Network isolation | ST-1, ST-2; ST-3 and ST-16 (manual, latest record) |
+| Browser session ownership | ST-5, ST-6, ST-7 |
+| Sensitive information in logs | ST-12, from the slice that adds free text; ST-11 |
+| Database timeout recovery | ST-14 |
+| AI tool authorisation | ST-17, from A3 |
 
 ## 19. The three tiers in one view
 
@@ -519,10 +533,10 @@ Nothing in T2 or T3 is designed, built or paid for by this document (NFR-032.3).
 
 | ID | Decision | Options | Recommendation |
 |---|---|---|---|
-| SD-1 (Q-027) | Database roles in Stage A | (A) One superuser, as ADR-0004 item 5 and DM-15 stand. (B) `postgres`, `app_migrator`, `app_runtime` from the foundations slice — recorded as ADR-0013, with the data model's sections 9.5, 9.6 and 10.5 changed to match | **B** — section 4 |
-| SD-2 | The start-up listening check also runs in ordinary mode | (a) Yes. (b) Only in the phone-check mode | **(a)** |
-| SD-3 | Three database timeouts at 5 s, 10 s and 15 s, provisional | (a) As proposed. (b) The lock timeout only, as already approved | **(a)** |
-| SD-4 | The acceptance record of section 18 is shown with each milestone | (a) Yes. (b) Leave NFR-033.5 as it reads | **(a)** |
+| SD-1 (Q-027) | Database roles in Stage A | Three roles | **Decided 2026-12-13:** ADR-0013 |
+| SD-2 | The start-up listening check in both modes, failing closed | — | **Approved 2026-12-13** |
+| SD-3 | Timeouts of 5 s, 10 s and 15 s for `app_runtime`, provisional | — | **Approved 2026-12-13**; validated during implementation |
+| SD-4 | The security test record with each milestone | — | **Approved 2026-12-13** |
 
 **Assumptions, not decisions:**
 
@@ -545,3 +559,4 @@ foundations task (SD-1's outcome, SD-2, ST-1 to ST-4, ST-11, ST-14, ST-15).
 | Date | Change | Approved |
 |---|---|---|
 | 2026-12-13 | Initial draft, written by the main session at the owner's direction (no security specialist subagent exists in the project). | — |
+| 2026-12-13 | **Approved**, with the owner's directions incorporated: three database roles (ADR-0013) and two credential files (sections 4, 12); fail-closed isolation checks (section 2, ST-1); timeouts approved as provisional and set for the runtime role (section 17); the security test record (section 18). No new conflict was found. | Product owner, 2026-12-13 |

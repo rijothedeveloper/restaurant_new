@@ -1602,4 +1602,4 @@ document.
 listening check in ordinary mode; SD-3, three database timeouts; SD-4, the acceptance
 record shown with each milestone.
 
-**Resolution:** —
+**Resolution:** resolved by the owner, 2026-12-13: option (B), three roles from the foundations milestone — ADR-0013, accepted; data-model.md sections 9.5, 9.6 and 10.5 changed to match. SD-2, SD-3 and SD-4 approved; `docs/security.md` is Approved.

@@ -39,3 +39,4 @@ When an ADR is required is defined in
 | [0010](0010-live-updates.md) | Live updates to open screens: one held-open connection per tab that says "ask again" | 3 | Accepted | 2026-12-13 |
 | [0011](0011-api-style.md) | API style and how clients integrate: JSON over HTTP — things to read, engine commands to change, outcomes as typed answers | 3 | Accepted | 2026-12-13 |
 | [0012](0012-refinements-from-the-data-model.md) | Refinements to ADR-0005 and ADR-0008 arising from the data model: two founder commands in the lock order, a revision counter as the witness, a narrower deadlock claim, one refusing trigger | 3 | Accepted | 2026-12-13 |
+| [0013](0013-database-roles.md) | Database roles in Stage A: bootstrap, migration and runtime are three roles; refines ADR-0004 item 5 | 2 | Accepted | 2026-12-13 |
