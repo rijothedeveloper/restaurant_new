@@ -57,8 +57,6 @@ proposed in `docs/architecture.md` section 8.5 and fixed in the foundations task
 3. `docs/architecture.md` completed (sections 8.1 to 8.5) and put to the owner for approval.
 4. `docs/ai-design.md` and the Group 4 records.
 5. Task plans, each approved by the owner before any task is `Ready`.
-6. Housekeeping: record D-8 as decided in the brief's decision table; update the
-   "Current state" paragraph of `CLAUDE.md`.
 
 ## Next implementation milestones (Codex — none started)
 

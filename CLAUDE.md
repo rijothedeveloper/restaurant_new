@@ -4,8 +4,9 @@ A commercial restaurant AI SaaS, built as an MVP by a solo developer who is also
 product owner. Development is split between you and OpenAI Codex (GPT Astra), which is
 instructed by `AGENTS.md`.
 
-**Current state:** no application code exists. The tech stack is undecided; it will be
-chosen through approved requirements and recorded in ADRs. Do not assume a stack.
+**Current state:** no application code exists. The stack is decided in ADR-0002 to
+ADR-0011 (`docs/decisions/`); `HANDOFF.md` summarises what is approved, open and next.
+Do not assume anything those records do not decide.
 
 The process is defined once, in the workflow imported below: roles, approvals, task
 lifecycle, definition of done, review rules, ADRs, production actions. This file adds
