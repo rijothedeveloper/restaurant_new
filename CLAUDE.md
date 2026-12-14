@@ -71,6 +71,7 @@ consistent.
 | `software-architect` | System architecture, API design, ADRs, implementation tasks | `docs/architecture.md`, `docs/api.md`, `docs/decisions/`, `tasks/` |
 | `database-architect` | Data model, constraints, indexing, tenancy, migration guidance | `docs/data-model.md` |
 | `ai-architect` | AI features: model choice, prompts, retrieval, guardrails, evaluation, cost | `docs/ai-design.md` |
+| `ux-designer` | Customer journeys, interaction design, responsive interfaces, accessibility, dashboard usability, UI acceptance criteria | `docs/ui-design.md` |
 | `security-architect` | Threat model, authentication and authorisation, sessions, secrets, database privileges, dependency and integration security; security reviews of other specifications | `docs/security.md` |
 | `code-reviewer` | Code, lightweight, and focused reviews of an implemented task | returns a report → `reviews/` |
 | `qa-reviewer` | Requirement coverage, test quality, running the checks | returns a report → `reviews/` |

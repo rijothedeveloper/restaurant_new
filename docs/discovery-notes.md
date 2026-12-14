@@ -2125,6 +2125,63 @@ recommendations; non-idempotent cart additions accepted for Stage A; three safeg
 be documented; a `security-architect` subagent to be created; UI/UX design for the first
 slice to follow, kept in Draft; no implementation and no push.
 
+### Owner's approval of the UI/UX design; a ux-designer subagent; the architecture review next (2026-12-13)
+
+The owner's message, in full:
+
+> I approve the first-slice UI/UX design, subject to the following refinements.
+> UX-1 — Approve with refinement
+> Require explicit confirmation for Mark ready and Mark collected.
+> Prefer an inline confirmation with a clear Cancel option. Do not require staff to complete confirmation within a short countdown. If the authoritative order state changes while confirmation is displayed, dismiss the stale confirmation and refresh the available actions.
+> UX-2 — Conditionally approve
+> Keep the disconnected-state indicator in milestone A4 to preserve the approved first-slice boundary.
+> Explicitly document that the first slice is suitable only for isolated development, demonstration and verification. A dashboard that cannot distinguish a disconnected state from a quiet operational state must not be used to receive real customer orders.
+> Make operational connection visibility a mandatory acceptance criterion before a live restaurant pilot.
+> UX-3 — Approve
+> Keep pickup selection on the cart screen. The review screen presents the authoritative order review without controls that directly mutate the order.
+> Additional verification
+> Perform a focused consistency review covering:
+>
+> * Rapid double tapping and accidental duplicate actions.
+> * Lost or ambiguous mutation responses and authoritative state reconciliation.
+> * Browser back navigation and restored pages.
+> * Accessible confirmation interactions.
+> * Mobile Safari layout and touch targets.
+> * Dashboard sound activation and feedback.
+> * Server error presentation.
+> * Concurrent staff actions and stale order state.
+>
+> Do not introduce additional first-slice features.
+> Subagent
+> Create a dedicated `ux-designer` subagent using the existing project conventions.
+> Its responsibilities should include customer journeys, interaction design, responsive interfaces, accessibility, restaurant dashboard usability and UI acceptance criteria.
+> Assign ownership of `docs/ui-design.md` to this subagent. It must work within approved requirements and architectural decisions, and must escalate material conflicts rather than independently changing them.
+> Do not repeat the completed design work unless a specific defect is identified.
+> Approval and documentation
+> After incorporating these decisions and completing the focused consistency review:
+>
+> * Mark the UI/UX design Approved if no material conflicts remain.
+> * Resolve the associated UI/UX decisions.
+> * Update the handoff, documentation index and relevant project records.
+> * Commit locally.
+>
+> If a material conflict or new product decision is discovered, leave the affected document in Draft and present the decision to me.
+> Next milestone — Software architecture review
+> Proceed with a focused cross-document architecture review using the relevant architectural subagents.
+> Verify consistency across the approved product brief, Stage A requirements, accepted ADRs, data model, security design, API contract and UI/UX design.
+> Review component boundaries, dependency direction, transaction ownership, ordering engine independence, failure handling, deployment isolation and testability.
+> Review unresolved Q-024 and Q-025 items and distinguish implementation blockers from deferred decisions. Keep voice and legal questions deferred only where they do not affect the approved slice.
+> Do not reopen accepted ADRs without a specific material conflict.
+> Keep the architecture document in Draft until I explicitly approve it.
+> Do not begin application implementation or push anything to GitHub.
+> Report all changes, review findings, commit identifiers, remaining blockers and decisions requiring my approval.
+
+**How this is classified.** OWNER-CONFIRMED: `docs/ui-design.md` approved subject to the
+refinements to UX-1 and UX-2 and a focused consistency review; UX-3 as drafted; a
+`ux-designer` subagent to own the document; connection visibility mandatory before a
+live pilot; a cross-document architecture review to follow, with `docs/architecture.md`
+kept in Draft; no implementation and no push.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

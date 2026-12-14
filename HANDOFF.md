@@ -8,8 +8,8 @@ them. Where it differs from a document under `docs/`, the document decides.
 - **No application code exists, and none is authorised yet.** There are no `Ready` tasks.
 - **Approved:** `docs/workflow.md`, `docs/product-brief.md`, `docs/requirements.md`
   (Stage A baseline, 2026-12-13).
-- **Approved:** `docs/data-model.md`, `docs/security.md` and `docs/api.md` (2026-12-13).
-- **Draft, not authoritative:** `docs/ui-design.md`.
+- **Approved:** `docs/data-model.md`, `docs/security.md`, `docs/api.md` and `docs/ui-design.md` (2026-12-13).
+- **Limit of the first slice:** isolated development, demonstration and verification only. Its dashboard cannot show a lost connection (REQ-065 is A4); a working indicator is mandatory before any live pilot.
 - **Accepted decisions:** ADR-0001 to ADR-0013 in `docs/decisions/` (index in its
   `README.md`). Each accepted record ends with an "Acceptance" section holding the
   owner's directions — read it with the record.
@@ -52,7 +52,7 @@ proposed in `docs/architecture.md` section 8.5 and fixed in the foundations task
 
 ## Remaining design work (Claude)
 
-1. `docs/ui-design.md` for the first slice — drafted 2026-12-13, awaiting the owner's approval (UX-1 to UX-3).
+1. Cross-document architecture review; `docs/architecture.md` stays Draft until the owner approves it.
 2. `docs/ai-design.md` and the Group 4 records.
 3. `docs/architecture.md` completed (sections 8.1 to 8.5) and put to the owner for approval.
 4. Task plans, each approved by the owner before any task is `Ready`.

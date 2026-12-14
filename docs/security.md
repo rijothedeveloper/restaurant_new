@@ -413,6 +413,7 @@ when messaging channels arrive (data model section 12).
 | No screen offers the reset, a deletion or a menu command: founder commands exist only at the terminal (NFR-031; A-22) | T1 | Requirements |
 | The reset states the database it is about to empty and asks for confirmation (data model section 9.5, its assumption) | T1 | Approved |
 | Staff sign-in, a session that expires, and each action recorded against a person | T2 | NFR-033; NFR-032; Group 5 |
+| The dashboard shows, in words, when it is not connected (REQ-065, built at A4). A dashboard that cannot tell a lost connection from a quiet period is never used to receive real customer orders; a working indicator is an acceptance criterion of any pilot | T2 | Owner, 2026-12-13; `docs/ui-design.md` UX-2 |
 | Roles; several devices; an audit view | T3 | Requirements, "deliberately left for later" |
 
 ## 16. iPhone testing isolation
@@ -560,3 +561,4 @@ foundations task (SD-1's outcome, SD-2, ST-1 to ST-4, ST-11, ST-14, ST-15).
 |---|---|---|
 | 2026-12-13 | Initial draft, written by the main session at the owner's direction (no security specialist subagent exists in the project). | — |
 | 2026-12-13 | **Approved**, with the owner's directions incorporated: three database roles (ADR-0013) and two credential files (sections 4, 12); fail-closed isolation checks (section 2, ST-1); timeouts approved as provisional and set for the runtime role (section 17); the security test record (section 18). No new conflict was found. | Product owner, 2026-12-13 |
+| 2026-12-13 | Section 15: connection visibility on the dashboard made a T2 condition of any pilot, at the owner's direction (UX-2). Nothing changes in Stage A. | Product owner, 2026-12-13 |

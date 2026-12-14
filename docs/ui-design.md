@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
-| **Owner** | Claude (main session) |
-| **Approved by / on** | — |
+| **Status** | Approved |
+| **Owner** | `ux-designer` (first written by the main session) |
+| **Approved by / on** | Product owner, 2026-12-13 |
 | **Last changed** | 2026-12-13 |
 
 The screens and interaction flows for the first slice: menu, cart, pickup choice, review,
@@ -20,6 +20,12 @@ not specified here.
 
 **Wording.** Text quoted from the requirements is used exactly and is marked ●. All
 other wording here is a proposal the owner may change without changing the design.
+
+**The first slice is for isolated development, demonstration and verification only.**
+Until the connection indicator of A4 exists (REQ-065), a dashboard that has lost its
+connection looks the same as a quiet one. A dashboard in that state must not be used to
+receive real customer orders; connection visibility is a mandatory acceptance criterion
+before any live restaurant pilot (UX-2; `docs/security.md` section 15).
 
 **Nothing here has been built or tried on a device.** The layouts are reasoned from the
 requirements and from general knowledge of Safari and Chrome; section 8 lists what the
@@ -119,9 +125,15 @@ REQ-004.1, REQ-005.1; BR-009.
 - The price on the button comes from `POST /api/diner/quotes`, asked each time the
   selection changes and is complete enough to price. Until a required choice is made
   the button reads "Add to order" with no price — the page does not add up prices
-  itself.
+  itself. A quote that arrives for a selection the diner has since changed is
+  discarded: only the reply to the latest selection is shown.
+- The sheet scrolls inside itself, with "Add to order" always visible at its foot.
+- The category names wrap onto further lines at narrow widths; they never scroll
+  sideways.
 - Pressing "Add to order" sends `POST …/lines`. On `applied` the sheet closes and the
-  bar updates. On `refused` the sheet stays open, the server's `message` is shown
+  bar updates. If no outcome arrives, the sheet closes and the cart is read and shown
+  with "We couldn't tell whether Butter Chicken was added — check your order."; the add
+  is not sent again (section 7). On `refused` the sheet stays open, the server's `message` is shown
   beside the group it names (`details.group_id`), and focus moves there — for example
   "Choose a spice level for Butter Chicken." (REQ-003.1).
 - The quantity control is two buttons, not a typed field: no keyboard appears on the
@@ -176,8 +188,9 @@ REQ-012, REQ-013.1–.5, REQ-021.1, REQ-005.1–.2.
   chosen, it does not navigate: it moves focus to the pickup group and shows "Choose a
   pickup time to continue." A disabled button would give no reason, to a sighted diner
   or to a screen reader.
-- "Remove everything" asks once, inline — "Remove all items? Yes · No" — because it
-  cannot be undone.
+- "Remove everything" asks once, inline — "Remove all items?" with "Remove all" and
+  "Cancel" — because it cannot be undone. It follows the confirmation pattern of
+  section 9.
 - **Empty cart:** "Your order is empty." and a "Browse the menu" button; no totals
   block, no pickup block, no review button (REQ-012.2).
 
@@ -280,7 +293,8 @@ returning to the site shows the order as it now stands.
 
 - The word "confirmed" appears nowhere before the status is `accepted`, and the first
   screen never says the restaurant has accepted (REQ-027.2, REQ-031.3).
-- The four steps are words with a marker, not colour alone; the current one is also
+- The four steps are words with a marker, not colour alone, stacked one above another
+  when they do not fit on one line; the current one is also
   stated in the headline (NFR-015.3).
 - A status change arrives without reloading: the headline changes and is announced
   politely to a screen reader (NFR-003).
@@ -331,9 +345,16 @@ Designed for a laptop and to work in a 1024 × 768 window with no sideways scrol
 | Status | Control | Behaviour |
 |---|---|---|
 | `submitted` | The preparation times the API supplies, as six buttons, then "Accept order" | Nothing is pre-selected. "Accept order" pressed with no time chosen moves focus to the times and says "Choose a preparation time." (REQ-067.2). Choosing a time and pressing Accept is the two-step that prevents an accidental accept |
-| `accepted` | "Mark ready" | See UX-1 below |
-| `ready` | "Mark collected" | See UX-1 below. The order then leaves the queue (REQ-069.2) |
+| `accepted` | "Mark ready" | Pressing it shows, in its place, "Mark order 1041 ready? The customer will be told to come." with "Confirm ready" and "Cancel". Nothing is sent until "Confirm ready" is pressed (UX-1) |
+| `ready` | "Mark collected" | The same, with "Mark order 1039 collected?", "Confirm collected" and "Cancel". The order then leaves the queue (REQ-069.2) |
 
+- **An inline confirmation has no countdown.** It stays until staff press Confirm or
+  Cancel, select another order, or the order itself changes. If a re-read shows the
+  order's status has moved on while a confirmation — or a chosen preparation time — is
+  displayed, it is dismissed, the actions are redrawn from the API's list, and the pane
+  says "This order was already updated."
+- **If the open order leaves the queue** — collected from another window — the pane says
+  "Order 1039 was collected." and then shows what it shows when nothing is selected.
 - After `applied` the open order shows its new status and the confirmed time, "Pickup confirmed for 6:25 pm".
   After `not_applied` it shows the order as it now stands and "This order was already
   updated." — no error styling: nothing went wrong (REQ-067.4, REQ-069.5).
@@ -344,6 +365,10 @@ Designed for a laptop and to work in a 1024 × 768 window with no sideways scrol
   will not be heard" and a button "Turn sound on"; pressing it plays the alert once as
   proof and changes the header to "Sound: on · Test sound" (REQ-064.1, .2). If an alert
   later fails to play, the warning returns and the order is still marked (REQ-064.3).
+  If the proof sound itself cannot be played, the warning stays. **Sound is off again
+  after every reload of the page**, including the reload a new build causes (section
+  7): the warning is shown again and must be answered again. In the first slice nothing
+  else draws attention to it.
 - Reminders, the overdue mark and the "Not connected" indicator are A4's (REQ-063,
   REQ-072, REQ-065) and are not on this screen yet; section 7 says what the first slice
   does when the connection drops.
@@ -363,14 +388,23 @@ Designed for a laptop and to work in a 1024 × 768 window with no sideways scrol
 | **A read fails** | The last data stays on screen, marked "This may be out of date." with "Try again" | The same, in the header |
 | **Disconnected** — no tick for 5 seconds | First slice: nothing is announced; controls keep working and each reply is authoritative. See UX-2 | First slice: see UX-2 |
 | **Reconnected, or the tab shown again** | Everything on screen is read again, silently; a status that changed meanwhile is announced as any change is | The queue is read again; an order not seen before is marked new and the alert sounds once, however many arrived |
-| **A new build is running** | The page reloads itself at a moment when no change is in flight | The same |
+| **A new build is running** | The page reloads itself at a moment when no change is in flight | The same; the sound warning then shows again (section 6) |
+| **A restored page** — reached by "back" or "forward", in either browser | Its data is read again before any control is enabled, and any "Sending…" state it was left in is cleared | The same |
 
 **One press, one action.** From the press until its outcome, the control that was pressed
 is replaced by a "Sending…" state that cannot be pressed, and no other change control on
 the screen is enabled. This is for the person's benefit only — the server already makes
 a second confirmation or a second accept harmless (ADR-0008 rules 4 and 7); it is what
 stops a second *add*, which the server cannot tell from an intended one. The same applies
-to the keyboard: holding Enter does not repeat a press.
+to the keyboard: holding Enter does not repeat a press. Presses made while a change is
+in flight are discarded, not queued — two quick taps on "−" at quantity 2 leave one, and
+do not remove the line.
+
+**Messages for errors.** For an outcome, the page shows the server's `message`. For a
+problem — a fault, a timeout, an unreachable server — the page shows its own wording
+from the table above, never the problem's technical text, followed by the reference the
+founder can search the log for: "Reference: f3b1c2d4" (`docs/api.md` section 3). Errors
+are announced to a screen reader and do not disappear by themselves.
 
 ## 8. Mobile Safari — design rules, and what must be confirmed on the iPhone
 
@@ -406,17 +440,23 @@ NFR-015 applies to each screen as it is first built.
   focused; the review's "your order changed" panel is announced and focused; a status
   change on tracking is announced politely. The dashboard's audible alert always has
   its visible mark (REQ-062.3).
-- **No time limits.** Nothing on the diner site expires while it is open; a review that
+- **Inline confirmations** ("Remove all items?", "Mark order 1041 ready?"): the question
+  replaces the button and is announced; focus moves to the confirming button; "Cancel"
+  and the Escape key dismiss it and return focus to the original button; both buttons
+  are full-size targets with space between them. The confirming button names the action
+  ("Confirm ready"), never just "Yes" or "OK".
+- **No time limits.** Nothing on either site expires while it is open — an inline
+  confirmation included; a review that
   has gone stale is handled when Confirm is pressed, not by a countdown.
 - An automated accessibility check runs on the diner pages with the slice (NFR-015.4).
 
-## 10. Decisions for the owner, and assumptions
+## 10. Decisions, and assumptions
 
-| ID | Decision | Options | Recommendation |
+| ID | Decision | Options | Outcome |
 |---|---|---|---|
-| UX-1 | **A second press for "Mark ready" and "Mark collected".** Neither can be undone (REQ-069.3), and "ready" tells the diner to come | (a) One press. (b) The button changes to "Confirm ready" / "Confirm collected" for a few seconds and needs a second press | **(b)** — one extra tap against telling a diner their food is ready when it is not. The requirements ask for neither |
-| UX-2 | **What the first slice shows when live updates stop.** REQ-065's "Not connected" indicator is scheduled for A4 (architecture §5); the owner asked for disconnected states in this design | (a) Keep A4: the first slice recovers silently on reconnection and shows nothing. (b) Bring the indicator into the first slice — a change to the approved slice boundary | **(a)**, as approved. Said plainly: until A4 a dashboard whose connection has dropped looks the same as a quiet one. In Stage A the founder is at the screen. The indicator's design is: a header band "Not connected — orders may be missing", in words, replacing "Sound: on" until ticks return |
-| UX-3 | **Where the pickup choice sits** | (a) On the cart screen, before review. (b) On the review screen | **(a)** — the review then shows only what will be confirmed and has no controls that change the order |
+| UX-1 | **Confirmation for "Mark ready" and "Mark collected".** | — | **Decided by the owner, 2026-12-13:** explicit inline confirmation with a clear Cancel; no countdown; a stale confirmation is dismissed and the actions refreshed when the order's state changes (section 6) |
+| UX-2 | **What the first slice shows when live updates stop.** | — | **Decided by the owner, 2026-12-13:** the indicator stays in A4 (REQ-065). The first slice is suitable only for isolated development, demonstration and verification, and connection visibility is a mandatory acceptance criterion before a live restaurant pilot (stated at the head of this document; `docs/security.md` section 15). The indicator's design: a header band "Not connected — orders may be missing", in words, replacing "Sound: on" until ticks return |
+| UX-3 | **Where the pickup choice sits** | — | **Decided by the owner, 2026-12-13:** on the cart screen. The review presents the authoritative review with no controls that change the order |
 
 **Assumptions.**
 
@@ -438,3 +478,4 @@ of section 8.
 | Date | Change | Approved |
 |---|---|---|
 | 2026-12-13 | Initial draft for the first slice, written by the main session (no existing subagent covers interface design). | — |
+| 2026-12-13 | **Approved**, with the owner's refinements: UX-1 inline confirmation with Cancel and no countdown, dismissed when the order's state changes; UX-2 first slice limited to isolated use, connection visibility mandatory before a pilot; UX-3 as drafted. Corrections from the focused consistency review: a late quote is discarded; presses during a change are discarded, not queued; what the item sheet does when an add's outcome is unknown; restored pages re-read and clear "Sending…" in both browsers; the confirmation pattern for assistive technology; category names and status steps wrap; the sheet scrolls with its button visible; sound is off after every reload; how a problem is worded, with its reference; the open order leaving the queue. No first-slice feature added. Ownership passes to `ux-designer`. | Product owner, 2026-12-13 |
