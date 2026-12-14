@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
+| **Status** | Accepted |
 | **Date** | 2026-12-13 |
 | **Proposed by** | database-architect (the wording, `docs/data-model.md` section 15.2); assembled by the main session |
-| **Decided by** | Product owner |
+| **Decided by** | Product owner — accepted 2026-12-13 |
 | **Requirements** | REQ-081, BR-032, BR-040, NFR-022, NFR-030, NFR-031; ADR-0005 rule 1; ADR-0008 rules 1, 2, 7 and 9 and its Follow-up; ADR-0010 rule 2; workflow (ADR trigger: any departure from an already accepted ADR) |
 | **Review group** | 3 — data ownership, identity and integrity. Refines ADR-0005 and ADR-0008; supersedes neither |
 
@@ -83,3 +83,16 @@ A second trigger is proposed; a deadlock between two engine commands is ever obs
 - **When we would outgrow the simpler solution.** When editing confirmed orders or staff sign-in arrive, ADR-0008 is revisited as a whole and these refinements are folded into its successor.
 
 **Sources** — `docs/data-model.md` sections 4.4, 4.8, 5.2, 6.7 to 6.11, 14 and 15, which cite the PostgreSQL documentation relied on (checked 2026-12-13).
+
+## Acceptance
+
+Accepted by the product owner on 2026-12-13. The text above is unchanged from what was proposed and is now fixed; "We propose" reads as "We will". The owner's words, recorded in full in `docs/discovery-notes.md`, section 2, "Owner's acceptance of ADR-0012 and directions for the security design (2026-12-13)":
+
+> I accept ADR-0012, provided it accurately consolidates the previously approved data model decisions.
+
+The refinements above are the texts AM-1 and AM-2 of `docs/data-model.md` section 15.2, copied without change from the document the owner approved the same day. The owner asked for two clarifications before acceptance. Neither changed this record.
+
+| Owner's point | Clarification |
+|---|---|
+| Whether restricted database roles (`postgres`, `app_migrator`, `app_runtime`) are part of the approved design | **They are not, and this record does not concern them.** ADR-0004, arrangement item 5, and the approved data model (section 10.5; DM-15, option (a)) keep one superuser in Stage A and leave a restricted role to Group 5. The owner's three-role arrangement is open as Q-027 and is put to the owner with `docs/security.md`; adopting it refines ADR-0004 item 5 and needs its own recorded decision |
+| "Unrelated order status changes should not invalidate legitimate customer price confirmations" | **They do not.** Two separate counters exist per restaurant. `menu_revision` moves only on a menu or settings command and is what an order is priced against. `order_revision` moves on order creation, status change and deletion and feeds only the change stamp that tells an open page to read again. A confirmation compares the stored review with the cart and the menu (`docs/data-model.md` section 6.4); it never reads `order_revision`. Another diner's order being accepted makes this diner's page re-read and leaves the review confirmable |

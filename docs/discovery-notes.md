@@ -1835,6 +1835,108 @@ recommendations above; and the five agreed in principle in the previous entry, i
 AS-1 option (a). **Not decided by this message:** ADR-0012, which is proposed as a result
 and needs its own acceptance; every other open decision.
 
+### Owner's acceptance of ADR-0012 and directions for the security design (2026-12-13)
+
+The owner's message, in full:
+
+> I accept ADR-0012, provided it accurately consolidates
+> the previously approved data model decisions.
+>
+> There is no need to have the software architect
+> subagent rewrite it.
+>
+> Before marking it Accepted, clarify two points:
+>
+> 1. Confirm whether the previously requested restricted
+>    database roles are incorporated into the approved
+>    design.
+>
+>    - postgres: bootstrap and administration
+>    - app_migrator: schema ownership and migrations
+>    - app_runtime: restricted application operations
+>
+>    If this remains unresolved, flag it explicitly for
+>    the security design and reconcile the relevant ADRs.
+>
+> 2. Confirm the distinction between menu pricing
+>    revisions and dashboard order revisions.
+>
+>    Unrelated order status changes should not invalidate
+>    legitimate customer price confirmations.
+>
+> If either clarification introduces a material change,
+> present it for approval instead of silently changing
+> an accepted decision.
+>
+> I confirm the revised design sequence.
+>
+> Security and data protection design will precede
+> API contract design.
+>
+> I have switched to High reasoning effort.
+>
+> SECURITY AND DATA PROTECTION DESIGN
+>
+> Authorize the security specialist subagent for this
+> specific task, if available in the project.
+>
+> Prepare docs/security.md as a Draft.
+>
+> Cover the following:
+>
+> - Stage A security boundaries and threat model.
+> - Local development and demonstration isolation.
+> - Docker and PostgreSQL network isolation.
+> - Database roles and least-privilege permissions.
+> - Browser session identity and cookie security.
+> - Order tracking and unauthorized order access.
+> - Restaurant data separation.
+> - Input validation and API protection.
+> - Customer information and allergy declaration privacy.
+> - Logging, redaction and exception handling.
+> - Data retention and deletion.
+> - Secrets and environment configuration.
+> - AI provider data exposure and privacy.
+> - AI tool authorization and prompt injection resistance.
+> - Dashboard access and operational safeguards.
+> - iPhone testing isolation.
+> - Database timeouts and transaction recovery.
+> - Security testing and acceptance criteria.
+>
+> Separate the recommendations into:
+>
+> 1. Mandatory for isolated Stage A.
+> 2. Mandatory before any external pilot.
+> 3. Future production and multi-restaurant requirements.
+>
+> Avoid introducing enterprise security infrastructure
+> that Stage A does not require.
+>
+> Preserve the approved requirements, data model and ADRs.
+>
+> Explain significant security decisions, trade-offs
+> and simpler alternatives for my learning objectives.
+>
+> The main session should perform one focused review
+> of the security design against existing decisions.
+>
+> Do not invoke additional subagents.
+>
+> Keep the document in Draft until my approval.
+>
+> No application implementation, dependency installation,
+> paid services or infrastructure deployment is authorized.
+
+**How this is classified.** OWNER-CONFIRMED: ADR-0012 accepted, conditional on two
+clarifications (both made in its Acceptance section; neither changed its text); the
+revised design sequence, with security before API contracts; the scope of
+`docs/security.md`. **Recorded as open, not decided:** the three database roles
+(`postgres`, `app_migrator`, `app_runtime`). No earlier request for them is recorded in
+this log or in any document, and the data model approved earlier the same day keeps the
+single superuser in Stage A (DM-15, option (a)). The two cannot both hold: Q-027.
+**Note:** the project has no security specialist subagent; the main session wrote the
+security design itself and invoked no subagent.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing
