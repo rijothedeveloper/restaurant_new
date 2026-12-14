@@ -19,7 +19,7 @@ created, approved, and changed is described in [workflow.md](workflow.md).
 | [voice-feasibility-plan.md](voice-feasibility-plan.md) | Plan for Step 1 of the voice feasibility experiment (D-19): dataset, scoring, criteria, limitations, candidate services and the consent gate. Authorises nothing | `ai-architect` | Draft |
 | [architecture.md](architecture.md) | Components and their boundaries, the first slice, the proposed stack, cross-cutting design, the decision map | `software-architect` | Draft, 2026-12-13; rests on accepted ADR-0002 to ADR-0011; sections 8.1 to 8.5 to be completed |
 | `api.md` | API contracts | `software-architect` | Not started |
-| [data-model.md](data-model.md) | Entities, schema, constraints, transactions and locking, restaurant scoping, migrations, data handling | `database-architect` | Draft, 2026-12-13 — second draft after the owner's review; awaiting approval (Q-026) |
+| [data-model.md](data-model.md) | Entities, schema, constraints, transactions and locking, restaurant scoping, migrations, data handling | `database-architect` | Approved — Product owner, 2026-12-13 |
 | `ai-design.md` | AI features: models, prompts, grounding, guardrails, evaluation, cost | `ai-architect` | Not started |
 
 Documents marked "Not started" are created when their stage begins, so that an empty

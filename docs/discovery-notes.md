@@ -1818,6 +1818,23 @@ recommendations are settled with that approval, not before; every other open dec
 unchanged. Seven refinements are required first, with an independent review by the main
 session.
 
+### Owner's approval of the data model (2026-12-13)
+
+Given in answer to the second draft of `docs/data-model.md`, the main session's independent
+review, and the question "Do you approve the revised data model with these five
+recommendations, or do you want changes first?" The five: the order-revision counter; the
+status trigger with a note against ADR-0005, leaving order-copy immutability triggers for
+the restricted database role; the whole-price-list history and the removals; keeping the
+superuser in Stage A with terse error logging and a lock timeout; one short new ADR for
+the refinements of accepted records. The owner's message, in full:
+
+> Approve
+
+**How this is classified.** OWNER-CONFIRMED: `docs/data-model.md` approved; the five
+recommendations above; and the five agreed in principle in the previous entry, including
+AS-1 option (a). **Not decided by this message:** ADR-0012, which is proposed as a result
+and needs its own acceptance; every other open decision.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

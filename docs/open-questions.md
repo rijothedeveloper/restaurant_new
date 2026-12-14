@@ -1466,7 +1466,7 @@ in which an answer is needed:
 | Two readings | Made on 2026-12-13 of the owner's directions on acceptance (architecture section 12). (1) "Concurrent order modifications": concurrent changes to one cart; a confirmation racing a cart change or another confirmation; and concurrent status changes to one order by staff. A diner changing an order after submission is not a Stage A capability (requirements section 2.2). (2) "Mobile-first … laptops and tablets": the 360-pixel phone width of NFR-010.1 and the tablet-sized window of NFR-010.3; no tablet device or touch operation is tested in Stage A (M-7) | ADR-0008; the first slice's task plan | (a) As read. (b) More was meant — which would be a change to an approved requirement | (a) |
 | AS-3 | The founder's machine is a Mac | ADR-0004 as revised (which container product, and the commands of its checks); section 8.3 | — | Confirm when convenient; it changes products and commands, not the design |
 
-**Resolution:** partly resolved by the owner, 2026-12-13. Settled: AS-4; D-8 (ADR-0007 accepted, option 2); the two readings ("Accept your remaining interpretations as stated"). **Still open:** AS-1 (name and phone in the first slice — before the first slice's task plan); AS-2 (the phone-check procedure of architecture section 8.3 — accepted with the architecture); AS-5 and AS-6 (for `ai-architect`, group 4); AS-7 (validated during implementation — ADR-0010's Acceptance); AS-8 (installing Docker and accepting its terms are the owner's separate actions); AS-3.
+**Resolution:** partly resolved by the owner, 2026-12-13. Settled: AS-4; D-8 (ADR-0007 accepted, option 2); the two readings ("Accept your remaining interpretations as stated"). AS-1, settled 2026-12-13 with the approval of the data model: option (a), first-slice orders carry neither name nor phone; REQ-020 arrives in the next slice. **Still open:** AS-2 (the phone-check procedure of architecture section 8.3 — accepted with the architecture); AS-5 and AS-6 (for `ai-architect`, group 4); AS-7 (validated during implementation — ADR-0010's Acceptance); AS-8 (installing Docker and accepting its terms are the owner's separate actions); AS-3.
 
 ### Q-025: The Group 3 decision records — questions and assumptions
 
@@ -1567,4 +1567,4 @@ accepted records.
 - **Nothing has been run.** Every definition, the trigger and the lock tables are
   specification until the first migration and its tests exist.
 
-**Resolution:** —
+**Resolution:** resolved by the owner, 2026-12-13 ("Approve"). `docs/data-model.md` is Approved. Settled as recommended: DM-1 and DM-2; DM-5 as a transport limit; DM-6; DM-8; DM-11 with AS-1 option (a); DM-13; DM-14 (not now); DM-15 (keep the superuser); DM-16; DM-17; DM-18; F-1 to F-3; and F-11 form (b) — the refinements are proposed as ADR-0012, which awaits the owner's acceptance. Still to be carried into other documents: DM-3, DM-5's ceiling and DM-18 into the architecture and `docs/api.md`; F-10 before A3.

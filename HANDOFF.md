@@ -8,11 +8,12 @@ them. Where it differs from a document under `docs/`, the document decides.
 - **No application code exists, and none is authorised yet.** There are no `Ready` tasks.
 - **Approved:** `docs/workflow.md`, `docs/product-brief.md`, `docs/requirements.md`
   (Stage A baseline, 2026-12-13).
+- **Approved:** `docs/data-model.md` (2026-12-13). Its status trigger and its refinements of
+  ADR-0005 and ADR-0008 wait for ADR-0012, which is **Proposed** — do not build on them yet.
 - **Accepted decisions:** ADR-0001 to ADR-0011 in `docs/decisions/` (index in its
   `README.md`). Each accepted record ends with an "Acceptance" section holding the
   owner's directions — read it with the record.
-- **Draft, not authoritative:** `docs/architecture.md`, `docs/data-model.md` (awaiting the
-  owner's review; open items in Q-026), `docs/voice-feasibility-plan.md`.
+- **Draft, not authoritative:** `docs/architecture.md`, `docs/voice-feasibility-plan.md`.
 - **Not written yet:** `docs/api.md`, `docs/ai-design.md`, any task.
 - The repository is local only. There is no remote, and none may be added without the
   owner's authorisation.
@@ -51,9 +52,8 @@ proposed in `docs/architecture.md` section 8.5 and fixed in the foundations task
 
 ## Remaining design work (Claude)
 
-1. `docs/data-model.md` for the first slice, on ADR-0004, 0005, 0007 and 0008 — including
-   migration testing, database initialisation, restaurant-scoped constraints, and the
-   check of database identity and credentials before destructive test operations.
+1. Security and data protection for Stage A, on `docs/data-model.md` section 10 (whether
+   it comes before or after `docs/api.md` is not yet confirmed by the owner).
 2. `docs/api.md` for the first slice, on ADR-0009 to ADR-0011.
 3. `docs/architecture.md` completed (sections 8.1 to 8.5) and put to the owner for approval.
 4. `docs/ai-design.md` and the Group 4 records.
