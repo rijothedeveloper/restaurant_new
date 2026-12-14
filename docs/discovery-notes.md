@@ -2636,6 +2636,162 @@ approval); the pending documentation and planning commits may be pushed on the b
 push; a pull request needs separate authorisation; TASK-001 remains authorised for local
 implementation by Codex.
 
+### Owner asks for research on four live-call architectures (2026-12-14)
+
+The owner's message, in full:
+
+> research using different architecture for live calls , telnyx managed one, using telnyg and gemini ai, telnyx managed chatgpt live , telnyx to chatgpt
+
+**How this is classified.** A research request, answered in chat from the suppliers'
+published pages. It decides nothing: no architecture is chosen, no account, expenditure
+or recording is authorised (D-19), and `docs/voice-feasibility-plan.md` is unchanged.
+
+### Owner requests the independent review of TASK-001 and approves a bootstrap exception in principle (2026-12-14)
+
+The owner's message, in full:
+
+> Codex has completed the local implementation of TASK-001.
+>
+> Branch:
+> task/TASK-001-project-skeleton-and-quality-checks
+>
+> Commit:
+> 87455ff0957ad7a9f8cc19b1292666225f6619c5
+>
+> Status: In Progress.
+>
+> All seven local verification commands passed from a
+> fresh local clone.
+>
+> 15 of 18 acceptance criteria are reported as met.
+> AC-11, AC-13 and AC-17 await remote verification.
+>
+> Perform an independent pre-merge code review of
+> TASK-001 against the approved task specification,
+> architecture, security design and relevant ADRs.
+>
+> Review the complete Git diff against main.
+>
+> Use the project's code-reviewer subagent if available.
+> I authorize that specific subagent for this review.
+>
+> Review the following:
+>
+> 1. Project structure and maintainability.
+> 2. Python and frontend dependency management.
+> 3. Dependency version compatibility and lock files.
+> 4. Import boundary enforcement.
+> 5. Quality check effectiveness and negative fixtures.
+> 6. Test quality and meaningful coverage.
+> 7. GitHub Actions workflow correctness and security.
+> 8. Credential-file handling and accidental disclosure.
+> 9. Compliance with all 18 acceptance criteria.
+> 10. Unnecessary complexity and implementation defects.
+>
+> Independently verify local checks where practical.
+>
+> Codex identified a specification issue concerning
+> GitHub workflow_dispatch requiring the workflow to
+> exist on the default branch.
+>
+> I approve in principle a one-time bootstrap exception
+> for TASK-001.
+>
+> Define which acceptance criteria must pass before
+> merging and which require post-merge verification.
+>
+> Preserve all acceptance criteria. Do not declare
+> untested criteria passed.
+>
+> Classify findings as:
+>
+> - Blocking
+> - Major
+> - Minor
+> - Suggestions
+>
+> Provide file references, reasoning and actionable
+> instructions for Codex to address each finding.
+>
+> Do not modify application code.
+> Do not push or create a pull request.
+> Do not merge anything.
+> Do not begin TASK-002.
+>
+> Provide a concise review report and your recommendation
+> on whether the implementation is ready for remote CI.
+
+**How this is classified.** OWNER-CONFIRMED: the `code-reviewer` subagent is authorised
+for this review; a one-time bootstrap exception for TASK-001 is approved in principle
+(which criteria are verified before the merge and which after it is to be defined, with
+every criterion preserved); no push, pull request, merge or TASK-002 work is authorised.
+
+### Owner requests the re-review of TASK-001, then confirms the bootstrap sequence and authorises the QA review (2026-12-14)
+
+The owner's messages, in full:
+
+> Codex has completed the requested corrections.
+>
+> Perform a focused re-review of the current task.
+>
+> Compare the latest commit against the previously
+> reviewed commit.
+>
+> Verify each previous finding by its ID.
+>
+> Classify each finding as:
+>
+> - Resolved
+> - Partially resolved
+> - Unresolved
+> - Unverified
+>
+> Check for regressions introduced by the corrections.
+>
+> Run relevant verification checks.
+>
+> Avoid repeating the entire original review unless
+> the changes materially affect other components.
+>
+> Do not modify code, commit, push or merge.
+>
+> Provide the updated review verdict and generate
+> a Codex correction prompt only if additional
+> changes are necessary.
+
+Then, asked "Do you confirm the bootstrap sequence, and do you authorise the QA review?":
+
+> Yes, both
+
+**How this is classified.** OWNER-CONFIRMED: the first-run sequence in TASK-001 (which
+evidence is gathered before the push, before the merge and after it); the `qa-reviewer`
+subagent is authorised for TASK-001's QA review. Not authorised: any push, pull request
+or merge of the task branch.
+
+### Owner reports Codex's fixes for QA-1 and QA-2 (2026-12-14)
+
+The owner's message, in full:
+
+> QA-1 and QA-2 are fixed and committed locally.
+>
+> * QA-1: Added named rejection tests for bracket-form secrets and connection URLs containing credentials. The workflow remains unchanged.
+> * QA-2: Added an offline transitive dependency test that verifies uv’s own refusal without installing packages or rewriting the lock.
+>
+> All seven commands passed in a fresh offline clone. 78 integration tests and 2 unit tests passed.
+
+**How this is classified.** A report of Codex's work, not a decision. The claims were
+checked by the two delta reviews, not taken as evidence.
+
+### Owner authorises pushing the TASK-001 branch (2026-12-14)
+
+Asked "Do you authorise pushing the task branch task/TASK-001-project-skeleton-and-quality-checks to GitHub?", the owner answered, in full:
+
+> Yes, push it
+
+**How this is classified.** OWNER-CONFIRMED: pushing `task/TASK-001-project-skeleton-and-quality-checks`,
+which under the workflow covers later pushes to that same branch until the task is
+complete. Not authorised by this: opening the pull request, any repository setting, any merge.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

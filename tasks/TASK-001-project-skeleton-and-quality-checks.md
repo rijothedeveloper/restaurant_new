@@ -2,7 +2,7 @@
 
 | Field | Value | Set by |
 |---|---|---|
-| **Status** | Ready | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
+| **Status** | In Progress | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
 | **Slice** | A0 — Foundations | Claude |
 | **Requirements** | No `REQ` — foundations work implements no functional requirement (`tasks/PLAN-A0-foundations.md` section 4). NFR-020 (fictional data only, as it applies to test data). Every other criterion traces to an accepted ADR (ADR-0002, ADR-0003, ADR-0005, ADR-0006), to the workflow's automated quality checks, to an approved document section, or to the owner's decision F-1 of 2026-12-14 (continuous integration from the beginning) | Claude |
 | **Architecture documents** | docs/architecture.md §2 (the one dependency rule), §8.4, §8.5 (development tools, pinned dependencies, compatibility, the two flags); docs/security.md §1 (pinned versions), §8 (T2 row: scanning is not Stage A), §12; docs/workflow.md "Automated quality checks", "Production and real-world actions"; ADR-0002, ADR-0003, ADR-0005 rule 1, ADR-0006 | Claude |
@@ -229,6 +229,56 @@ This task must not: deploy anything; start, upgrade or sign up for any paid serv
 
 ---
 
+## First-run sequence — one-time bootstrap exception
+
+_Added 2026-12-14. The owner approved a one-time bootstrap exception for this task in
+principle on 2026-12-14 and **confirmed the split below on 2026-12-14**. It changes when
+evidence is gathered, not what any criterion requires._
+
+**Why.** GitHub offers a manual run only for a workflow file that already exists on the
+default branch, and this task adds the first one. AC-17's manual run and AC-11's
+merge-to-`main` run therefore cannot exist before the first merge. Raised by Codex under
+"Questions / spec issues" and by the reviewer as S-1
+(`reviews/TASK-001-code-review-r1.md`).
+
+| When | What must be shown | Criteria |
+|---|---|---|
+| **Before the push** | Every Major finding fixed and covered by a passing delta review. Each action's commit SHA compared with its version tag in the publisher's own repository, and the result recorded (CR-9) | AC-14 |
+| **Before the merge** — on the pull request | All local criteria met at the commit under review. The pull-request run finishes with `checks` successful for that commit; its address, the SHA and the displayed status-check name are recorded. One pushed commit started exactly one run. A re-run of the same commit reports a cache hit for uv and for npm | AC-1 to AC-10, AC-12, AC-14 to AC-16, AC-18; AC-17 (pull-request half); AC-11 (pull-request half); AC-13 |
+| **After the merge** — on `main` | The merge started exactly one run on `main`, and it succeeded. One manual run (`workflow_dispatch`) on `main` succeeded. Both addresses recorded | AC-11 (`main` half); AC-17 (manual-run half) |
+
+**Rules.**
+
+- No criterion is removed or weakened. A half that has not been observed is recorded as
+  not yet met, never as met.
+- For this task only, Claude may set `Reviewed` with the two after-merge halves
+  outstanding, naming them in the header. Codex sets `Done` only when both are recorded.
+- If either after-merge run fails, fixing it is the first priority and the fix is
+  reviewed like any implementation change. TASK-002 does not become `Ready` before then.
+- The exception does not carry to any later task: from TASK-002 on, the workflow exists
+  on `main` and every criterion is met before `Reviewed`.
+
+**Before-the-push evidence, recorded by Claude on 2026-12-14.**
+
+- *Reviews.* Code review round 3 (`reviews/TASK-001-code-review-r3.md`, Approve) and QA
+  review round 2 (`reviews/TASK-001-qa-review-r2.md`, Approve) both cover implementation
+  commit `ecdecb6d3d2fbdab0e8e7661f5f4aa933d68bbe3`. No Blocker, Major or Minor finding
+  is open.
+- *Action pins (CR-9).* `git ls-remote --tags` against each publisher's own repository
+  returned, for the tag named in the workflow's comment, exactly the pinned commit:
+  `actions/checkout` v6.0.2 → `de0fac2e4500dabe0009e67214ff5f5447ce83dd`;
+  `astral-sh/setup-uv` v7.3.1 → `5a095e7a2014a4212f075830d4f7277575a9d098`;
+  `actions/setup-node` v6.3.0 → `53b83947a5a98c8d113130e565377fae1a50d02f`.
+- *Still the owner's, before any push:* the account's included Actions usage and
+  spending controls, the read-only workflow permission setting, and the authorisation
+  to push this branch.
+- *Remote evidence (QA S-4).* When Codex records the run addresses, Claude confirms that
+  each run belongs to the reviewed commit and succeeded before setting `Reviewed`.
+
+**Review of an `In Progress` task (S-3).** The round-1 code review ran while the status
+was `In Progress`, at the owner's explicit request of 2026-12-14, because `In Review`
+waits on AC-17. The QA review the Standard level requires has not been run.
+
 ## Implementation notes (Codex)
 
 _Everything below this line is written by Codex. Do not edit the specification above;
@@ -236,55 +286,199 @@ raise problems with it under "Questions / spec issues"._
 
 ### Summary
 
-What was built.
+Initial environment (2026-12-14) — macOS 27.2 arm64, workspace sandbox with
+restricted DNS and cache writes. Registry reads from npm and PyPI worked with
+expanded permissions. Git 2.50.1, GNU Make 3.81, Node 26.13.0 and npm 11.20.0
+run. Default Python is 3.14.0, Homebrew has 3.14.10. Homebrew uv 0.13.9
+is below the minimum, so use an isolated 0.13.15. The pinned tools subsequently ran as recorded below.
+No browser or Docker needed. No repository remote accessed.
+
+Built the empty packages, a React root that renders nothing, locked installs,
+local checks and a single read-only CI job. All seven commands passed from a
+fresh local clone. AC-11, AC-13 and AC-17 await remote evidence. Status stays
+In Progress.
 
 ### Files changed
 
-- …
+- `engine/` (commands, transaction and data_access), `web/` and `tests/`
+  establish the package boundaries. `tests/check_locks.py` checks direct pins.
+- `pyproject.toml`, `uv.lock`, `.python-version`, `.node-version` and
+  `frontend/` hold manifests, locks, tool configuration, the HTML entry,
+  React root, mount and component test.
+- `Makefile`, `AGENTS.md` (Commands only), `.github/workflows/ci.yml`,
+  `tests/unit/`, `tests/integration/` and `fixtures/` implement and exercise the checks.
+- `.gitignore`, `.env.example`, `.env.tools.example` and this task's status and notes.
+  The requested branch was already in the header.
 
 ### Implementation decisions and reasoning
 
-The notable choices made where the specification left room, the alternative considered,
-and why this one — written for the product owner to learn from.
+- GNU Make ships with the Mac developer tools and the Linux runner. Explicit
+  virtual-environment paths also work with Mac Make 3.81's executable lookup.
+  A separate task runner would add another installation step.
+- The installers validate the dependency trees. A standard-library check first
+  compares exact direct requirements with both lock metadata and resolved versions
+  so a stale direct pin fails before any attempted resolution or partial install.
+  This relies on the current simple exact pins. Revisit if adding conditional dependencies.
+- Import Linter forbids every web-to-engine import except the commands module.
+  Listing only today's private modules would leave new ones exposed. Driver
+  exceptions cover data access and its descendants. Unused exceptions are
+  permitted because these packages start empty. Direct checks let commands
+  eventually reach the driver through data access. The HTTP ban is transitive.
+  Tests can open their own connections. Both pytest-asyncio loop defaults are session scoped.
+- Option (a) passed VO-2. Biome covers both lint and formatting with one tool.
+  Static React rendering tests the empty root without a DOM emulator or browser.
+- The workflow test checks named policies in the supported YAML block format
+  and separately restricts executable steps. It rejects extra steps or keys, including
+  credential variables. The trade-off is sensitivity to whitespace. Update the
+  allowed blocks and negative cases with future workflow changes. No additional
+  parser or linter is needed. Each check uses `!cancelled()` so a failure leaves
+  later checks eligible and still fails the job. Non-PR groups use unique run IDs.
+
+### Pinned versions and compatibility (VO-3)
+
+Checked installed metadata, imports and execution on this Mac. uv checked Python
+requirements and npm used strict engine checks. Transitive and platform-specific
+versions are in the two locks. Linux execution awaits AC-17.
+
+| Dependency | Pin | Evidence |
+|---|---|---|
+| Python | 3.14.10 | Homebrew arm64 interpreter selected by uv, pytest reported the same |
+| uv | 0.13.15 | PyPI binary ran locked sync, enforced by tool.uv.required-version |
+| FastAPI | 0.168.0 | Python >=3.11, imported |
+| Pydantic | 2.14.4 | Python >=3.10, imported and mypy plug-in exercised |
+| Uvicorn | 0.56.0 | Python >=3.11, imported without starting a server |
+| asyncpg | 0.32.0 | Python >=3.9, imported. PyPI description covers PostgreSQL 9.5–19. No database run |
+| pytest | 9.2.0 | Python >=3.10, both suites ran |
+| pytest-asyncio | 1.5.0 | Python >=3.10, loaded with pytest 9.2.0 and both session defaults reported |
+| Ruff | 0.17.7 | Python >=3.7, VO-1 |
+| mypy | 2.4.1 | Python >=3.10, strict check and both diagnostics |
+| Import Linter | 2.17 | Python >=3.11, all contracts and fixture cases ran |
+| Node / npm | 26.13.0 / 11.20.0 | Node distribution index confirms bundled npm, both versions checked locally |
+| React / react-dom | 19.3.1 / 19.3.1 | DOM peer ^19.3.1, static render and production build |
+| @types/react / @types/react-dom / @types/node | 19.3.4 / 19.3.0 / 26.6.12 | Strict TypeScript compiled JSX, DOM mount, test and Vite config |
+| Vite / @vitejs/plugin-react | 8.4.2 / 6.3.1 | Both accept Node >=22.12, plug-in accepts Vite 8, production build ran |
+| Vitest | 5.1.2 | Accepts Node >=26 and Vite 8, component test passed |
+| TypeScript | 7.0.2 | Node >=16.20, ordinary npm latest, VO-2 |
+| @biomejs/biome | 2.6.11 | Node >=14.21.3, VO-2 and format |
+| @playwright/test | 1.66.0 | Node >=20, CLI reported 1.66.0 |
+| @axe-core/playwright | 4.14.1 | Node >=22.12, module loaded against installed Playwright core. Browser checks start in TASK-003 |
+
+Action version comments correspond to publisher tag commit lookups for
+actions/checkout v6.0.2, astral-sh/setup-uv v7.3.1 and actions/setup-node v6.3.0.
+Full SHAs are in the workflow.
 
 ### How to run and verify
 
-Exact commands, and what to look for.
+Use the pinned Node and uv on PATH from the repository root. See AGENTS.md for an isolated install of uv 0.13.15.
+Make and the integration suite both use the shell PATH. Run the commands below in order. Format applies changes. Lint
+only reports. The integration suite injects fixtures into temporary projects
+or targets individual files directly. No real customer or business data is used.
 
 ### Check results
 
-| Check | Command | Result |
-|---|---|---|
-| Unit tests | | |
-| Integration tests | | |
-| Lint | | |
-| Type check | | |
-| Migration validation | | n/a if no migrations |
+QA round 1 fixes, fresh offline local clone of `ecdecb6d3d2fbdab0e8e7661f5f4aa933d68bbe3`, based on
+local main `c9f9558c9a195c9284c5f9ac53cc4adcfd7ab8e8`. Git status remained clean.
+On macOS arm64, the documented uv bootstrap ran outside the clone with a
+temporary target. `uv pip install --target "$scratch/uv-0.13.15" uv==0.13.15`
+exited 0 (one cached package), `export PATH="$scratch/uv-0.13.15/bin:$PATH"`
+exited 0 and `uv --version` exited 0 (0.13.15).
 
-Commit the results refer to: `<full SHA>`
+| Command | Exit | Summary output |
+|---|---|---|
+| `make install` | 0 | uv sync --locked installed 32 packages, npm ci added 54. npm warned about the fsevents 2.3.3 install script lacking allowScripts coverage |
+| `make format` | 0 | 12 Python files unchanged, 4 front-end files formatted with no fixes |
+| `make lint` | 0 | Ruff defaults and INP001 passed, 12 already formatted, 3 contracts kept and 0 broken, Biome checked 4 files |
+| `make typecheck` | 0 | mypy found no issues in 12 source files, tsc --noEmit emitted no diagnostics |
+| `make unit` | 0 | pytest 1 passed, Vitest 1 passed |
+| `make integration` | 0 | 78 passed in 8.00s |
+| `make build` | 0 | Vite transformed 15 modules, emitted nonempty index.html and 218.94 kB JS |
+| Migration validation | n/a | No migrations in TASK-001 |
+| GitHub Actions | Not run | No authorisation. No run addresses, remote SHA, cache hits or displayed name available |
 
 ### Acceptance criteria → tests
 
-| Criterion | Test(s) |
+C denotes `tests/integration/test_checks.py` and W denotes
+`tests/integration/test_workflow.py`. Each negative test requires a rejection.
+
+| Criterion | Result | Test or evidence |
+|---|---|---|
+| AC-1 | Met | Fresh clone above, C `test_locked_recipes`, `test_locked_install` for both direct pins and `test_transitive_lock_edit` for uv’s own offline refusal. No packages installed or locks rewritten on failure |
+| AC-2 | Met | C `test_versions`, locked installation and compatibility table |
+| AC-3 | Met | Commands above, C `test_empty_input` for all five checks including both unit runners, `tests/unit/test_skeleton.py::test_empty_interface` and `frontend/src/App.test.tsx` |
+| AC-4 | Met | C `test_diagnostics` through Make (F401, unformatted, no-untyped-def, pydantic-field, three Biome rules and TS2322). Strict mypy without plug-in on model.py returned 0 as a control |
+| AC-5 | Met | C `test_imports` runs make lint for a–i including all three HTTP packages and a bare engine import. Nine forbidden cases named the broken contract and three allowed cases passed. C `test_missing_package_marker` rejects six namespace cases |
+| AC-6 | Met | C `test_template_string`, VO-1 |
+| AC-7 | Met | C `test_diagnostics`, App.test.tsx, type check and VO-2 |
+| AC-8 | Met | C `test_credentials` checks both pairs with Git including --no-index and tracked placeholder contents |
+| AC-9 | Met | W `test_workflow` and `test_reject_mutation` for job, runner and timeout plus `test_valid_timeout` |
+| AC-10 | Met | W same tests for exact events, branches and filters |
+| AC-11 | Waiting on remote run | W verifies trigger shape. Need actual PR and main run counts |
+| AC-12 | Met | W checks event plus PR number or run ID and conditional cancellation, rejects altered expressions |
+| AC-13 | Waiting on remote run | W checks both cache inputs. Need repeat-run hits on unchanged commit |
+| AC-14 | Met | W checks permissions, publishers, SHA format and forbidden event |
+| AC-15 | Met | W compares named steps with AGENTS.md and requires the failure-independent condition |
+| AC-16 | Met | W enforces the complete step list and rejects 31 mutations for their named reasons across the workflow conditions. Fixture inspection found only synthetic values |
+| AC-17 | Waiting on remote run | No remote operations authorised. See sequencing issue below |
+| AC-18 | Met | W `test_manual_table` checks the heading and four columns |
+
+### Verification obligations
+
+| ID | Finding |
 |---|---|
-| AC-1 | `path/to/test_file::test_name` |
+| VO-1 | Ruff lint and format check both accepted the Python 3.14 t-string in fixtures/template.py with target py314 |
+| VO-2 | npm reported typescript-eslint 8.76.0 requires TypeScript >=4.8.4 and <6.1.0. Newest 6.0 was 6.0.3. React declarations compiled under 7.0.2. Biome rejected conditional useState (useHookAtTopLevel) and missing image text (useAltText). Option (a) selected |
+| VO-3 | Pinned table above. All selected packages installed on their target runtimes. asyncpg has no py.typed marker, so check the first actual typed use when database code arrives |
+| VO-4 | Waiting for an authorised run. The job ID and name are checks. GitHub's displayed status name is unverified |
 
 ### Deviations from spec
 
-Each deviation and the reason, or "None".
+None. The owner explicitly reserved the remote evidence and requested In Progress.
 
 ### Questions / spec issues
 
-Ambiguities, contradictions, or problems found in the specification, or "None".
+The owner confirmed the first-run sequence above. AC-11 and AC-17 each
+require evidence on the pull request and after merge. AC-13 requires both
+cache hits on the repeat run. These observations are still outstanding.
 
 ### Follow-ups suggested
 
-Things noticed but deliberately not done, or "None".
+Obtain delta reviews for the QA fixes. Account checks,
+push and PR authorisations remain with the owner. Record run URLs, SHA,
+displayed name, counts and cache results when available. Branch protection
+remains the owner's action.
 
 ### Review responses
 
-_Added after each review round._
+Round 1 against `87455ff0957ad7a9f8cc19b1292666225f6619c5`. Code review round 2 approved
+the fixes at `bd7cbe426fbfd6166da6a5fb627e9a2afc218678`. The original 61 tests passed but I overstated
+AC-4 coverage because the tests bypassed the Make recipes. The updated results
+above cover the fixes. Per the owner's task-specific instruction and S-3, status
+returns to In Progress while AC-17 is outstanding. QA round 1 subsequently reviewed that implementation. No remote run was performed.
 
-| Finding | Evaluation | Action taken |
-|---|---|---|
-| CR-1 | Agreed \| Disputed — reason | … |
+| Finding | Evaluation and action |
+|---|---|
+| CR-1 Major | Reproduced. In a scratch copy removing Ruff lint left all four original Python diagnostic cases green. C now copies each fixture into a checked path, runs the documented Make target and requires the filename and diagnostic on failure. Added a warning-only Biome fixture and front-end empty-input checks. Removing each of the five calls or the warning flag independently failed the corresponding test. |
+| CR-2 Major | Reproduced the green lint with a missing package marker. The ordinary INP001 rule missed a missing parent above a regular child package. Make now runs a separate Ruff pass with preview scoped to INP001, keeping the default rules unchanged. Both shapes fail in engine, web and tests. Removing that pass failed all six cases. |
+| CR-3 Minor | Kept the direct-pin preflight. In a scratch copy changing only the root React requirement in package-lock.json to 19.3.0 left the resolved entry at 19.3.1. npm ci --offline exited 0 and installed 54 packages. The guard catches this mismatch before installation. Missing specifiers and absent resolved entries now reach a named mismatch. C checks the expanded install recipe with make -n. Removing either locked installer line failed the test. |
+| CR-4 Minor | Removed both hidden binary preferences. Verified the AGENTS.md method from outside the checkout with Homebrew uv 0.13.9 and an isolated temporary target on PATH, using cached packages. No global tool changes. |
+| CR-5 Minor | W checks triggers, permissions, jobs, runner, timeout, concurrency, credentials, action publishers and pins separately. Each mutation requires its own rejection reason. Time limits of 1, 10 and 15 pass. Both test modules now resolve paths from their files. |
+| CR-6 Note | The reviewer observed import-untyped for asyncpg. TASK-002 needs an approved typing decision before implementation. No suppression added. |
+| CR-7 Note | Extend the package lists and fixture coverage when a new top-level package arrives. |
+| CR-8 Note | Update the empty interface and credential placeholders when their owning tasks add behaviour. Keep the related pins aligned. |
+| CR-9 Note | Initial publisher tag lookups matched checkout v6.0.2 at de0fac2e4500dabe0009e67214ff5f5447ce83dd, setup-uv v7.3.1 at 5a095e7a2014a4212f075830d4f7277575a9d098 and setup-node v6.3.0 at 53b83947a5a98c8d113130e565377fae1a50d02f. Workflow unchanged. No fresh remote lookup this round. Runner versions remain unverified. |
+| CR-10 Note | Preserved the locks, CI workflow, contracts and diagnostic checks. |
+
+
+#### QA round 1
+
+The QA verdict was Approve with notes on `bd7cbe426fbfd6166da6a5fb627e9a2afc218678`.
+Both fixes are in `ecdecb6d3d2fbdab0e8e7661f5f4aa933d68bbe3` and await delta review.
+The workflow and both committed locks are unchanged.
+
+| Finding | Evaluation and action |
+|---|---|
+| QA-1 Minor | Agreed. Both new mutations initially hit the commands assertion. The secrets check now rejects the standalone context token case-insensitively, including bracket access. This conservative text check also rejects the word in a comment. The credentials check also rejects a URL containing a username and password. Each new case requires its own named failure before step validation. |
+| QA-2 Minor | Agreed. Added an offline Make install case that changes only the transitive Starlette version from 1.10.0 to 1.9.0 in a temporary uv.lock. The direct checks pass. uv sync --locked rejects the inconsistent wheel version. The test requires uv’s parse diagnostic, unchanged edited lock, no installed distributions and no node_modules. |
+| QA-3 Note | No change requested. The reviewer verified front-end formatting failure and repair manually. |
+| QA-4 Note | No change requested. Future top-level packages need explicit coverage. Static contracts have limits for indirect and dynamic imports. |
+| QA-5 Note | No remote evidence collected. Linux execution, run counts, cache hits and the displayed check name remain unverified. |
