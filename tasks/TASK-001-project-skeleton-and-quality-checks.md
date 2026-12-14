@@ -2,7 +2,7 @@
 
 | Field | Value | Set by |
 |---|---|---|
-| **Status** | Changes Requested | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
+| **Status** | In Progress | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
 | **Slice** | A0 — Foundations | Claude |
 | **Requirements** | No `REQ` — foundations work implements no functional requirement (`tasks/PLAN-A0-foundations.md` section 4). NFR-020 (fictional data only, as it applies to test data). Every other criterion traces to an accepted ADR (ADR-0002, ADR-0003, ADR-0005, ADR-0006), to the workflow's automated quality checks, to an approved document section, or to the owner's decision F-1 of 2026-12-14 (continuous integration from the beginning) | Claude |
 | **Architecture documents** | docs/architecture.md §2 (the one dependency rule), §8.4, §8.5 (development tools, pinned dependencies, compatibility, the two flags); docs/security.md §1 (pinned versions), §8 (T2 row: scanning is not Stage A), §12; docs/workflow.md "Automated quality checks", "Production and real-world actions"; ADR-0002, ADR-0003, ADR-0005 rule 1, ADR-0006 | Claude |
@@ -310,8 +310,8 @@ In Progress.
   Tests can open their own connections. Both pytest-asyncio loop defaults are session scoped.
 - Option (a) passed VO-2. Biome covers both lint and formatting with one tool.
   Static React rendering tests the empty root without a DOM emulator or browser.
-- The workflow test accepts the exact permitted YAML blocks and matches SHA
-  syntax and commands separately. It rejects extra steps or keys, including
+- The workflow test checks named policies in the supported YAML block format
+  and separately restricts executable steps. It rejects extra steps or keys, including
   credential variables. The trade-off is sensitivity to whitespace. Update the
   allowed blocks and negative cases with future workflow changes. No additional
   parser or linter is needed. Each check uses `!cancelled()` so a failure leaves
@@ -352,25 +352,24 @@ Full SHAs are in the workflow.
 
 ### How to run and verify
 
-Use the pinned Node and uv on PATH from the repository root. This Mac also
-has the isolated uv binary at `.cache/bootstrap/bin/uv`, which Make prefers
-when present. Run the commands below in order. Format applies changes. Lint
+Use the pinned Node and uv on PATH from the repository root. See AGENTS.md for an isolated install of uv 0.13.15.
+Make and the integration suite both use the shell PATH. Run the commands below in order. Format applies changes. Lint
 only reports. The integration suite injects fixtures into temporary projects
 or targets individual files directly. No real customer or business data is used.
 
 ### Check results
 
-Fresh local clone of `eb34e731c0d53c55f5561f7771cd00a2733581b2`, based on
+Round 1 fixes, fresh offline local clone of `bd7cbe426fbfd6166da6a5fb627e9a2afc218678`, based on
 local main `c9f9558c9a195c9284c5f9ac53cc4adcfd7ab8e8`. Git status remained clean.
 
 | Command | Exit | Summary output |
 |---|---|---|
 | `make install` | 0 | uv sync --locked installed 32 packages, npm ci added 54. npm warned about the fsevents 2.3.3 install script lacking allowScripts coverage |
 | `make format` | 0 | 12 Python files unchanged, 4 front-end files formatted with no fixes |
-| `make lint` | 0 | Ruff passed, 12 already formatted, 3 contracts kept and 0 broken, Biome checked 4 files |
+| `make lint` | 0 | Ruff defaults and INP001 passed, 12 already formatted, 3 contracts kept and 0 broken, Biome checked 4 files |
 | `make typecheck` | 0 | mypy found no issues in 12 source files, tsc --noEmit emitted no diagnostics |
 | `make unit` | 0 | pytest 1 passed, Vitest 1 passed |
-| `make integration` | 0 | 61 passed in 4.65s |
+| `make integration` | 0 | 75 passed in 7.10s |
 | `make build` | 0 | Vite transformed 15 modules, emitted nonempty index.html and 218.94 kB JS |
 | Migration validation | n/a | No migrations in TASK-001 |
 | GitHub Actions | Not run | No authorisation. No run addresses, remote SHA, cache hits or displayed name available |
@@ -382,22 +381,22 @@ C denotes `tests/integration/test_checks.py` and W denotes
 
 | Criterion | Result | Test or evidence |
 |---|---|---|
-| AC-1 | Met | Fresh clone above and C `test_locked_install` for each edited lock, offline, named failure with no installation or rewrite |
+| AC-1 | Met | Fresh clone above and C `test_locked_recipes` and `test_locked_install` for each edited lock, offline, named failure with no installation or rewrite |
 | AC-2 | Met | C `test_versions`, locked installation and compatibility table |
 | AC-3 | Met | Commands above, C `test_empty_input` for all five checks including both unit runners, `tests/unit/test_skeleton.py::test_empty_interface` and `frontend/src/App.test.tsx` |
-| AC-4 | Met | C `test_python_diagnostics` (F401, unformatted, no-untyped-def, pydantic-field) and `test_frontend` (two Biome rules and TS2322). Strict mypy without plug-in on model.py returned 0 as a control |
-| AC-5 | Met | C `test_imports` runs make lint for a–i including all three HTTP packages and a bare engine import. Nine forbidden cases named the broken contract and three allowed cases passed |
+| AC-4 | Met | C `test_diagnostics` through Make (F401, unformatted, no-untyped-def, pydantic-field, three Biome rules and TS2322). Strict mypy without plug-in on model.py returned 0 as a control |
+| AC-5 | Met | C `test_imports` runs make lint for a–i including all three HTTP packages and a bare engine import. Nine forbidden cases named the broken contract and three allowed cases passed. C `test_missing_package_marker` rejects six namespace cases |
 | AC-6 | Met | C `test_template_string`, VO-1 |
-| AC-7 | Met | C `test_frontend`, App.test.tsx, type check and VO-2 |
+| AC-7 | Met | C `test_diagnostics`, App.test.tsx, type check and VO-2 |
 | AC-8 | Met | C `test_credentials` checks both pairs with Git including --no-index and tracked placeholder contents |
-| AC-9 | Met | W `test_workflow` and `test_reject_mutation` for job, runner and timeout |
+| AC-9 | Met | W `test_workflow` and `test_reject_mutation` for job, runner and timeout plus `test_valid_timeout` |
 | AC-10 | Met | W same tests for exact events, branches and filters |
 | AC-11 | Waiting on remote run | W verifies trigger shape. Need actual PR and main run counts |
 | AC-12 | Met | W checks event plus PR number or run ID and conditional cancellation, rejects altered expressions |
 | AC-13 | Waiting on remote run | W checks both cache inputs. Need repeat-run hits on unchanged commit |
 | AC-14 | Met | W checks permissions, publishers, SHA format and forbidden event |
 | AC-15 | Met | W compares named steps with AGENTS.md and requires the failure-independent condition |
-| AC-16 | Met | W enforces the complete step list and rejects 28 mutations across the workflow conditions. Fixture inspection found only synthetic values |
+| AC-16 | Met | W enforces the complete step list and rejects 29 mutations for their named reasons across the workflow conditions. Fixture inspection found only synthetic values |
 | AC-17 | Waiting on remote run | No remote operations authorised. See sequencing issue below |
 | AC-18 | Met | W `test_manual_table` checks the heading and four columns |
 
@@ -433,4 +432,22 @@ remains the owner's action.
 
 ### Review responses
 
-No review yet.
+Round 1 against `87455ff0957ad7a9f8cc19b1292666225f6619c5`. Changes below
+await independent delta review. The original 61 tests passed but I overstated
+AC-4 coverage because the tests bypassed the Make recipes. The updated results
+above cover the fixes. Per the owner's task-specific instruction and S-3, status
+returns to In Progress while AC-17 is outstanding. The proposed sequence above
+still awaits confirmation. No QA review or remote run was performed.
+
+| Finding | Evaluation and action |
+|---|---|
+| CR-1 Major | Reproduced. In a scratch copy removing Ruff lint left all four original Python diagnostic cases green. C now copies each fixture into a checked path, runs the documented Make target and requires the filename and diagnostic on failure. Added a warning-only Biome fixture and front-end empty-input checks. Removing each of the five calls or the warning flag independently failed the corresponding test. |
+| CR-2 Major | Reproduced the green lint with a missing package marker. The ordinary INP001 rule missed a missing parent above a regular child package. Make now runs a separate Ruff pass with preview scoped to INP001, keeping the default rules unchanged. Both shapes fail in engine, web and tests. Removing that pass failed all six cases. |
+| CR-3 Minor | Kept the direct-pin preflight. In a scratch copy changing only the root React requirement in package-lock.json to 19.3.0 left the resolved entry at 19.3.1. npm ci --offline exited 0 and installed 54 packages. The guard catches this mismatch before installation. Missing specifiers and absent resolved entries now reach a named mismatch. C checks the expanded install recipe with make -n. Removing either locked installer line failed the test. |
+| CR-4 Minor | Removed both hidden binary preferences. Verified the AGENTS.md method from outside the checkout with Homebrew uv 0.13.9 and an isolated temporary target on PATH, using cached packages. No global tool changes. |
+| CR-5 Minor | W checks triggers, permissions, jobs, runner, timeout, concurrency, credentials, action publishers and pins separately. Each mutation requires its own rejection reason. Time limits of 1, 10 and 15 pass. Both test modules now resolve paths from their files. |
+| CR-6 Note | The reviewer observed import-untyped for asyncpg. TASK-002 needs an approved typing decision before implementation. No suppression added. |
+| CR-7 Note | Extend the package lists and fixture coverage when a new top-level package arrives. |
+| CR-8 Note | Update the empty interface and credential placeholders when their owning tasks add behaviour. Keep the related pins aligned. |
+| CR-9 Note | Initial publisher tag lookups matched checkout v6.0.2 at de0fac2e4500dabe0009e67214ff5f5447ce83dd, setup-uv v7.3.1 at 5a095e7a2014a4212f075830d4f7277575a9d098 and setup-node v6.3.0 at 53b83947a5a98c8d113130e565377fae1a50d02f. Workflow unchanged. No fresh remote lookup this round. Runner versions remain unverified. |
+| CR-10 Note | Preserved the locks, CI workflow, contracts and diagnostic checks. |
