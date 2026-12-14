@@ -22,8 +22,9 @@ Only the product owner resolves an entry. Resolved entries stay in the log.
 | Q-006 | 2026-12-12 | Question | Legal: card-payment compliance scope, who is the merchant, and who is responsible for refunds, disputes and sales tax. | Taking any live payment (switching a payment integration out of test mode). Does not block prototype development in test mode. | product-manager |
 | Q-007 | 2026-12-12 | Question | Legal: liability for allergen and order errors, the terms of a pilot agreement, and handling a restaurant's customer data. | Letting the assistant answer allergen or dietary questions for real customers; signing a pilot with any restaurant; receiving call or order records that identify customers. Does not block prototype development or interviews. | product-manager |
 | Q-022 | 2026-12-13 | Question | Recording, consent and data handling for the voice feasibility experiment (D-19, Step 1): twelve questions, R-1 to R-12, in [voice-feasibility-plan.md](voice-feasibility-plan.md) section 11 — volunteers' agreement to be recorded and to processing by a named supplier, recordings on a phone call, storage and deletion, where participants are, whether voice sent to a speech service needs a particular form of consent, and in whose name accounts are opened. | Collecting any volunteer recording; sending any audio to an outside provider. Does not block Stage A design, preparing the experiment's materials, or anything in Stage A. | ai-architect (logged by the main session) |
-| Q-023 | 2026-12-13 | Conflict | The voice experiment plan: (1) the owner's named candidates (Telnyx, OpenAI Realtime, Gemini Live) against the approved Step 1 method, a file-transcription test that cannot exercise a speech-to-speech model or a managed assistant; (2) the consent gate against the two-week box; (3) the plan's assumptions VA-1 to VA-7 and its provisional criteria K1 to K11. | Approval of the experiment plan, and so the start of Step 1. Nothing in Stage A. | ai-architect (logged by the main session) |
-| Q-024 | 2026-12-13 | Assumption | The architecture draft's assumptions AS-1 to AS-7 ([architecture.md](architecture.md) section 13) and the timing of the brief's D-8 (one restaurant or many). Two need the owner before the documents they affect are written: AS-4 (the owner reads Python at least as comfortably as TypeScript — it is the tie-breaker in ADR-0003) and D-8 (due before the architecture is approved; needed for the data model). | AS-4: the decision on ADR-0003. D-8: `data-model.md` and approval of `architecture.md`. The others: the documents named in the entry. | software-architect (logged by the main session) |
+| Q-023 | 2026-12-13 | Conflict | The voice experiment plan: (1) the owner's named candidates (Telnyx, OpenAI Realtime, Gemini Live) against the approved Step 1 method, which scores transcripts and so does not evaluate a speech-to-speech model — a limit of the method, not of recorded audio (reworded 2026-12-13); (2) the consent gate against the two-week box; (3) the plan's assumptions VA-1 to VA-9 and its provisional criteria K1 to K11. | Approval of the experiment plan, and so the start of Step 1. Nothing in Stage A. | ai-architect (logged by the main session) |
+| Q-024 | 2026-12-13 | Assumption | The architecture draft's assumptions AS-1 to AS-7 ([architecture.md](architecture.md) section 13) and the timing of the brief's D-8 (one restaurant or many). AS-4 was settled by the owner on 2026-12-13 (Python is the owner's preferred backend language). Still needing the owner before the documents they affect are written: D-8 (proposed in ADR-0007; needed for the data model) and AS-2 (how NFR-033 is enforced and verified during the iPhone check). | D-8: `data-model.md` and approval of `architecture.md`. AS-2: section 8.3 of the architecture. The others: the documents named in the entry. | software-architect (logged by the main session) |
+| Q-025 | 2026-12-13 | Assumption | The Group 3 decision records' questions and assumptions (ADR-0007 to ADR-0011): the standard reviewers use for restaurant-scoping work; whether a dashboard tab that the browser has frozen or discarded is "Operational"; order lookup limited to the browser that placed the order; cookie lifetime and cart expiry; founder commands not announced to open screens; and a wording difference between the requirements and the brief on when one restaurant's data is separated from another's. | Each blocks the record named beside it, and through ADR-0007 the data model. | software-architect (logged by the main session) |
 
 ## Resolved
 
@@ -1339,7 +1340,12 @@ recommended for the legal consultation: R-3, recording a phone call, if a volunt
 ever on one; and R-8, whether any law treats a voice recording sent to a speech service
 as biometric data needing a particular form of consent. One is a business decision with
 no recommendation: R-10, whether accounts are opened in the founder's name or the
-company's. Nothing in the plan is legal advice.
+company's. Nothing in the plan is legal advice. R-12 was extended on 2026-12-13: an
+optional tick on the volunteer agreement allows a recording to be kept until a stated date
+for re-testing with speech-to-text, audio-understanding and speech-to-speech models from
+providers named on the form — which is what would let the same recordings serve the
+optional native-audio benchmark (plan 9.1). Naming a provider on the form authorises no
+service.
 
 **Impact if left unresolved:** Step 1 can produce only a result in the founder's own
 voice, which says nothing about accents — the experiment's main question.
@@ -1377,22 +1383,38 @@ is the safer choice if the owner would rather a lawyer saw the volunteer agreeme
 and, in the proposal's design, each recording "is passed through two or three speech
 services, using the services' own trial tools".
 
-**Why they conflict:** a test that turns a recording into a transcript measures the first
-stage of a separate pipeline. A speech-to-speech model does not work from a transcript,
-and a managed assistant is only approximated. Two of the three named candidates are
-therefore not exercised by Step 1 as approved, and a poor or a good transcription result
-could be misread as a result about them (plan section 9).
+**Why they conflict** (reworded 2026-12-13, after the owner's direction to "Reconsider the
+statement that OpenAI Realtime and Gemini Live cannot be evaluated using prerecorded
+audio"): Step 1 as approved scores a transcript made by a speech service's trial tool.
+That is a transcription evaluation. It measures the first stage of a separate pipeline
+directly, approximates a managed assistant through the speech-to-text engines it rents,
+and says little about a speech-to-speech model, whose understanding is not expressed in a
+transcript. The tension is between the candidates named and the *method and tools*
+approved; it is not a limit of recorded audio, as the first wording of this entry and of
+the plan suggested. Recorded files can be sent to OpenAI Realtime and Gemini Live and
+their structured answers scored — both providers document it — but only by script, which
+is outside the approved Step 1. A poor or a good transcription result could still be
+misread as a result about those two candidates (plan sections 3 and 9).
 
 **Options** (plan section 9):
-- A. Core Step 1 only, reported as evidence about recognition by transcript and nothing
-  else. No extra cost.
-- B. Add a listening check through the providers' own test screens, with no code, in the
-  founder's voice: about 2 founder hours and $5–$15 (ESTIMATE), with terms and a payment
-  card accepted at up to three providers. A first look, not a comparison.
-- C. Feed the recorded files to the speech-to-speech models by script. Rigorous, but it
-  needs code, and the owner would have to decide who writes it and under what rule.
+- A. Core Step 1 only, as approved, reported as transcription evidence and nothing else.
+  No extra cost.
+- B. Add extension E1: a live listening check through the providers' own test screens,
+  with no code, in the founder's voice. About 2 founder hours and $5–$15 (ESTIMATE), with
+  terms and a payment card accepted at up to three providers. One voice, not repeatable;
+  a first look.
+- C. The optional native-audio benchmark (plan 9.1): the same consented recordings sent
+  by a short throw-away script to the speech-to-speech models, and their structured
+  answers scored. Repeatable, on identical audio; single utterances, so it is not a test
+  of voice ordering. **Outside Step 1, with its own authorisation:** named services,
+  about $10–$18 of use and $15–$20 paid out (ESTIMATE), 4–5 founder hours, and an owner decision on who writes the
+  script.
 
-**Recommendation:** A now; decide on B after the founder's first pass; not C in Step 1.
+**Recommendation** (changed 2026-12-13): A now, Step 1 unchanged. Keep C open at no cost
+by adopting R-12's extended wording and VA-8 and VA-9 before any recording is made. Decide
+on C when the Step 1 report is in. B only if the owner wants a look with no script at
+all. The first recommendation ("not C in Step 1") rested on a mistaken reason — that C
+needed the connection Step 2 builds — and that reason is withdrawn.
 
 **Second tension — the consent gate against the timetable.** "Resolve … before collecting
 volunteer recordings", with the consultation due by 2027-02-28, against "Run Step 1
@@ -1406,7 +1428,11 @@ free audio editor and free speech-recognition software on the founder's own comp
 not building anything; VA-4 audio deleted within 30 days of the report, and within 7 days
 on request; VA-5 the call-shape, pause and repair figures stand until timed; VA-6 the
 16-hour box is unchanged because Claude prepares the materials; VA-7 the thresholds K2 to
-K6 and K11 are the architect's judgement and have no source.
+K6 and K11 are the architect's judgement and have no source. Added 2026-12-13, needed only
+to keep option C open: VA-8 the phones record at 24,000 samples a second or more, each
+utterance is its own file and the original files are kept; VA-9 under R-12's optional tick
+a recording is kept until a date the owner sets — proposed, the end of Stage B and never
+more than 12 months from recording.
 
 **Differences from the approved proposal** that approving the plan would accept: the
 telephone and noise conditions are made from the same recordings, not recorded separately;
@@ -1429,12 +1455,40 @@ in which an answer is needed:
 
 | ID | Assumption | Needed before | Options | Recommendation |
 |---|---|---|---|---|
-| AS-4 | The owner reads Python at least as comfortably as TypeScript. On the approved requirements alone, Python with FastAPI and TypeScript throughout are both sound; the owner's stated preference and learning objectives break the tie | The decision on ADR-0003 | (a) True: ADR-0003 as proposed. (b) Not true: TypeScript for the backend as well, and ADR-0005 and ADR-0006 are redrafted | The owner's to say |
-| D-8 | One restaurant or many (brief section 16), due "before the Stage A architecture is approved". Not needed for review groups 1 and 2; needed for the data model | Review group 3 | The brief's three options; it recommends 2 — operate one restaurant, build nothing that assumes there will only ever be one | Decide with group 3, as its own decision record |
+| AS-4 | The owner reads Python at least as comfortably as TypeScript. On the approved requirements alone, Python with FastAPI and TypeScript throughout are both sound; the owner's stated preference and learning objectives break the tie | The decision on ADR-0003 | (a) True: ADR-0003 as proposed. (b) Not true: TypeScript for the backend as well, and ADR-0005 and ADR-0006 are redrafted | **Settled by the owner, 2026-12-13:** "Python is my preferred backend language and aligns with my existing experience and AI engineering objectives." ADR-0003 accepted the same day |
+| D-8 | One restaurant or many (brief section 16), due "before the Stage A architecture is approved". Not needed for review groups 1 and 2; needed for the data model | Review group 3 | The brief's three options; it recommends 2 — operate one restaurant, build nothing that assumes there will only ever be one | Decide with group 3, as its own decision record. **Owner's direction, 2026-12-13:** present it before the data model is finalised, as three alternatives (strictly one restaurant; one restaurant with restaurant-aware data structures; full multi-tenant) compared on implementation effort, data isolation, later migration cost, operational complexity and commercial scalability. "My current preference is option 2, subject to your independent assessment" — a preference, not yet a decision. Proposed in ADR-0007 |
 | AS-1 | Requirements section 10.7, opportunity 1: "No free-text field of any kind reaches an order until the allergy declaration, the flag and the staff review exist". Read literally this includes the diner's name, so first-slice orders carry an order number and no name or phone number; REQ-020 arrives in the next slice with allergy handling | The first slice's task plan | (a) As read: neither. (b) The name and phone number both join the first slice. (c) The phone number only — BR-030 makes it a 10-digit number, not free text — and the name later | (a): it is what the approved text says, it keeps REQ-020 whole, and it costs one slice of realism. Under (a) REQ-023.2 and REQ-060.2 are met only in part until the next slice |
-| AS-2 | NFR-033 says the product "shall not be reachable by anyone else", and its criterion 1 tests only networks "the founder does not control"; NFR-010.1 needs Safari on an iPhone, which cannot reach a loopback address. Proposed: loopback only by default, and for the phone check a mode switched on deliberately, only on a network with nothing but the founder's own devices on it — for example the iPhone's own hotspot | Section 8.3 of the architecture is completed (pass 2) | (a) As proposed. (b) The founder's home network is also allowed, as criterion 1 permits. (c) The iPhone check is made another way | (a): it satisfies both readings of NFR-033 |
+| AS-2 | **Reworded 2026-12-13 after the owner's direction:** "Do not assume that an iPhone hotspot alone guarantees network isolation. Document how NFR-033 will be enforced and verified during testing on my own iPhone." While the diner site is checked on the founder's iPhone (required — NFR-010.1; A-68 decided), how is NFR-033's "not reachable by anyone else" kept, and shown to be kept? Proposed (architecture section 8.3): isolation rests on what the Mac is configured to do, and the hotspot is treated as untrusted — a phone-check mode that listens on one address and answers one client; the Mac's other networks off; the database never published beyond loopback; a seven-step checklist run and recorded each time; the mode stays off if a step fails. Still assumed, to be tested in the foundations task: that the iPhone can open a site served by the Mac over a USB cable or its hotspot; that no unknown device on the hotspot is forging the phone's address; that the founder follows the checklist | Acceptance of section 8.3 of the architecture; the foundations task | (a) As proposed, USB cable first and the hotspot as the fallback. (b) The hotspot with a changed password and no address rule — simpler, but isolation then rests on the hotspot. (c) No iPhone check in Stage A — a change to approved NFR-010.1 | (a): it is the only one that does not rest on the hotspot. The home network is not proposed |
 | AS-5, AS-6 | In the chat, a read-back's figures are produced by the ordering engine and not written by the model; and a confirmation also passes a fixed, non-AI test of the diner's reply (BR-051) | `ai-design.md` (group 4) | For `ai-architect` to confirm or replace | Accept both: they make REQ-050.2 and I-4 properties of the design, not rates |
 | AS-7 | A browser slows timers in a tab that is not in front, which threatens the five-second tolerances of REQ-063 and REQ-072. The approved criteria have no "tab in front" condition, and the glossary's "operational" is satisfied by a hidden tab — so the design must keep reminders and the overdue mark on time in a hidden tab | Group 3 (how changes reach open screens); milestone A4 | (a) The design keeps reminders on time in a hidden tab. (b) The owner changes the approved requirement so that "operational" means the dashboard is in front | (a) is the obligation as the requirements stand. (b) would be a change to an approved requirement and is put to the owner only if (a) proves costly, with that cost |
-| AS-3 | The founder's machine is a Mac | The foundations task | — | Confirm when convenient; it changes an install command only |
+| AS-8 | Added 2026-12-13 with the revision of ADR-0004. The business is within Docker Desktop's free terms — fewer than 250 employees and less than $10 million in annual revenue — and the owner is willing to accept Docker's Subscription Service Agreement. Installing Docker Desktop means accepting those terms, which under the workflow is the owner's own action | Acceptance of ADR-0004 as revised | (a) Docker Desktop on its free terms. (b) Colima — open source, no vendor agreement; how it publishes ports is not verified. (c) PostgreSQL installed directly (the record's option B) | (a), if the owner confirms the limits and accepts the terms; each alternative is under an hour away (ESTIMATE) |
+| Two readings | Made on 2026-12-13 of the owner's directions on acceptance (architecture section 12). (1) "Concurrent order modifications": concurrent changes to one cart; a confirmation racing a cart change or another confirmation; and concurrent status changes to one order by staff. A diner changing an order after submission is not a Stage A capability (requirements section 2.2). (2) "Mobile-first … laptops and tablets": the 360-pixel phone width of NFR-010.1 and the tablet-sized window of NFR-010.3; no tablet device or touch operation is tested in Stage A (M-7) | ADR-0008; the first slice's task plan | (a) As read. (b) More was meant — which would be a change to an approved requirement | (a) |
+| AS-3 | The founder's machine is a Mac | ADR-0004 as revised (which container product, and the commands of its checks); section 8.3 | — | Confirm when convenient; it changes products and commands, not the design |
+
+**Resolution:** —
+
+### Q-025: The Group 3 decision records — questions and assumptions
+
+- **Kind:** Assumption, with one wording difference between approved documents
+- **Raised:** 2026-12-13 by software-architect; logged by the main session
+- **Blocks:** acceptance of the record named beside each item. ADR-0007 blocks
+  `docs/data-model.md`.
+
+| # | Question or assumption | Record | Options | Recommendation |
+|---|---|---|---|---|
+| 1 | One restaurant or many (brief D-8). The owner's stated preference is option 2, "subject to your independent assessment" | ADR-0007 | (a) Option 2 as the record defines it, on its three conditions: a second fictional restaurant in every integration-test database; nothing on its "does not contain" list is built; and the owner gives it a basis in the approved documents (item 2). (b) Option 1, strictly one restaurant, converting at the start of Stage C (ESTIMATE 12–40 founder hours) | (a), if the owner gives it that basis; otherwise (b). The record says plainly that Option 2 is in part "building for it now", and that the workflow as written points to Option 1 |
+| 2 | No requirement asks for restaurant-scoping, and NFR-032 does not cover it. What do reviewers hold that work to? | ADR-0007 | (a) One requirement added through `business-analyst` — a change to the approved baseline, approved by the owner: every restaurant-owned record identifies its restaurant, no Stage A behaviour depends on there being only one, and nothing on the "does not contain" list exists. (b) An owner-granted exception to the traceability rule, recorded in ADR-0007. (c) Neither — which means Option 1 | (a). Changed on 2026-12-13 after the independent check: the workflow requires every acceptance criterion to cite a requirement, so the record alone cannot be the standard |
+| 3 | Is a hidden dashboard tab that Chrome has frozen (Energy Saver) or discarded (Memory Saver) "Operational"? The glossary says "open in its supported browser, loaded without error and showing the queue". No page code can prevent either | ADR-0010; AS-7 | (a) A set-up checklist (mains power; the dashboard on Chrome's always-active list; sound enabled), and a glossary clarification that a frozen or discarded tab is not operational — a clarification of an approved document, through `business-analyst`. (b) The product must alert regardless — needs something outside the page; outside Stage A | (a). The hidden-tab alert check (A2 in part, A4 in full) is the proof; if it fails, AS-7's option (b) comes to the owner with the evidence |
+| 4 | Under ADR-0009 an order's page opens only in the browser that placed it. The requirements defer "tracking that works on another device or cannot be guessed by someone else" to Stage C | ADR-0009 | (a) Accept it as a by-product of one lookup rule; it is not called security. (b) Any browser may open any order page by number | (a) |
+| 5 | Cookie lifetime of 7 days, renewed on each visit (NFR-011 needs at least 24 hours); no server-side cart expiry in Stage A; each trial participant uses a new private window | ADR-0009 | 24 hours, 7 days or 30 days | 7 days |
+| 6 | Founder commands (price, availability, tax, clock) run as separate terminal processes and are not announced to open screens; screens pick them up at the next read, within REQ-005.1's 60 seconds | ADR-0010 | **Withdrawn 2026-12-13:** after correction, ADR-0010's once-a-second tick carries a change stamp read from committed data, so changes made from a terminal reach open screens within about a second | — |
+| 7 | Two stated exceptions: a browser's first read of its cart starts an empty cart; an order's "as soon as possible" estimate is recalculated at confirmation (BR-025) although the order is otherwise a copy of the stored review | ADR-0009, ADR-0008 | Accept, or ask for another design | Accept |
+| 9 | BR-031 says an order number is "unique", with no scope | ADR-0007 | (a) Unique within a restaurant; a lookup by number takes the configured restaurant. (b) Unique across the product, as literally written | (a) if Option 2 is accepted; under Option 1 the question does not arise |
+| 8 | Wording difference, not blocking Stage A. Requirements section 7, "Deliberately left for later": "Stage C: … separation of one restaurant's data from another's". Brief section 6c: "One restaurant, one location (OC)", and F-5 "Many restaurants and locations on one system — Later" | — | (a) Leave it, and resolve before Stage C is planned. (b) `business-analyst` aligns the wording now | (a) |
+
+For `database-architect` and `ai-architect`, not for the owner: the needs listed in the
+records' follow-up sections (the review record and its constraints; order-number
+generation; which data is product-wide; whole cents on the wire; a re-sent chat message
+not acted on twice; evaluation orders that would remind indefinitely on an open dashboard).
 
 **Resolution:** —

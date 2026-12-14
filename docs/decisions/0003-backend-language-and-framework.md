@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
+| **Status** | Accepted |
 | **Date** | 2026-12-13 |
 | **Proposed by** | software-architect |
-| **Decided by** | Product owner |
+| **Decided by** | Product owner — accepted 2026-12-13 |
 | **Requirements** | REQ-013, REQ-041, REQ-053, REQ-080, REQ-083, REQ-085, BR-011, NFR-001, NFR-003, NFR-004, NFR-006; brief §18 (L-2, L-5, L-6) |
 | **Review group** | 2 — the core stack. Depends on ADR-0002 |
 
@@ -125,3 +125,23 @@ Browser ──request──▶ FastAPI route ──▶ Pydantic model ──▶ 
 **When we would outgrow the simpler solution.** The one-language alternative is not something to grow out of; it is a fork taken once. Python itself would be outgrown for a single component only when a measured hot path needs more speed than it gives — nothing in Stages A to C suggests one.
 
 **Sources** (all checked 2026-12-13). Python release status — <https://devguide.python.org/versions/>. FastAPI 0.168.0, package index metadata — <https://pypi.org/pypi/fastapi/0.168.0/json>. Pydantic 2.14.4, package index metadata — <https://pypi.org/pypi/pydantic/2.14.4/json>. Django supported versions — <https://www.djangoproject.com/download/>. Official libraries in Python and TypeScript: OpenAI — <https://developers.openai.com/api/docs/libraries>; Google Gemini — <https://aistudio.google.com/docs/libraries>. Next.js 16.5.1, registry metadata — <https://registry.npmjs.org/next/latest>.
+
+## Acceptance
+
+Accepted by the product owner on 2026-12-13. The text above is unchanged from what was accepted and is now fixed; "We propose" in the Decision section reads as "We will". The owner's words for this record, as recorded in full in `docs/discovery-notes.md`, section 2, "Owner's decisions on ADR-0002 to ADR-0006, and directions for the next pass (2026-12-13)":
+
+> ADR-0003 — ACCEPTED
+>
+> Python 3.14, FastAPI and Pydantic v2.
+>
+> Python is my preferred backend language and aligns with my existing experience and AI engineering objectives.
+>
+> Evaluate uv, pytest, Ruff and a static type checker during the development tooling decisions.
+>
+> Verify compatibility of all selected dependencies.
+
+| Owner's direction | Where it will be met |
+|---|---|
+| "Python is my preferred backend language and aligns with my existing experience and AI engineering objectives" | This settles the `ASSUMPTION` in the Decision section (architecture.md, AS-4): the owner works in Python by preference and experience. Option B is not taken up, and ADR-0005 and ADR-0006 stand as written |
+| "Evaluate uv, pytest, Ruff and a static type checker during the development tooling decisions" | architecture.md section 8.5, the tooling evaluation. These are library choices within this stack, so no further ADR (workflow); they are fixed in the foundations task and recorded in the Commands section of `AGENTS.md` |
+| "Verify compatibility of all selected dependencies" | architecture.md section 8.5, the compatibility table; checked again when exact versions are pinned in the foundations task |

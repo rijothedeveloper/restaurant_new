@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
+| **Status** | Accepted |
 | **Date** | 2026-12-13 |
 | **Proposed by** | software-architect |
-| **Decided by** | Product owner |
+| **Decided by** | Product owner — accepted 2026-12-13 |
 | **Requirements** | REQ-014, REQ-024, REQ-025, REQ-026, REQ-046, REQ-053, REQ-054, REQ-085, BR-055, NFR-006, NFR-012, NFR-032, NFR-033; brief G-2, G-10 |
 | **Review group** | 1 — the shape of the system |
 
@@ -135,3 +135,37 @@ flowchart LR
 **When we would outgrow the simpler solution.** Option B stops being adequate at the second interface — which Stage A reaches at A3 — so it is outgrown inside Stage A itself. Option A is outgrown only when one program is no longer enough: see "Revisit when".
 
 **Sources.** Workflow, "Principles" (`docs/workflow.md`). Martin Fowler, "Monolith First", 3 June 2015 — <https://martinfowler.com/bliki/MonolithFirst.html> (checked 2026-12-13). Alistair Cockburn, "The Hexagonal (Ports & Adapters) Architecture", 2005 — <https://alistair.cockburn.us/hexagonal-architecture/> (checked 2026-12-13).
+
+## Acceptance
+
+Accepted by the product owner on 2026-12-13. The text above is unchanged from what was accepted and is now fixed; "We propose" in the Decision section reads as "We will". The owner's words for this record, as recorded in full in `docs/discovery-notes.md`, section 2, "Owner's decisions on ADR-0002 to ADR-0006, and directions for the next pass (2026-12-13)":
+
+> ADR-0002 — ACCEPTED
+>
+> Approve the modular monolith with a shared deterministic ordering engine and thin channel adapters.
+>
+> Maintain enforceable architectural boundaries.
+>
+> Ensure the subsequent design addresses:
+>
+> - Idempotent order submission.
+> - Database-enforced uniqueness.
+> - Transaction boundaries.
+> - Concurrent order modifications.
+> - Duplicate requests and retries.
+> - Confirmation tied to the exact cart version.
+> - Separation of AI interpretation from business decisions.
+>
+> All ordering channels must use the same authoritative business rules.
+
+| Owner's direction | Where it will be met |
+|---|---|
+| Idempotent order submission | ADR-0008 (order submission integrity); `docs/api.md`, the confirm operation; architecture.md section 8.1 |
+| Database-enforced uniqueness | ADR-0008; `docs/data-model.md`, constraints |
+| Transaction boundaries | ADR-0005, rule 3 (one engine command is one transaction); ADR-0008; architecture.md section 8.1 |
+| Concurrent order modifications | ADR-0008; `docs/data-model.md`. Read within the approved requirements as set out in architecture.md section 12 |
+| Duplicate requests and retries | ADR-0008; `docs/api.md` |
+| Confirmation tied to the exact cart version | ADR-0008; architecture.md section 8.1 (REQ-024) |
+| Separation of AI interpretation from business decisions | Rules 1 and 2 above; architecture.md section 3; `docs/ai-design.md` (Group 4) |
+| "Maintain enforceable architectural boundaries" | Rule 3 above: the import-boundary check, chosen in architecture.md section 8.5 and set up in the foundations task, where it is part of the lint quality check; code review |
+| "All ordering channels must use the same authoritative business rules" | The single engine (rule 1; architecture.md section 2); REQ-054 and EVAL-040, with the integrity tests run through every adapter |

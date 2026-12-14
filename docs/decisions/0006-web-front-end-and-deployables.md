@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
+| **Status** | Accepted |
 | **Date** | 2026-12-13 |
 | **Proposed by** | software-architect |
-| **Decided by** | Product owner |
+| **Decided by** | Product owner — accepted 2026-12-13 |
 | **Requirements** | REQ-002, REQ-013, REQ-016, REQ-028, REQ-062, REQ-063, REQ-064, REQ-065, REQ-066, REQ-072, NFR-004, NFR-005, NFR-010, NFR-015, NFR-033; workflow (one deployable by default) |
 | **Review group** | 2 — the core stack. Depends on ADR-0002 and ADR-0003 |
 
@@ -132,3 +132,28 @@ With Next.js running its server there would be a second box between the browser 
 **When we would outgrow the simpler solution.** Option B is outgrown inside Stage A, at the dashboard's alerts (A2 and A4). Option A is outgrown when a public page must be fast and findable for strangers — a Stage C question, to be decided on evidence then.
 
 **Sources** (all checked 2026-12-13). FastAPI, "Frontend" — <https://fastapi.tiangolo.com/tutorial/frontend/>; generating TypeScript clients — <https://fastapi.tiangolo.com/advanced/generate-clients/>. Next.js static exports, unsupported features (page updated 2026-12-02) — <https://nextjs.org/docs/app/guides/static-exports>. React, "Creating a React App" — <https://react.dev/learn/creating-a-react-app>. Registry metadata: <https://registry.npmjs.org/react/latest>, <https://registry.npmjs.org/typescript/latest>, <https://registry.npmjs.org/vite/latest>, <https://registry.npmjs.org/next/latest>, <https://registry.npmjs.org/htmx.org/latest>. Node.js release lines — <https://nodejs.org/en/about/previous-releases>.
+
+## Acceptance
+
+Accepted by the product owner on 2026-12-13: **Option A** — not Option C2, which the Decision section had left open to the owner. The text above is unchanged from what was accepted and is now fixed; "We propose" in the Decision section reads as "We will". The owner's words for this record, as recorded in full in `docs/discovery-notes.md`, section 2, "Owner's decisions on ADR-0002 to ADR-0006, and directions for the next pass (2026-12-13)":
+
+> ADR-0006 — ACCEPTED
+>
+> React, TypeScript and Vite.
+>
+> Serve the built frontend through FastAPI for Stage A.
+>
+> Keep public marketing websites and future SEO requirements outside the current frontend decision.
+>
+> Ensure the diner interface is mobile-first and the staff dashboard is suitable for laptops and tablets.
+
+| Owner's direction | Where it will be met |
+|---|---|
+| "Serve the built frontend through FastAPI for Stage A" | The Decision above: one application process. The decision is made for Stage A |
+| "Keep public marketing websites and future SEO requirements outside the current frontend decision" | Nothing in this record decides them. They are taken up, in a new ADR, when a public page becomes a requirement (the first "Revisit when" signal; Stage C, M-2) |
+| "Ensure the diner interface is mobile-first" | NFR-010.1: the diner journeys completed in Safari on an iPhone at widths down to 360 pixels; the screen tasks design for that width first. architecture.md section 9 |
+| "…and the staff dashboard is suitable for laptops and tablets" | NFR-010.2 and NFR-010.3: Chrome on a laptop, and a tablet-sized 1024 × 768 window with nothing hidden or cut off. architecture.md section 9 |
+
+**A reading, put to the owner by the main session.** Within the approved NFR-010, "mobile-first" is the 360-pixel phone width of NFR-010.1 and "tablets" is the tablet-sized window of NFR-010.3. No tablet device and no touch operation is tested in Stage A (they are the brief's M-7). If more was meant, that is a change to an approved requirement.
+
+The version numbers cited in this record are what was current when it was written; they are not pins. Exact versions are set in the foundations task after the compatibility check in architecture.md section 8.5.

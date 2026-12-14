@@ -1518,6 +1518,169 @@ starting the Stage A design drafts. The owner's message, in full:
 | Q-007 | The timeline: 2027-01-15, 2027-01-31, 2027-02-28 (or earlier if pilot discussions require it), then within two weeks. Q-003 is in the consultation's scope; Q-006 is to be evaluated for inclusion if commercially reasonable; recording-related questions that affect the voice experiment are brought forward. | Any legal expenditure or external communication. The budget ceiling. The choice of lawyer. |
 | Stage A design | Preparation of design drafts is authorised: the whole of Stage A at a high level, the first slice (menu → cart → validation → order submission → restaurant dashboard → staff acknowledgement) in detail, beginning with the system architecture and proposed decision records, presented in manageable groups. The architecture principles and the eleven items every significant decision record provides. | Every technology: the listed technologies are "candidates, not approved technology decisions". Any paid service, application implementation, production infrastructure, remote repository publication or final technology decision. |
 
+### Owner's decisions on ADR-0002 to ADR-0006, and directions for the next pass (2026-12-13)
+
+Given in answer to the first two decision groups put by the main session: ADR-0002
+(group 1) and ADR-0003 to ADR-0006 (group 2), with the voice experiment plan summarised
+beside them. The owner's message, in full (the final "z" is read as a slip of the keys):
+
+> I accept ADR-0002, ADR-0003, ADR-0005 and ADR-0006.
+>
+> I request a revision to ADR-0004.
+>
+> ADR-0002 — ACCEPTED
+>
+> Approve the modular monolith with a shared deterministic
+> ordering engine and thin channel adapters.
+>
+> Maintain enforceable architectural boundaries.
+>
+> Ensure the subsequent design addresses:
+>
+> - Idempotent order submission.
+> - Database-enforced uniqueness.
+> - Transaction boundaries.
+> - Concurrent order modifications.
+> - Duplicate requests and retries.
+> - Confirmation tied to the exact cart version.
+> - Separation of AI interpretation from business decisions.
+>
+> All ordering channels must use the same authoritative
+> business rules.
+>
+> ADR-0003 — ACCEPTED
+>
+> Python 3.14, FastAPI and Pydantic v2.
+>
+> Python is my preferred backend language and aligns with
+> my existing experience and AI engineering objectives.
+>
+> Evaluate uv, pytest, Ruff and a static type checker during
+> the development tooling decisions.
+>
+> Verify compatibility of all selected dependencies.
+>
+> ADR-0004 — REVISION REQUESTED
+>
+> Accept PostgreSQL 18 as the database.
+>
+> My preference is to run PostgreSQL through Docker Compose
+> during Stage A, while keeping FastAPI and frontend
+> development tooling running locally.
+>
+> The reasons are:
+>
+> - Reproducible development environments.
+> - Database isolation and recreation.
+> - Integration testing.
+> - Future CI compatibility.
+> - My platform and cloud engineering learning objectives.
+>
+> Address the isolation requirement by explicitly binding
+> the published database port to localhost, using a current
+> Docker version and verifying network isolation.
+>
+> Do not expose PostgreSQL to the iPhone, local network
+> or public internet.
+>
+> Use persistent storage for development data and a separate
+> isolated testing database.
+>
+> Do not containerize the entire application unless a
+> specific requirement justifies it.
+>
+> Revise ADR-0004 and identify any remaining material
+> disadvantages before marking it Accepted.
+>
+> ADR-0005 — ACCEPTED
+>
+> Native SQL through asyncpg, with dbmate for migrations.
+>
+> Preserve explicit SQL, parameterized queries, clear
+> transaction ownership and version-controlled migrations.
+>
+> Include migration testing and database initialization
+> in the subsequent design.
+>
+> ADR-0006 — ACCEPTED
+>
+> React, TypeScript and Vite.
+>
+> Serve the built frontend through FastAPI for Stage A.
+>
+> Keep public marketing websites and future SEO requirements
+> outside the current frontend decision.
+>
+> Ensure the diner interface is mobile-first and the staff
+> dashboard is suitable for laptops and tablets.
+>
+> IPHONE TESTING
+>
+> Do not assume that an iPhone hotspot alone guarantees
+> network isolation.
+>
+> Document how NFR-033 will be enforced and verified during
+> testing on my own iPhone.
+>
+> VOICE EXPERIMENT
+>
+> Keep the existing Step 1 experiment separate from these
+> architecture decisions.
+>
+> Reconsider the statement that OpenAI Realtime and Gemini
+> Live cannot be evaluated using prerecorded audio.
+>
+> Distinguish traditional transcription evaluation from
+> native audio understanding and end-to-end voice ordering.
+>
+> Evaluate whether the same consented recordings could
+> support an optional future native audio benchmark.
+>
+> Do not expand the approved experiment scope, collect
+> recordings or incur expenditure without authorization.
+>
+> NEXT STEPS
+>
+> Record the accepted ADRs, revise ADR-0004 and proceed
+> with the Group 3 decision proposals.
+>
+> Before finalizing the data model, present the decision
+> on single-restaurant versus multi-restaurant architecture.
+>
+> Evaluate these alternatives:
+>
+> 1. Strictly single-restaurant architecture.
+> 2. Single-restaurant operation with restaurant-aware
+>    data structures.
+> 3. Full multi-tenant SaaS architecture.
+>
+> Compare implementation effort, data isolation, future
+> migration costs, operational complexity and commercial
+> scalability.
+>
+> My current preference is option 2, subject to your
+> independent assessment.
+>
+> Continue explaining significant engineering decisions
+> with practical restaurant-ordering examples.
+>
+> No implementation, paid services, external deployment
+> or remote repository publication is authorized.z
+
+**How this is classified.**
+
+| Item | What the owner decided (OWNER-CONFIRMED) | Not decided |
+|---|---|---|
+| ADR-0002 | **Accepted.** One application with a shared deterministic ordering engine and thin channel adapters; the boundaries stay enforceable; every ordering channel uses the same authoritative business rules. The design that follows must address seven named points: idempotent order submission, database-enforced uniqueness, transaction boundaries, concurrent order modifications, duplicate requests and retries, confirmation tied to the exact cart version, and separation of AI interpretation from business decisions. | How each of the seven is met — the Group 3 proposals and the documents after them. |
+| ADR-0003 | **Accepted.** Python 3.14, FastAPI and Pydantic 2. "Python is my preferred backend language and aligns with my existing experience" settles the assumption the record rested on (architecture AS-4). | The development tools: uv, pytest, Ruff and a static type checker are to be *evaluated* in the tooling decisions, and the compatibility of every selected dependency verified. |
+| ADR-0004 | PostgreSQL 18 is the database. | **The record itself is not accepted.** The owner prefers PostgreSQL run through Docker Compose in Stage A, with the application and the front-end tooling run locally, on stated conditions: the published port bound to localhost; a current Docker version; isolation verified; never exposed to the iPhone, the local network or the internet; persistent storage for development data; a separate isolated test database; the whole application not put in containers unless a requirement justifies it. The record is revised, and any remaining material disadvantages identified, before it can be marked Accepted. |
+| ADR-0005 | **Accepted.** Native SQL through asyncpg; dbmate for migrations. Explicit SQL, parameterised queries, clear transaction ownership and version-controlled migrations are kept; migration testing and database initialisation are part of the design that follows. | — |
+| ADR-0006 | **Accepted.** React, TypeScript and Vite, the built front end served by FastAPI in Stage A (the record's option A; not Next.js). Public marketing websites and later search-engine requirements are outside this decision. The diner interface is mobile-first; the staff dashboard suits laptops and tablets. | Read with NFR-010: "mobile-first" is the 360-pixel phone width of NFR-010.1, and "tablets" the tablet-sized window of NFR-010.3 — no tablet device or touch operation is tested in Stage A (M-7). A reading, for the owner to correct if more was meant; more would be a change to an approved requirement. |
+| iPhone testing | A direction: a hotspot is not to be assumed to give isolation by itself; how NFR-033 is enforced and verified while testing on the owner's own iPhone is to be documented. | The method (architecture AS-2 stays open until the documented procedure is accepted). |
+| Voice experiment | Step 1 stays separate from the architecture decisions. The statement that OpenAI Realtime and Gemini Live cannot be evaluated with recorded audio is to be reconsidered; transcription evaluation, native audio understanding and end-to-end voice ordering are to be told apart; whether the same consented recordings could serve an optional later native-audio benchmark is to be evaluated. | Any widening of the approved experiment, any recording, any spending. The plan itself is still a Draft. |
+| One restaurant or many (brief D-8) | To be presented before the data model is finalised, as three alternatives — strictly one restaurant; one restaurant with restaurant-aware data structures; full multi-tenant — compared on implementation effort, data isolation, later migration cost, operational complexity and commercial scalability. | **The decision.** "My current preference is option 2, subject to your independent assessment" is a preference, not a decision. |
+| Standing limits | "No implementation, paid services, external deployment or remote repository publication is authorized." | — |
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

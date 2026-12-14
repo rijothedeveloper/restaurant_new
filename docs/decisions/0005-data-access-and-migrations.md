@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
+| **Status** | Accepted |
 | **Date** | 2026-12-13 |
 | **Proposed by** | software-architect (`database-architect` to confirm when `docs/data-model.md` is drafted) |
-| **Decided by** | Product owner |
+| **Decided by** | Product owner — accepted 2026-12-13 |
 | **Requirements** | REQ-024, REQ-025, REQ-067, REQ-081, BR-032, BR-040, NFR-012, NFR-022, NFR-030; EVAL-030; workflow (automated quality checks: migration validation; focused review of migrations) |
 | **Review group** | 2 — the core stack. Depends on ADR-0003 and ADR-0004 |
 
@@ -127,3 +127,26 @@ An ORM would let the code say something like "set `order.status` to accepted, th
 **When we would outgrow the simpler solution.** Hand-written SQL is outgrown when there are so many routine queries that writing the mapping is the bulk of the work — a Stage C or D concern, addressed by adding a query builder beside it, not by replacing it.
 
 **Sources** (all checked 2026-12-13). asyncpg 0.32.0, package index metadata — <https://pypi.org/pypi/asyncpg/0.32.0/json>; supported versions — <https://github.com/MagicStack/asyncpg>; pooler and prepared statements — <https://magicstack.github.io/asyncpg/current/faq.html>. psycopg 3.3.10 — <https://pypi.org/pypi/psycopg/json>. SQLAlchemy 2.1.10 — <https://pypi.org/pypi/SQLAlchemy/json>. Alembic 1.20.1 and its dependencies — <https://pypi.org/pypi/alembic/json>; "Using Asyncio with Alembic" — <https://alembic.sqlalchemy.org/en/latest/cookbook.html>. dbmate — <https://github.com/amacneil/dbmate>; release 2.39.0 — <https://api.github.com/repos/amacneil/dbmate/releases/latest>. Homebrew's versioned PostgreSQL formula is "keg-only" — <https://formulae.brew.sh/api/formula/postgresql@18.json>.
+
+## Acceptance
+
+Accepted by the product owner on 2026-12-13. The text above is unchanged from what was accepted and is now fixed; "We propose" in the Decision section reads as "We will". The owner's words for this record, as recorded in full in `docs/discovery-notes.md`, section 2, "Owner's decisions on ADR-0002 to ADR-0006, and directions for the next pass (2026-12-13)":
+
+> ADR-0005 — ACCEPTED
+>
+> Native SQL through asyncpg, with dbmate for migrations.
+>
+> Preserve explicit SQL, parameterized queries, clear transaction ownership and version-controlled migrations.
+>
+> Include migration testing and database initialization in the subsequent design.
+
+| Owner's direction | Where it will be met |
+|---|---|
+| Preserve explicit SQL | Rule 1 above, kept as written |
+| Preserve parameterised queries | Rule 2 above, kept as written |
+| Preserve clear transaction ownership | Rule 3 above; detailed in ADR-0008 (order submission integrity) |
+| Preserve version-controlled migrations | Rule 5 above: numbered SQL files in the repository, with the resulting schema committed beside them |
+| "Include migration testing … in the subsequent design" | The workflow's automated quality check for migrations — they apply cleanly to an empty database and to one at the previous schema version — set up in the foundations task; `docs/data-model.md`, migration guidance; architecture.md section 8.5 |
+| "Include … database initialization in the subsequent design" | architecture.md section 8.5 (how a new development or test database is created, brought to the current schema and given the reference menu); the foundations task; `docs/data-model.md` |
+
+One detail in the Decision section depends on a record still open. The pitfall described there — dbmate skipping its schema dump when `pg_dump` is not found — is stated for a Homebrew installation. How PostgreSQL is run in Stage A, and so where `pg_dump` comes from, is settled by ADR-0004. The obligation stands either way: the migration check fails loudly if no schema dump was produced.

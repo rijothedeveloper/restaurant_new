@@ -11,7 +11,7 @@ created, approved, and changed is described in [workflow.md](workflow.md).
 | [workflow.md](workflow.md) | The development process, statuses, and ID schemes | main session | Approved 2026-12-12 |
 | [traceability.md](traceability.md) | Requirement → task → review matrix | `business-analyst` | Live |
 | [open-questions.md](open-questions.md) | Conflicts, questions, and assumptions awaiting the owner | all | Live |
-| [decisions/](decisions/) | Architecture decision records | `software-architect` | ADR-0001 accepted; ADR-0002 to ADR-0006 proposed 2026-12-13, awaiting the owner |
+| [decisions/](decisions/) | Architecture decision records | `software-architect` | ADR-0001 accepted; ADR-0002, 0003, 0005 and 0006 accepted by the owner 2026-12-13; ADR-0004 revised at the owner's request and proposed; ADR-0007 to ADR-0011 (group 3) proposed 2026-12-13, awaiting the owner |
 | [discovery-notes.md](discovery-notes.md) | Working record of discovery: the owner's inputs verbatim, interview answers, research. Input to the brief, never authoritative | `product-manager` | Live |
 | [customer-discovery-kit.md](customer-discovery-kit.md) | What the owner takes to restaurants: interview guide, qualification criteria, data requests, pilot terms | `product-manager` | Draft |
 | [product-brief.md](product-brief.md) | Vision, users, goals, the four stages and their scope, success measures, outstanding decisions | `product-manager` | Approved 2026-12-12; last changed, with the owner's approval, 2026-12-13 |
