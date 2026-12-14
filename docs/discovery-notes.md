@@ -1748,6 +1748,76 @@ tablets", and an order number unique within its restaurant (BR-031) — are acce
 stated. **Not decided or authorised:** installing Docker or accepting its terms; the
 five-second target in a hidden tab (to be validated, not assumed); any implementation.
 
+### Owner's review of the data model draft (2026-12-13)
+
+Given in answer to the first draft of `docs/data-model.md` and five recommendations
+(Q-026: order numbers; token fingerprint; over-limit allergy text; three refinements of
+ADR-0008's wording; name and phone in the first slice). The owner's message, in full:
+
+> I approve the overall data model direction and agree in principle with all five recommendations. However, keep `docs/data-model.md` in Draft status until the following review and refinements are completed.
+> Delegate the database-specific work to the `database-architect` subagent at High effort.
+> Required refinements
+>
+> 1. Dashboard change tracking
+>    * Evaluate a dedicated transactional order/dashboard revision counter rather than advancing the menu revision for order deletion.
+>    * Ensure that order creation, status changes, deletion and reset operations cannot cause the dashboard to miss changes.
+>    * Explain the recommended mechanism and its trade-offs.
+> 2. Concurrency and transaction safety
+>    * Verify the complete lock acquisition order, including implicit locks introduced by foreign keys and constraints.
+>    * Avoid claiming that deadlocks are impossible without sufficient justification.
+>    * Specify real PostgreSQL concurrency integration tests for simultaneous confirmations, duplicate requests, menu changes, resets and transaction failures.
+> 3. Order status integrity
+>    * Evaluate whether illegal backward status transitions can be prevented at the database level.
+>    * Compare database-level enforcement with application-level enforcement.
+>    * Recommend the simplest reliable approach without unnecessary complexity.
+> 4. Complete data model review
+> Review the sections that were not previously reviewed line by line:
+>    * Menu tables and relationships
+>    * Menu change history
+>    * Indexes and query patterns
+>    * Primary and foreign keys
+>    * Unique and check constraints
+>    * Nullability and default values
+>    * Cascade and deletion behavior
+>    * Migration strategy
+>    * Database test isolation
+>    * AI-records outline and its boundaries
+> 5. MVP scope and schema complexity
+>    * Classify all 26 tables as first-slice, later-slice or deferred.
+>    * Explain why each first-slice table is necessary.
+>    * Identify unnecessary abstractions or premature generalizations.
+>    * Preserve the approved requirements for order integrity and restaurant-level isolation.
+> 6. Security and privacy
+>    * Verify the browser-token fingerprinting strategy.
+>    * Document allergy-information retention, access and deletion.
+>    * Ensure sensitive customer information is excluded from inappropriate application logs and AI traces.
+>    * Identify database credential and privilege boundaries.
+> 7. ADR consistency
+>    * Identify every proposed departure from or refinement to an accepted ADR.
+>    * Prepare proposed ADR amendments where necessary.
+>    * Do not silently change accepted architectural decisions.
+>
+> Review process
+> After the database architect completes its work, perform an independent review against the accepted ADRs, approved requirements and architecture.
+> Distinguish between:
+>
+> * Blocking defects
+> * Non-blocking improvements
+> * Assumptions
+> * Decisions requiring my approval
+>
+> Update `docs/data-model.md` and the relevant open questions. Commit the revised draft locally.
+> Present the findings, significant changes, remaining risks and decisions requiring my approval.
+> Do not begin application development, database implementation or migration creation. Do not mark the data model Approved until I explicitly approve the revised document.
+> Keep the other previously recorded open decisions unchanged.
+
+**How this is classified.** OWNER-CONFIRMED: the overall direction of the data model, and
+agreement *in principle* with the five recommendations. **Not decided:** approval of the
+document — it stays Draft until the owner approves the revised version; the five
+recommendations are settled with that approval, not before; every other open decision is
+unchanged. Seven refinements are required first, with an independent review by the main
+session.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing
