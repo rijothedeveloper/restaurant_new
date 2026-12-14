@@ -15,8 +15,8 @@ them. Where it differs from a document under `docs/`, the document decides.
 - **Draft, not authoritative:** `docs/architecture.md`, `docs/security.md` (database roles
   undecided — Q-027), `docs/voice-feasibility-plan.md`.
 - **Not written yet:** `docs/api.md`, `docs/ai-design.md`, any task.
-- The repository is local only. There is no remote, and none may be added without the
-  owner's authorisation.
+- The repository has one remote, `origin` on GitHub, added and first pushed at the owner's
+  instruction on 2026-12-13. Each later push still needs the owner's instruction.
 
 ## The decided stack, in one place
 
