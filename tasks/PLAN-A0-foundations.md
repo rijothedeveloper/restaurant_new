@@ -112,6 +112,15 @@ functional requirements: NFR-012, NFR-015.4, NFR-020.1, NFR-033; ADR-0002 to ADR
 ADR-0011 and ADR-0013; the workflow's automated quality checks. Each task file cites
 them per acceptance criterion. Nothing in this slice implements a `REQ`.
 
+## 4a. Future cloud work — not part of this slice
+
+The owner has decided that cloud infrastructure, when there is any, is described with
+Terraform (ADR-0014, 2026-12-14). It is work for before an external pilot and is listed
+in `HANDOFF.md`. TASK-001 to TASK-004 need no Terraform and no cloud credential, and no
+check of theirs depends on either. The CI workflow of TASK-001 stays read-only and
+secret-free; Terraform's formatting and validation checks are added when files exist
+under `infra/terraform/`, and deployment will use a separate workflow file.
+
 ## 5. Decisions
 
 | ID | Decision | Options | Outcome |
@@ -126,3 +135,4 @@ them per acceptance criterion. Nothing in this slice implements a `REQ`.
 |---|---|---|
 | 2026-12-14 | Initial proposal, written by the main session after the architecture's approval. | — |
 | 2026-12-14 | **Approved** with F-1 changed: GitHub Actions from the beginning, pull requests, no direct push to `main`. F-2 and F-3 as proposed. | Product owner, 2026-12-14 |
+| 2026-12-14 | Section 4a added: a reference to the future cloud work of ADR-0014. No task changes. | Product owner, 2026-12-14 |

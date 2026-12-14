@@ -39,3 +39,9 @@ reads top to bottom as the order of work.
 | [TASK-004](TASK-004-phone-check-mode-and-iphone-verification.md) | A0 — Foundations | Phone-check mode and the iPhone verification | None (NFR-033) | Standard + focused: authorisation | TASK-003 | Draft |
 
 The slice plan is [PLAN-A0-foundations.md](PLAN-A0-foundations.md) (approved 2026-12-14).
+
+**After the foundations:** the first end-to-end slice (menu to staff acknowledgement),
+then the later Stage A milestones. **Before an external pilot, not yet planned as
+tasks:** cloud infrastructure described with Terraform under `infra/terraform/`
+(ADR-0014), after the hosting decision. No current task needs Terraform or a cloud
+credential.

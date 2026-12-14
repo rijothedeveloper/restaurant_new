@@ -47,7 +47,7 @@ proposed in `docs/architecture.md` section 8.5 and fixed in the foundations task
 - **Q-022, Q-023**: the voice experiment's consent gate and plan. Separate from Stage A.
 - **Q-002 to Q-007**: legal questions; consultation dates under Q-007.
 - **Group 4** (AI provider, model, orchestration, evaluation tooling) — needed before
-  milestone A3. **Group 5** (hosting, sign-in, containers for deployment, telemetry) —
+  milestone A3. **Group 5** (hosting — Google Cloud is the owner's preferred candidate; sign-in; containers for deployment; telemetry) —
   before any external deployment; not part of Stage A.
 
 ## Remaining design work (Claude)
@@ -55,6 +55,13 @@ proposed in `docs/architecture.md` section 8.5 and fixed in the foundations task
 1. The foundations slice — plan approved 2026-12-14 (`tasks/PLAN-A0-foundations.md`); task files `tasks/TASK-001` to `TASK-004`.
 2. `docs/ai-design.md` and the Group 4 records — before milestone A3.
 3. Task plans, each approved by the owner before any task is `Ready`.
+4. **Before an external pilot — cloud work, none of it authorised yet** (ADR-0014:
+   Terraform is the infrastructure-as-code tool). In order: the hosting decision record
+   and the smallest deployment that supports the approved pilot, with recurring costs
+   estimated before provisioning; environment state, access, recovery and short-lived
+   GitHub Actions credentials; configurations under `infra/terraform/` with their checks
+   in GitHub Actions; then plan, review, the owner's approval, apply, verify. Local
+   PostgreSQL stays on Docker Compose and schema migrations stay with dbmate.
 
 ## Next implementation milestones (Codex — none started)
 

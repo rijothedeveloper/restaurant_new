@@ -2404,6 +2404,29 @@ explicit authorisation; no paid usage; F-2 and F-3 as proposed; four task files 
 prepared; no implementation yet. The direction changes `docs/workflow.md` ("every push
 to a task branch"; merging), recorded in its change log.
 
+### Owner's decision to use Terraform for cloud infrastructure (2026-12-14)
+
+The owner's message, in full:
+
+> Include Terraform in the restaurant ordering project
+> Instructions for Claude at A0
+> Record my decision to use Terraform for cloud infrastructure as code. Keep the existing Docker Compose setup for local PostgreSQL and GitHub Actions for continuous integration. Google Cloud remains the preferred candidate until the hosting decision is approved.
+> Update the roadmap and HANDOFF.md. In the foundations plan, add a short reference to the future cloud work. Follow the existing decision-record process and preserve accepted records. Keep TASK-001 through TASK-004 independently runnable without Terraform or cloud credentials.
+> Cloud work before an external pilot
+>
+> 1. Propose the smallest deployment that can support the approved pilot. If Google Cloud is selected, evaluate Cloud Run, Cloud SQL for PostgreSQL, Artifact Registry, IAM, Secret Manager and monitoring. Estimate recurring costs before provisioning.
+> 2. Plan separate environment state, restricted access, recovery procedures and short-lived GitHub Actions credentials. Keep secrets, state and saved plans out of Git. Use dbmate for application schema migrations.
+> 3. When cloud implementation is authorized, place Terraform configurations under `infra/terraform/`. Pin tool and provider versions. Add formatting and validation checks to GitHub Actions when Terraform files exist.
+> 4. Generate a plan in a trusted workflow for the intended environment. Review proposed changes, especially replacements and deletions. Require explicit approval before applying the reviewed plan. Verify the deployed service and confirm a follow-up plan shows no unexpected changes.
+>
+> Scope of this update
+> Make documentation changes only and commit locally. Report the changed files and any decision that affects the current four tasks. Leave application code, Terraform installation, workflow execution, cloud spending, provisioning and remote pushes for separate authorization.
+
+**How this is classified.** OWNER-CONFIRMED: Terraform for cloud infrastructure as code
+(recorded as ADR-0014, Accepted); Docker Compose and GitHub Actions unchanged; Google
+Cloud the preferred candidate, the hosting decision still open; documentation only.
+Nothing is authorised: no installation, workflow run, spending, provisioning or push.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing
