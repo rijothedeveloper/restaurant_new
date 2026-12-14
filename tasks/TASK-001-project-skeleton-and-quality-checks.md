@@ -240,56 +240,164 @@ Initial environment (2026-12-14) — macOS 27.2 arm64, workspace sandbox with
 restricted DNS and cache writes. Registry reads from npm and PyPI worked with
 expanded permissions. Git 2.50.1, GNU Make 3.81, Node 26.13.0 and npm 11.20.0
 run. Default Python is 3.14.0, Homebrew has 3.14.10. Homebrew uv 0.13.9
-is below the minimum, so use an isolated 0.13.15. Project tools pending install.
-No Docker or browser needed. No remote repository access authorised.
+is below the minimum, so use an isolated 0.13.15. The pinned tools subsequently ran as recorded below.
+No browser or Docker needed. No repository remote accessed.
+
+Built the empty packages, a React root that renders nothing, locked installs,
+local checks and a single read-only CI job. All seven commands passed from a
+fresh local clone. AC-11, AC-13 and AC-17 await remote evidence. Status stays
+In Progress.
 
 ### Files changed
 
-- …
+- `engine/` (commands, transaction and data_access), `web/` and `tests/`
+  establish the package boundaries. `tests/check_locks.py` checks direct pins.
+- `pyproject.toml`, `uv.lock`, `.python-version`, `.node-version` and
+  `frontend/` hold manifests, locks, tool configuration, the HTML entry,
+  React root, mount and component test.
+- `Makefile`, `AGENTS.md` (Commands only), `.github/workflows/ci.yml`,
+  `tests/unit/`, `tests/integration/` and `fixtures/` implement and exercise the checks.
+- `.gitignore`, `.env.example`, `.env.tools.example` and this task's status and notes.
+  The requested branch was already in the header.
 
 ### Implementation decisions and reasoning
 
-The notable choices made where the specification left room, the alternative considered,
-and why this one — written for the product owner to learn from.
+- GNU Make ships with the Mac developer tools and the Linux runner. Explicit
+  virtual-environment paths also work with Mac Make 3.81's executable lookup.
+  A separate task runner would add another installation step.
+- The installers validate the dependency trees. A standard-library check first
+  compares exact direct requirements with both lock metadata and resolved versions
+  so a stale direct pin fails before any attempted resolution or partial install.
+  This relies on the current simple exact pins. Revisit if adding conditional dependencies.
+- Import Linter forbids every web-to-engine import except the commands module.
+  Listing only today's private modules would leave new ones exposed. Driver
+  exceptions cover data access and its descendants. Unused exceptions are
+  permitted because these packages start empty. Direct checks let commands
+  eventually reach the driver through data access. The HTTP ban is transitive.
+  Tests can open their own connections. Both pytest-asyncio loop defaults are session scoped.
+- Option (a) passed VO-2. Biome covers both lint and formatting with one tool.
+  Static React rendering tests the empty root without a DOM emulator or browser.
+- The workflow test accepts the exact permitted YAML blocks and matches SHA
+  syntax and commands separately. It rejects extra steps or keys, including
+  credential variables. The trade-off is sensitivity to whitespace. Update the
+  allowed blocks and negative cases with future workflow changes. No additional
+  parser or linter is needed. Each check uses `!cancelled()` so a failure leaves
+  later checks eligible and still fails the job. Non-PR groups use unique run IDs.
+
+### Pinned versions and compatibility (VO-3)
+
+Checked installed metadata, imports and execution on this Mac. uv checked Python
+requirements and npm used strict engine checks. Transitive and platform-specific
+versions are in the two locks. Linux execution awaits AC-17.
+
+| Dependency | Pin | Evidence |
+|---|---|---|
+| Python | 3.14.10 | Homebrew arm64 interpreter selected by uv, pytest reported the same |
+| uv | 0.13.15 | PyPI binary ran locked sync, enforced by tool.uv.required-version |
+| FastAPI | 0.168.0 | Python >=3.11, imported |
+| Pydantic | 2.14.4 | Python >=3.10, imported and mypy plug-in exercised |
+| Uvicorn | 0.56.0 | Python >=3.11, imported without starting a server |
+| asyncpg | 0.32.0 | Python >=3.9, imported. PyPI description covers PostgreSQL 9.5–19. No database run |
+| pytest | 9.2.0 | Python >=3.10, both suites ran |
+| pytest-asyncio | 1.5.0 | Python >=3.10, loaded with pytest 9.2.0 and both session defaults reported |
+| Ruff | 0.17.7 | Python >=3.7, VO-1 |
+| mypy | 2.4.1 | Python >=3.10, strict check and both diagnostics |
+| Import Linter | 2.17 | Python >=3.11, all contracts and fixture cases ran |
+| Node / npm | 26.13.0 / 11.20.0 | Node distribution index confirms bundled npm, both versions checked locally |
+| React / react-dom | 19.3.1 / 19.3.1 | DOM peer ^19.3.1, static render and production build |
+| @types/react / @types/react-dom / @types/node | 19.3.4 / 19.3.0 / 26.6.12 | Strict TypeScript compiled JSX, DOM mount, test and Vite config |
+| Vite / @vitejs/plugin-react | 8.4.2 / 6.3.1 | Both accept Node >=22.12, plug-in accepts Vite 8, production build ran |
+| Vitest | 5.1.2 | Accepts Node >=26 and Vite 8, component test passed |
+| TypeScript | 7.0.2 | Node >=16.20, ordinary npm latest, VO-2 |
+| @biomejs/biome | 2.6.11 | Node >=14.21.3, VO-2 and format |
+| @playwright/test | 1.66.0 | Node >=20, CLI reported 1.66.0 |
+| @axe-core/playwright | 4.14.1 | Node >=22.12, module loaded against installed Playwright core. Browser checks start in TASK-003 |
+
+Action version comments correspond to publisher tag commit lookups for
+actions/checkout v6.0.2, astral-sh/setup-uv v7.3.1 and actions/setup-node v6.3.0.
+Full SHAs are in the workflow.
 
 ### How to run and verify
 
-Exact commands, and what to look for.
+Use the pinned Node and uv on PATH from the repository root. This Mac also
+has the isolated uv binary at `.cache/bootstrap/bin/uv`, which Make prefers
+when present. Run the commands below in order. Format applies changes. Lint
+only reports. The integration suite injects fixtures into temporary projects
+or targets individual files directly. No real customer or business data is used.
 
 ### Check results
 
-| Check | Command | Result |
-|---|---|---|
-| Unit tests | | |
-| Integration tests | | |
-| Lint | | |
-| Type check | | |
-| Migration validation | | n/a if no migrations |
+Fresh local clone of `eb34e731c0d53c55f5561f7771cd00a2733581b2`, based on
+local main `c9f9558c9a195c9284c5f9ac53cc4adcfd7ab8e8`. Git status remained clean.
 
-Commit the results refer to: `<full SHA>`
+| Command | Exit | Summary output |
+|---|---|---|
+| `make install` | 0 | uv sync --locked installed 32 packages, npm ci added 54. npm warned about the fsevents 2.3.3 install script lacking allowScripts coverage |
+| `make format` | 0 | 12 Python files unchanged, 4 front-end files formatted with no fixes |
+| `make lint` | 0 | Ruff passed, 12 already formatted, 3 contracts kept and 0 broken, Biome checked 4 files |
+| `make typecheck` | 0 | mypy found no issues in 12 source files, tsc --noEmit emitted no diagnostics |
+| `make unit` | 0 | pytest 1 passed, Vitest 1 passed |
+| `make integration` | 0 | 61 passed in 4.65s |
+| `make build` | 0 | Vite transformed 15 modules, emitted nonempty index.html and 218.94 kB JS |
+| Migration validation | n/a | No migrations in TASK-001 |
+| GitHub Actions | Not run | No authorisation. No run addresses, remote SHA, cache hits or displayed name available |
 
 ### Acceptance criteria → tests
 
-| Criterion | Test(s) |
+C denotes `tests/integration/test_checks.py` and W denotes
+`tests/integration/test_workflow.py`. Each negative test requires a rejection.
+
+| Criterion | Result | Test or evidence |
+|---|---|---|
+| AC-1 | Met | Fresh clone above and C `test_locked_install` for each edited lock, offline, named failure with no installation or rewrite |
+| AC-2 | Met | C `test_versions`, locked installation and compatibility table |
+| AC-3 | Met | Commands above, C `test_empty_input` for all five checks including both unit runners, `tests/unit/test_skeleton.py::test_empty_interface` and `frontend/src/App.test.tsx` |
+| AC-4 | Met | C `test_python_diagnostics` (F401, unformatted, no-untyped-def, pydantic-field) and `test_frontend` (two Biome rules and TS2322). Strict mypy without plug-in on model.py returned 0 as a control |
+| AC-5 | Met | C `test_imports` runs make lint for a–i including all three HTTP packages and a bare engine import. Nine forbidden cases named the broken contract and three allowed cases passed |
+| AC-6 | Met | C `test_template_string`, VO-1 |
+| AC-7 | Met | C `test_frontend`, App.test.tsx, type check and VO-2 |
+| AC-8 | Met | C `test_credentials` checks both pairs with Git including --no-index and tracked placeholder contents |
+| AC-9 | Met | W `test_workflow` and `test_reject_mutation` for job, runner and timeout |
+| AC-10 | Met | W same tests for exact events, branches and filters |
+| AC-11 | Waiting on remote run | W verifies trigger shape. Need actual PR and main run counts |
+| AC-12 | Met | W checks event plus PR number or run ID and conditional cancellation, rejects altered expressions |
+| AC-13 | Waiting on remote run | W checks both cache inputs. Need repeat-run hits on unchanged commit |
+| AC-14 | Met | W checks permissions, publishers, SHA format and forbidden event |
+| AC-15 | Met | W compares named steps with AGENTS.md and requires the failure-independent condition |
+| AC-16 | Met | W enforces the complete step list and rejects 28 mutations across the workflow conditions. Fixture inspection found only synthetic values |
+| AC-17 | Waiting on remote run | No remote operations authorised. See sequencing issue below |
+| AC-18 | Met | W `test_manual_table` checks the heading and four columns |
+
+### Verification obligations
+
+| ID | Finding |
 |---|---|
-| AC-1 | `path/to/test_file::test_name` |
+| VO-1 | Ruff lint and format check both accepted the Python 3.14 t-string in fixtures/template.py with target py314 |
+| VO-2 | npm reported typescript-eslint 8.76.0 requires TypeScript >=4.8.4 and <6.1.0. Newest 6.0 was 6.0.3. React declarations compiled under 7.0.2. Biome rejected conditional useState (useHookAtTopLevel) and missing image text (useAltText). Option (a) selected |
+| VO-3 | Pinned table above. All selected packages installed on their target runtimes. asyncpg has no py.typed marker, so check the first actual typed use when database code arrives |
+| VO-4 | Waiting for an authorised run. The job ID and name are checks. GitHub's displayed status name is unverified |
 
 ### Deviations from spec
 
-Each deviation and the reason, or "None".
+None. The owner explicitly reserved the remote evidence and requested In Progress.
 
 ### Questions / spec issues
 
-Ambiguities, contradictions, or problems found in the specification, or "None".
+AC-17 requires a manual run on this branch before review, but this first
+workflow is absent from local main. [GitHub's manual-run prerequisites](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+require the workflow on the default branch for dispatch. AC-11 also asks for
+the main merge run before the workflow's pre-merge gate can be met. Can the
+owner and Claude place first manual dispatch and main-run confirmation after
+the first merge, with PR evidence before review? No change to the gate or
+trigger set has been made.
 
 ### Follow-ups suggested
 
-Things noticed but deliberately not done, or "None".
+Resolve the first-run sequence before remote verification. Account checks,
+push and PR authorisations remain with the owner. Record run URLs, SHA,
+displayed name, counts and cache results when available. Branch protection
+remains the owner's action.
 
 ### Review responses
 
-_Added after each review round._
-
-| Finding | Evaluation | Action taken |
-|---|---|---|
-| CR-1 | Agreed \| Disputed — reason | … |
+No review yet.
