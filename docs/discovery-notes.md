@@ -2782,6 +2782,16 @@ The owner's message, in full:
 **How this is classified.** A report of Codex's work, not a decision. The claims were
 checked by the two delta reviews, not taken as evidence.
 
+### Owner authorises pushing the TASK-001 branch (2026-12-14)
+
+Asked "Do you authorise pushing the task branch task/TASK-001-project-skeleton-and-quality-checks to GitHub?", the owner answered, in full:
+
+> Yes, push it
+
+**How this is classified.** OWNER-CONFIRMED: pushing `task/TASK-001-project-skeleton-and-quality-checks`,
+which under the workflow covers later pushes to that same branch until the task is
+complete. Not authorised by this: opening the pull request, any repository setting, any merge.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing
