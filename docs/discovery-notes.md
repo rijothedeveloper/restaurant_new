@@ -2182,6 +2182,14 @@ refinements to UX-1 and UX-2 and a focused consistency review; UX-3 as drafted; 
 live pilot; a cross-document architecture review to follow, with `docs/architecture.md`
 kept in Draft; no implementation and no push.
 
+### Owner's go-ahead for the architecture review (2026-12-14)
+
+After the main session paused before the High-effort review and proposed running
+`software-architect`, `database-architect` and `security-architect`, the owner's message,
+in full:
+
+> Yes, start review
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

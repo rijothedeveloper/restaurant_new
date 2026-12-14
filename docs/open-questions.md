@@ -28,6 +28,7 @@ Only the product owner resolves an entry. Resolved entries stay in the log.
 | Q-026 | 2026-12-13 | Assumption | The data model draft's assumptions DM-1 to DM-18 and findings F-1 to F-12 ([data-model.md](data-model.md) sections 13 and 15), and the main session's review findings. | Approval of `data-model.md`. | database-architect (logged by the main session) |
 | Q-027 | 2026-12-13 | Conflict | Database roles in Stage A: the owner's three roles (`postgres`, `app_migrator`, `app_runtime`) against ADR-0004 item 5 and the approved data model (DM-15), which keep one superuser. Also the security draft's proposals SD-2 to SD-4. | Approval of `docs/security.md`; the foundations task. | Main session |
 | Q-028 | 2026-12-13 | Question | Approval of `docs/api.md` after its focused review: two points that touch accepted or approved text, and the owner's message that arrived cut off. | Approval of `docs/api.md`. | Main session |
+| Q-029 | 2026-12-14 | Question | Four points from the cross-document architecture review (architecture AS-9 to AS-12): the test roles' password file; the reading of ADR-0013 rule 4; the clock in the first slice; one wording difference between security.md and api.md. | AS-9, AS-10: the foundations task. AS-11: the first slice's task plan. | Main session |
 
 ## Resolved
 
@@ -1638,3 +1639,24 @@ resends a change without first reading the cart again; an order still cannot dif
 what the diner confirmed.
 
 **Resolution:** resolved by the owner, 2026-12-13. `docs/api.md` is Approved. One stamp per thing shown is accepted as a clarification of ADR-0010 rule 3, with no new record; data-model.md section 6.3 is clarified; non-idempotent cart additions are accepted for Stage A, consistent with ADR-0008, with the no-automatic-retry rule stated in api.md section 3.
+
+### Q-029: Points from the cross-document architecture review
+
+- **Kind:** Question
+- **Raised:** 2026-12-14 by `software-architect`, `database-architect` and
+  `security-architect`; logged by the main session
+- **Blocks:** AS-9 and AS-10 block the foundations task becoming `Ready`; AS-11 blocks the
+  first slice's task plan; AS-12 blocks nothing.
+
+The review found no conflict that reopens an accepted ADR or an approved decision. Its
+corrections are in [architecture.md](architecture.md) (still Draft; change log,
+2026-12-14). Four points are the owner's, stated in architecture section 13:
+
+| ID | Point | Options | Recommendation |
+|---|---|---|---|
+| AS-9 | ADR-0013 names two local credential files and does not say which holds the **test** roles' passwords | (a) The second (tools) file, read by a tests-only settings object. (b) A third, tests-only file. (c) Fixed values committed to the repository | (a): no new file, and the server's settings never see a migrator-class password |
+| AS-10 | ADR-0013's role table says `app_runtime` is used by "The FastAPI process, and nothing else"; its rule 4 says "Menu and settings commands and the clock run as `app_runtime`", from the terminal. The read-only integrity check is not named | (a) Read the table as "no other program": the founder's menu, settings and clock commands, and the integrity check, connect as `app_runtime` from the application's file. (b) Hold the table literally — a new record | (a), confirmed in the owner's words; no new record |
+| AS-11 | The settable clock arrives with the widening after the first slice (data model section 1.1), so first-slice tests cannot fix a literal time such as 6:00 pm | (a) First-slice tests and acceptance criteria state times relative to the engine's clock; RO-1's literal times are shown from the widening. (b) Move the clock setting into the first slice — a change to the approved slice plan | (a) |
+| AS-12 | `security.md` section 17 rule 3 and ST-14 say a timeout "is answered as a fault"; `api.md` section 3 answers it 503 `unavailable`. Also `security.md` sections 3 and 12 and ST-15 say `.env` in the singular, against ADR-0013's two files | (a) `security-architect` aligns the wording of `security.md` — clarifications, no change of meaning. (b) Leave it, with the architecture's reading on record | (a) |
+
+**Resolution:** —

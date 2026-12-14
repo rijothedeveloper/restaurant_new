@@ -52,7 +52,7 @@ proposed in `docs/architecture.md` section 8.5 and fixed in the foundations task
 
 ## Remaining design work (Claude)
 
-1. Cross-document architecture review; `docs/architecture.md` stays Draft until the owner approves it.
+1. `docs/architecture.md` — cross-document review done 2026-12-14 and its corrections applied; still Draft, awaiting the owner's approval and Q-029 (AS-9 to AS-12).
 2. `docs/ai-design.md` and the Group 4 records.
 3. `docs/architecture.md` completed (sections 8.1 to 8.5) and put to the owner for approval.
 4. Task plans, each approved by the owner before any task is `Ready`.
