@@ -2636,6 +2636,16 @@ approval); the pending documentation and planning commits may be pushed on the b
 push; a pull request needs separate authorisation; TASK-001 remains authorised for local
 implementation by Codex.
 
+### Owner asks for research on four live-call architectures (2026-12-14)
+
+The owner's message, in full:
+
+> research using different architecture for live calls , telnyx managed one, using telnyg and gemini ai, telnyx managed chatgpt live , telnyx to chatgpt
+
+**How this is classified.** A research request, answered in chat from the suppliers'
+published pages. It decides nothing: no architecture is chosen, no account, expenditure
+or recording is authorised (D-19), and `docs/voice-feasibility-plan.md` is unchanged.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing
