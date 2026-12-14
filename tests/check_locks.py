@@ -16,8 +16,11 @@ def check_python() -> None:
         (manifest["dependency-groups"]["dev"], metadata["requires-dev"]["dev"]),
     ]
     for requirements, entries in groups:
-        declared = {r["name"] + r["specifier"] for r in entries}
-        resolved = {r["name"] + "==" + packages[r["name"]]["version"] for r in entries}
+        declared = {r["name"] + r.get("specifier", "") for r in entries}
+        resolved = {
+            r["name"] + "==" + packages.get(r["name"], {}).get("version", "")
+            for r in entries
+        }
         if not set(requirements) == declared == resolved:
             raise SystemExit("uv.lock disagrees with pyproject.toml")
 
@@ -28,7 +31,7 @@ def check_node() -> None:
     for group in ("dependencies", "devDependencies"):
         pins = manifest[group]
         if pins != packages[""][group] or any(
-            packages[f"node_modules/{name}"]["version"] != version
+            packages.get(f"node_modules/{name}", {}).get("version") != version
             for name, version in pins.items()
         ):
             raise SystemExit("frontend/package-lock.json disagrees with package.json")

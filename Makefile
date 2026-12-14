@@ -1,11 +1,10 @@
-UV := $(or $(wildcard .cache/bootstrap/bin/uv),uv)
 packages := engine web tests
 
 .PHONY: install unit integration lint format typecheck build sources
 
 install:
-	$(UV) run --no-project python tests/check_locks.py
-	$(UV) sync --locked
+	uv run --no-project python tests/check_locks.py
+	uv sync --locked
 	cd frontend && npm ci
 
 unit:
@@ -21,6 +20,8 @@ sources:
 
 lint: sources
 	.venv/bin/ruff check $(packages)
+	# Preview adds detection of missing parents between regular packages.
+	.venv/bin/ruff check --preview --select INP001 $(packages)
 	.venv/bin/ruff format --check $(packages)
 	.venv/bin/lint-imports
 	cd frontend && npm run lint

@@ -7,8 +7,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path.cwd()
-BIN = ROOT / ".venv/bin"
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def run(*args: str, cwd: Path = ROOT, fails: bool = False) -> str:
@@ -31,7 +30,7 @@ def project(tmp_path: Path) -> Path:
         (tmp_path / name).symlink_to(ROOT / name)
     for name in ("engine", "web", "tests", "frontend"):
         shutil.copytree(
-            name,
+            ROOT / name,
             tmp_path / name,
             ignore=shutil.ignore_patterns("node_modules", "dist", "__pycache__"),
         )
@@ -41,11 +40,13 @@ def project(tmp_path: Path) -> Path:
 
 def test_versions() -> None:
     """AC-2"""
-    assert sys.version.split()[0] == Path(".python-version").read_text().strip()
-    assert run("node", "-v").strip() == "v" + Path(".node-version").read_text().strip()
-    config = tomllib.loads(Path("pyproject.toml").read_text())
+    assert sys.version.split()[0] == (ROOT / ".python-version").read_text().strip()
+    assert (
+        run("node", "-v").strip() == "v" + (ROOT / ".node-version").read_text().strip()
+    )
+    config = tomllib.loads((ROOT / "pyproject.toml").read_text())
     assert config["tool"]["uv"]["required-version"] == "==0.13.15"
-    manifest = json.loads(Path("frontend/package.json").read_text())
+    manifest = json.loads((ROOT / "frontend/package.json").read_text())
     assert run("npm", "-v").strip() == manifest["engines"]["npm"]
 
 
@@ -57,6 +58,8 @@ def test_versions() -> None:
         ("integration", "tests/integration"),
         ("typecheck", "engine"),
         ("lint", "web"),
+        ("lint", "frontend/src"),
+        ("typecheck", "frontend/src"),
         ("build", "frontend/index.html"),
     ],
 )
@@ -72,44 +75,50 @@ def test_empty_input(project: Path, target: str, remove: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("command", "file", "diagnostic"),
+    ("target", "file", "diagnostic"),
     [
-        ("ruff check", "unused.py", "F401"),
-        ("ruff format --check", "format.py", "would be reformatted"),
-        ("mypy", "strict.py", "[no-untyped-def]"),
-        ("mypy", "model.py", "[pydantic-field]"),
+        ("lint", "unused.py", "F401"),
+        ("lint", "format.py", "would be reformatted"),
+        ("typecheck", "strict.py", "[no-untyped-def]"),
+        ("typecheck", "model.py", "[pydantic-field]"),
+        ("lint", "hook.tsx", "useHookAtTopLevel"),
+        ("lint", "alt.tsx", "useAltText"),
+        ("lint", "warning.ts", "noUnusedVariables"),
+        ("typecheck", "type.ts", "TS2322"),
     ],
 )
-def test_python_diagnostics(command: str, file: str, diagnostic: str) -> None:
-    """AC-4"""
-    tool, *args = command.split()
-    assert diagnostic in run(str(BIN / tool), *args, f"fixtures/{file}", fails=True)
+def test_diagnostics(project: Path, target: str, file: str, diagnostic: str) -> None:
+    """AC-4 AC-7 — require the recorded command to report this fixture."""
+    destination = "engine" if file.endswith(".py") else "frontend/src"
+    shutil.copy(ROOT / "fixtures" / file, project / destination)
+    output = run("make", target, cwd=project, fails=True)
+    assert file in output and diagnostic in output, output
 
 
-def test_template_string() -> None:
+def test_template_string(project: Path) -> None:
     """AC-6"""
     assert (
-        tomllib.loads(Path("pyproject.toml").read_text())["tool"]["ruff"][
+        tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["ruff"][
             "target-version"
         ]
         == "py314"
     )
-    run(str(BIN / "ruff"), "check", "fixtures/template.py")
-    run(str(BIN / "ruff"), "format", "--check", "fixtures/template.py")
+    shutil.copy(ROOT / "fixtures/template.py", project / "engine")
+    run("make", "lint", cwd=project)
 
 
-@pytest.mark.parametrize(
-    ("file", "script", "diagnostic"),
-    [
-        ("hook.tsx", "lint", "useHookAtTopLevel"),
-        ("alt.tsx", "lint", "useAltText"),
-        ("type.ts", "typecheck", "TS2322"),
-    ],
-)
-def test_frontend(project: Path, file: str, script: str, diagnostic: str) -> None:
-    """AC-4 AC-7"""
-    shutil.copy(Path("fixtures") / file, project / "frontend/src")
-    assert diagnostic in run("npm", "run", script, cwd=project / "frontend", fails=True)
+@pytest.mark.parametrize("root", ["engine", "web", "tests"])
+@pytest.mark.parametrize("nested", [False, True])
+def test_missing_package_marker(project: Path, root: str, nested: bool) -> None:
+    """AC-5 CR-2 — Import Linter skips implicit namespace packages."""
+    directory = project / root / "missing"
+    if nested:
+        directory /= "child"
+    shutil.copytree(ROOT / "fixtures/namespace", directory)
+    if nested:
+        (directory / "__init__.py").touch()
+    output = run("make", "lint", cwd=project, fails=True)
+    assert "implicit-namespace-package" in output and "missing" in output, output
 
 
 DRIVER = "Driver restricted to data access"
@@ -136,7 +145,7 @@ HTTP = "Engine independent of HTTP"
 )
 def test_imports(project: Path, package: str, module: str, broken: str | None) -> None:
     """AC-5"""
-    shutil.copy(f"fixtures/imports/{module}.py", project / package / "probe.py")
+    shutil.copy(ROOT / f"fixtures/imports/{module}.py", project / package / "probe.py")
     output = run("make", "lint", cwd=project, fails=broken is not None)
     assert (f"{broken} BROKEN" if broken else "3 kept, 0 broken") in output
 
@@ -148,7 +157,7 @@ def test_credentials(file: str) -> None:
     assert run("git", "check-ignore", "--no-index", file).strip() == file
     assert run("git", "check-ignore", "--no-index", example, fails=True) == ""
     run("git", "ls-files", "--error-unmatch", example)
-    assert Path(example).read_text() in {
+    assert (ROOT / example).read_text() in {
         "# Application credentials placeholder\n",
         "# Tools credentials placeholder\n",
     }
@@ -174,15 +183,13 @@ def test_locked_install(tmp_path: Path, lock: str, version: str) -> None:
     ):
         target = tmp_path / file
         target.parent.mkdir(exist_ok=True)
-        shutil.copy(file, target)
+        shutil.copy(ROOT / file, target)
     path = tmp_path / lock
-    edited = path.read_text().replace(version, "0.0.0")
+    edited = path.read_text().replace(version, "0.0.0", 1)
     path.write_text(edited)
-    uv = ROOT / ".cache/bootstrap/bin/uv"
     output = run(
         "make",
         "install",
-        f"UV={uv if uv.exists() else 'uv'}",
         f"UV_CACHE_DIR={tmp_path / 'cache'}",
         "UV_OFFLINE=1",
         cwd=tmp_path,
@@ -192,3 +199,12 @@ def test_locked_install(tmp_path: Path, lock: str, version: str) -> None:
     assert path.read_text() == edited
     assert not (tmp_path / ".venv").exists()
     assert not (tmp_path / "frontend/node_modules").exists()
+
+
+def test_locked_recipes() -> None:
+    """AC-1 CR-3 — check the real installer invocations beyond the preflight."""
+    assert run("make", "--no-print-directory", "-n", "install").splitlines() == [
+        "uv run --no-project python tests/check_locks.py",
+        "uv sync --locked",
+        "cd frontend && npm ci",
+    ]

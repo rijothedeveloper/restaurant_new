@@ -188,6 +188,15 @@ test modes, sandboxes, and synthetic data for all development and testing.
 ## Commands
 
 From the repository root with GNU Make, uv 0.13.15 and Node 26.13.0 (npm 11.20.0).
+Use uv from PATH. On a Mac with an older uv, run the following from outside
+the checkout to install the pin in an isolated directory and select it for this shell.
+
+```sh
+uv pip install --target "$HOME/.local/uv-0.13.15" uv==0.13.15
+export PATH="$HOME/.local/uv-0.13.15/bin:$PATH"
+uv --version
+```
+
 The Python version comes from `.python-version`. Use the Node release in `.node-version`.
 
 | Purpose | Command |
