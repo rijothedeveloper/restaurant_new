@@ -11,7 +11,7 @@ How Stage A of the approved [requirements](requirements.md) is to be built: the 
 
 **How to read it.**
 
-- **What is decided and what is not.** The owner accepted ADR-0002, ADR-0003, ADR-0005 and ADR-0006 on 2026-12-13; those now decide. ADR-0004 was sent back and is `Proposed` in revised form, and the Group 3 records (ADR-0007 to ADR-0011) are `Proposed`. Where a statement rests on one of those it says "as proposed in ADR-00NN"; if the owner decides otherwise, that part changes. Only an `Accepted` ADR decides. This document itself is still `Draft`.
+- **What is decided and what is not.** The owner accepted ADR-0002, ADR-0003, ADR-0005 and ADR-0006 on 2026-12-13; those now decide. The revised ADR-0004 and the Group 3 records (ADR-0007 to ADR-0011) were accepted the same day, each with directions recorded in its Acceptance section. Groups 4 and 5 are not yet proposed. Only an `Accepted` ADR decides. This document itself is still `Draft`.
 - **Where it stands.** Review groups 1 and 2 have been put to the owner (section 12). API contracts, table designs and the AI design are written with and after Group 3 (section 11).
 - **`ASSUMPTION`** marks something assumed in order to proceed; all are collected in section 13 for the owner.
 - **Words.** As in the requirements: *diner*, *assistant*, *ordering rules*, *interface* (the brief's and the owner's "channel"). The **ordering engine** is the code that implements the ordering rules. An **adapter** connects one interface to the engine.
@@ -35,7 +35,7 @@ flowchart TB
     app -. "outbound only" .-> ai
 ```
 
-Stage A is one application and one database on the founder's machine, as decided in ADR-0002 and ADR-0006; the database is PostgreSQL 18, run in a container on that machine as proposed in the revised ADR-0004. The only thing outside is the AI service, and until the owner authorises a paid service even that is replaced by the simulated provider (REQ-085). Deliberately absent, because no Stage A requirement admits them: a payment provider (REQ-030), any message, email or telephone channel (NFR-021), a point-of-sale system, sign-in of any kind (NFR-033), and hosting.
+Stage A is one application and one database on the founder's machine, as decided in ADR-0002 and ADR-0006; the database is PostgreSQL 18, run in a container on that machine as decided in ADR-0004. The only thing outside is the AI service, and until the owner authorises a paid service even that is replaced by the simulated provider (REQ-085). Deliberately absent, because no Stage A requirement admits them: a payment provider (REQ-030), any message, email or telephone channel (NFR-021), a point-of-sale system, sign-in of any kind (NFR-033), and hosting.
 
 ## 2. Components and their boundaries
 
@@ -77,13 +77,13 @@ flowchart TB
 
 | Component | Owns | Must never | Driven by |
 |---|---|---|---|
-| **Browser screens** | Presentation and accessibility; on the dashboard, sound, the connection indicator, and acting at the moments BR-045 sets — alert, reminders, overdue mark — counted from the submission time and the clock the engine supplies; on tracking, showing BR-049's five-minute notice when it falls due (how each stays on time: as proposed in ADR-0010 — AS-7) | Calculate a price, tax or total; decide whether something is valid, eligible or in which status; hold the only copy of a cart | REQ-002, REQ-013, REQ-034, REQ-062…REQ-066, REQ-072; BR-045 and BR-049, as to acting at the moment; NFR-010, NFR-015 |
-| **Diner web adapter** | Turning browser requests into engine commands; knowing which cart belongs to this browser (as proposed in ADR-0009) | Contain a business rule; reach the database | REQ-002…REQ-036, NFR-011 |
+| **Browser screens** | Presentation and accessibility; on the dashboard, sound, the connection indicator, and acting at the moments BR-045 sets — alert, reminders, overdue mark — counted from the submission time and the clock the engine supplies; on tracking, showing BR-049's five-minute notice when it falls due (how each stays on time: as decided in ADR-0010 — AS-7) | Calculate a price, tax or total; decide whether something is valid, eligible or in which status; hold the only copy of a cart | REQ-002, REQ-013, REQ-034, REQ-062…REQ-066, REQ-072; BR-045 and BR-049, as to acting at the moment; NFR-010, NFR-015 |
+| **Diner web adapter** | Turning browser requests into engine commands; knowing which cart belongs to this browser (as decided in ADR-0009) | Contain a business rule; reach the database | REQ-002…REQ-036, NFR-011 |
 | **Conversation adapter** | The conversation itself: fixed texts, message limits, the exchange with the AI provider, carrying out what it proposes *through the engine*, handover, the unavailable behaviour, the spending ceiling, and deciding what is recorded about a conversation and its cost — records it composes and hands to the engine to store | Reach the database; change a cart or create an order except by an engine command; write or reword allergy text; state an amount it worked out itself | REQ-040…REQ-056, REQ-082, REQ-083, NFR-023, NFR-030.2 |
 | **AI provider port** — real, simulated | Turning a conversation into words to say and commands proposed; reporting usage | Reach the engine or the database at all | REQ-053, REQ-085 |
 | **Staff adapter** | The queue and order views; passing staff actions to the engine | Change an order's contents; decide whether a status change is allowed | REQ-060…REQ-074 |
 | **Ordering engine** | Everything the brief lists as authoritative: menu, availability, option validation, line prices, tax, totals, the cart and its allergy statements, hours and pickup eligibility, the review a diner confirms, order creation, status changes and their history, the clock, the integrity records and check. Also the storing of every record the product keeps: it is the only code that reads or writes the database, and it keeps as given the conversation, handover, outcome and AI-usage records the conversation adapter hands it | Call the AI provider; import the web framework; treat one interface differently from another beyond recording it (BR-033); let any change skip validation | BR-001…BR-044, BR-046…BR-048, BR-055; of BR-045 and BR-049, only the facts their timings are counted from — the timing values, each order's submission time and the clock; REQ-013, REQ-024…REQ-026, REQ-054, REQ-081; NFR-012, NFR-030, NFR-031.2 |
-| **Live updates** | Telling open browsers that a cart, an order or the queue has changed | Be the record of anything: a browser that missed a message asks the engine again and gets the truth (REQ-066) | NFR-001, NFR-003, REQ-016.1 — mechanism as proposed in ADR-0010 |
+| **Live updates** | Telling open browsers that a cart, an order or the queue has changed | Be the record of anything: a browser that missed a message asks the engine again and gets the truth (REQ-066) | NFR-001, NFR-003, REQ-016.1 — mechanism as decided in ADR-0010 |
 | **Founder commands** | Loading and changing the menu and settings, producing test conditions, reset, the evaluation run, the integrity check and reports — from a terminal, with no screen (A-44) | Offer any entry point from a browser | REQ-005, REQ-080, REQ-081, NFR-022, NFR-031 |
 
 No general "channel framework" is built. The engine's list of commands is the only abstraction; each adapter is ordinary code that uses it.
@@ -192,9 +192,10 @@ sequenceDiagram
     E->>DB: create the order as a fixed copy, record Submitted, mark the cart submitted
     E-->>W: the order
     W-->>D: order number, "Order sent — waiting for the restaurant to accept"
-    E--)L: an order was created
+    L->>E: once a second — has anything changed? (reads committed data)
+    E-->>L: the change stamp differs
     L--)T: the dashboard shows the order in the queue and sounds the alert, within 5 seconds
-    Note over L,T: how this reaches the browser, and whether it carries the order or prompts the dashboard to ask for it, is decided in Group 3
+    Note over L,T: one held-open connection per tab carries the tick; the dashboard then re-reads the queue from the engine (ADR-0010). The 5 seconds is to be validated in a hidden tab, not assumed
     T->>S: accept, 20 minutes (at 6:05 pm)
     S->>E: accept
     E->>DB: Submitted to Accepted only if still Submitted, confirmed pickup 6:25 pm, record it
@@ -206,7 +207,7 @@ sequenceDiagram
     S->>E: each change, one step at a time
 ```
 
-Replies travel back through the adapter that made the request; the engine calls no adapter; open screens learn of a saved change from committed data, as proposed in ADR-0010 (the diagram's "an order was created" arrows stand for that), which live updates carries to the open screens (section 2). Had the Garlic Naan changed to $4.25 between steps 15 and 16 — after the review was shown, before the diner confirmed — step 20 would find the difference, step 21 would not happen, and the diner would be shown the change and a total of $31.83 to confirm again (REQ-024.1).
+Replies travel back through the adapter that made the request; the engine calls no adapter; open screens learn of a saved change from committed data, as decided in ADR-0010, which live updates carries to the open screens (section 2). Had the Garlic Naan changed to $4.25 between steps 15 and 16 — after the review was shown, before the diner confirmed — step 20 would find the difference, step 21 would not happen, and the diner would be shown the change and a total of $31.83 to confirm again (REQ-024.1).
 
 **Integrity that must be in the slice from the first order** — none of it is added afterwards:
 
@@ -218,7 +219,7 @@ Replies travel back through the adapter that made the request; the engine calls 
 | No loss or duplication on interruption (NFR-012) | Creating the order and closing the cart are one transaction | A test that stops the product between confirmation and reply |
 | Verifiable afterwards (REQ-081, NFR-030.1) | The presented review, the confirmation and every status change are stored | The integrity check as a founder command, expected count zero |
 
-The detailed API contracts and table designs for this slice are **not** in this document. They are written in `docs/api.md` and `docs/data-model.md`, on the Group 3 decisions as proposed in ADR-0007 to ADR-0011. The diagram above is left as first drawn: its confirm steps are detailed in ADR-0008, how the browser is recognised in ADR-0009, and what the note on live updates leaves open in ADR-0010.
+The detailed API contracts and table designs for this slice are **not** in this document. They are written in `docs/api.md` and `docs/data-model.md`, on the Group 3 decisions as decided in ADR-0007 to ADR-0011. The diagram above is left as first drawn: its confirm steps are detailed in ADR-0008, how the browser is recognised in ADR-0009, and what the note on live updates leaves open in ADR-0010.
 
 ## 6. Stage A, milestone by milestone
 
@@ -238,7 +239,7 @@ The detailed API contracts and table designs for this slice are **not** in this 
 | Shape of the system | One application, one ordering engine, adapters | ADR-0002 | Accepted 2026-12-13 |
 | Backend | Python 3.14, FastAPI, Pydantic 2 | ADR-0003 | Accepted 2026-12-13 |
 | Database | PostgreSQL 18 | ADR-0004 | Decided by the owner on 2026-12-13 ("Accept PostgreSQL 18 as the database"); the record itself is not yet accepted |
-| How the database runs in Stage A | In a container run by Docker Compose, the database only, published on the loopback address; the application and the front-end tooling run on the Mac | ADR-0004, revised | Proposed. If the owner decides otherwise, sections 8.3 and 8.5 change; nothing else does |
+| How the database runs in Stage A | In a container run by Docker Compose, the database only, published on the loopback address; the application and the front-end tooling run on the Mac | ADR-0004 | Accepted 2026-12-13 |
 | Data access and migrations | Native SQL through asyncpg; plain-SQL migrations applied by dbmate | ADR-0005 | Accepted 2026-12-13 |
 | Screens | React and TypeScript, built with Vite, served by the backend | ADR-0006 | Accepted 2026-12-13 (its Option A) |
 | Development tools | Proposed in section 8.5; fixed in the foundations task | No ADR needed (workflow) | Proposed |
@@ -255,14 +256,14 @@ Each of these is one of the owner's ten design topics that belongs to this docum
 - At most one order per cart is a rule the database enforces, so a repeated, retried or simultaneous confirmation finds the order that exists (REQ-025).
 - A status change states the status it expects to leave; if the order has already moved on, nothing changes (BR-040).
 - Changes to one cart take turns; the last change to the same line wins, and every open view is told (REQ-016).
-- How "what was shown" is identified, how a repeat is recognised, and the exact locking: as proposed in ADR-0008.
+- How "what was shown" is identified, how a repeat is recognised, and the exact locking: as decided in ADR-0008.
 
 ### 8.2 Error handling and recovery
 
 - Three outcomes are kept distinct for the browser: **refused by the ordering rules** — expected, with a reason the diner can act on ("a spice level is required", REQ-003.1); **no longer what you were shown** — the new review (REQ-024); and **a fault** — a plain message, with nothing half-done.
 - Recovery after a restart needs no special machinery: everything that matters is in PostgreSQL, and each screen asks the engine for the current cart, order or queue when it loads (NFR-011, NFR-012, REQ-066.4).
 - An AI failure is confined to the conversation adapter by a time limit (REQ-053). A lost dashboard connection is shown by the browser, and on return the dashboard asks for everything outstanding and does not rely on replayed messages (REQ-065, REQ-066).
-- How the three outcomes are carried to the browser: as proposed in ADR-0011; the codes themselves are `docs/api.md`'s. Deferred: time limits for the AI service (`docs/ai-design.md`).
+- How the three outcomes are carried to the browser: as decided in ADR-0011; the codes themselves are `docs/api.md`'s. Deferred: time limits for the AI service (`docs/ai-design.md`).
 
 ### 8.3 Security and data handling
 
@@ -271,7 +272,7 @@ Each of these is one of the owner's ten design topics that belongs to this docum
 - **No real data (NFR-020, NFR-021).** The demonstration notice is part of every page; nothing in the system can send a message.
 - **Untrusted text.** Everything a diner types is passed to the database as a parameter and shown as text, never as markup. For the model it is data, not instructions; the defences are `docs/ai-design.md`'s, and the engine boundary is the backstop — whatever the model is talked into, no request exists that changes a price or creates an unconfirmed order (REQ-046.2).
 - **Secrets.** The database passwords (ADR-0004) and, once authorised, the AI service key live in a local environment file that Git ignores; a committed example file holds placeholders only (workflow, definition of done, item 8).
-- Deferred: what is sent to the AI provider and its terms (Group 4); retention and deletion (`docs/data-model.md`, NFR-022). One restaurant or many (brief D-8): as proposed in ADR-0007. How a browser is tied to its cart with no sign-in: as proposed in ADR-0009.
+- Deferred: what is sent to the AI provider and its terms (Group 4); retention and deletion (`docs/data-model.md`, NFR-022). One restaurant or many (brief D-8): as decided in ADR-0007. How a browser is tied to its cart with no sign-in: as decided in ADR-0009.
 
 **The phone check: how NFR-033 is enforced and verified.** The owner's direction of 2026-12-13: "Do not assume that an iPhone hotspot alone guarantees network isolation. Document how NFR-033 will be enforced and verified during testing on my own iPhone." So isolation is made to rest on what the Mac is configured to do, and the hotspot is treated as untrusted.
 
@@ -280,7 +281,7 @@ Each of these is one of the owner's ten design topics that belongs to this docum
 | The application listening on every address | The mode is given one address — the Mac's address on its link to the iPhone — and listens there and on loopback only. It will not start on a wildcard address, or on an address the Mac does not have | Enforced by configuration | Before serving, the mode lists what is listening on its port: that address and loopback, nothing else. Otherwise it stops |
 | The Mac's other networks staying up: home Wi-Fi, Ethernet, a VPN | Switched off for the check. The mode will not start while any interface other than loopback and the phone link has an IPv4 address (the exact rule is fixed in the foundations task) | Enforced by configuration, after a manual step | The mode prints the interfaces that have an address: loopback and the phone link only |
 | Another device on the phone's hotspot | The mode answers one client address only — the iPhone's, given when it is switched on — and refuses every other. The hotspot password is changed before each session and sharing with family members is off | The address rule: enforced by configuration. Who has joined: assumed | Once, in the foundations task: a second device of the founder's on the hotspot cannot open the site |
-| The database ports | Never published beyond `127.0.0.1` (as proposed in ADR-0004); the mode does not touch them | Enforced by configuration | On the Mac: ports 5432 and 5433 listen on `127.0.0.1` only, and a connection to them at the phone-link address is refused. Nothing is tested from the iPhone — Safari fails on a PostgreSQL port whether it is open or closed |
+| The database ports | Never published beyond `127.0.0.1` (as decided in ADR-0004); the mode does not touch them | Enforced by configuration | On the Mac: ports 5432 and 5433 listen on `127.0.0.1` only, and a connection to them at the phone-link address is refused. Nothing is tested from the iPhone — Safari fails on a PostgreSQL port whether it is open or closed |
 | The dashboard reaching the phone, or a page elsewhere in a browser calling the site under another name | On the phone-link address only the diner's pages and their requests are served — trial participants never get the dashboard (NFR-033.3). Always, not only in the mode: a request is served only if its `Host` header names the configured local address or, in the mode, the phone-link address; this also closes *DNS rebinding*, where a web page tricks a browser into calling a local site under a foreign name | Enforced by configuration | On the iPhone the dashboard's address does not open; a request to the application with another `Host` value is refused |
 | IPv6 | The mode listens on an IPv4 address only; the database mapping is IPv4 loopback only | Enforced by configuration | No IPv6 listener on any of the three ports |
 | Anything else: the Vite development server, macOS Internet Sharing, the mode left on | The check uses the built screens served by the application; the development server is stopped and Internet Sharing is off. The mode runs in the foreground and the founder stops it. No tunnel tool is part of the project | Manual step | Steps 1 and 7 of the checklist |
@@ -324,7 +325,7 @@ Sources, read 2026-12-13: Apple, "Share your internet connection from your iPhon
 - **Stage A is local only.** The application (FastAPI under its server), the front-end tooling and dbmate run directly on the Mac; one command starts the application, and the screens are built into files it serves (ADR-0006). As proposed in ADR-0004, Docker Compose runs PostgreSQL only, as two servers: *development*, whose data is kept, and *test*, whose data is thrown away — each published on the loopback address, on its own port, with its own password. There is no other environment.
 - **Creating a database** (the owner's direction on ADR-0005: "Include migration testing and database initialization in the subsequent design"). Three steps, each one command recorded in `AGENTS.md`: start the servers; apply every migration with dbmate; load the reference menu. The structure comes from the migrations and from nowhere else — the container image's own start-up scripts are not used for it (ADR-0004). Whether the reference menu is loaded by a migration or by a founder command through the engine is `docs/data-model.md`'s to settle. The test database is created the same way at the start of every test run. Emptying test data (NFR-022.1) is a founder command that goes through the engine; it never removes the database's storage.
 - **Testing migrations.** The workflow's check, run on the throw-away test server and never on development data: (1) every migration applies, in order, to an empty database; (2) the new migrations apply to a database built from the migrations as they stand on `main` — the previous schema version. Two further conditions keep it honest: the schema file committed beside the migrations equals a fresh dump taken after (1), which catches a forgotten dump or an old migration edited after the fact; and a dump step that produces nothing is an error (ADR-0005; how `pg_dump` is supplied is in ADR-0004). What this cannot show — that a migration is safe for rows already stored — belongs to `docs/data-model.md`'s migration guidance and to the focused migration review.
-- **Future deployment is not designed now.** Three habits keep it open at no cost: configuration through environment variables; no state in local files — everything in PostgreSQL; and no dependence on there being only one machine, beyond the live-update mechanism, as proposed in ADR-0010. Packaging the application in a container is a Group 5 decision (section 12), not a Stage A one.
+- **Future deployment is not designed now.** Three habits keep it open at no cost: configuration through environment variables; no state in local files — everything in PostgreSQL; and no dependence on there being only one machine, beyond the live-update mechanism, as decided in ADR-0010. Packaging the application in a container is a Group 5 decision (section 12), not a Stage A one.
 
 **Development tools — an evaluation** (the owner's direction on ADR-0003: "Evaluate uv, pytest, Ruff and a static type checker during the development tooling decisions"). These are choices inside the accepted stack, so they need no ADR (workflow). They are proposals: the foundations task fixes them, pins exact versions, and records each check as one command in the Commands section of `AGENTS.md`. Versions are those current on 2026-12-13.
 
@@ -394,11 +395,11 @@ Stage A needs to see what happened, not to be monitored: readable logs with one 
 
 | Requirement | How the architecture meets it |
 |---|---|
-| NFR-001, NFR-003 — five seconds to staff and to the diner | Open screens learn of a saved change from committed data through one held-open connection, as proposed in ADR-0010; live updates carry it to open screens (as proposed in ADR-0010) |
+| NFR-001, NFR-003 — five seconds to staff and to the diner | Open screens learn of a saved change from committed data through one held-open connection, as decided in ADR-0010; live updates carry it to open screens (as decided in ADR-0010) |
 | NFR-004 — assistant response time | The chat shows "working" as soon as a message is sent; the rest is the AI service's time, measured before it is optimised |
 | NFR-005, NFR-006 — responsiveness and prototype load | One process and a local database, with no cache: the menu is read when asked for, which also meets REQ-005's sixty seconds |
 | NFR-010, NFR-015 — browsers and accessibility basics | Diner screens designed for a 360-pixel phone width first (the owner's "mobile-first"); the dashboard for a laptop and for a tablet-sized 1024 × 768 window; accessibility checked automatically from the first screen |
-| NFR-011 — the cart survives | The cart is kept by the engine in PostgreSQL, never only in the browser; the browser is tied to its cart as proposed in ADR-0009 |
+| NFR-011 — the cart survives | The cart is kept by the engine in PostgreSQL, never only in the browser; the browser is tied to its cart as decided in ADR-0009 |
 | NFR-012 — nothing lost or duplicated | Section 8.1 |
 | NFR-020, NFR-021 — a demonstration, with no outbound messages | Section 8.3; the system context has no outbound channel |
 | NFR-022 — test data kept and removable | Reset and deletion are founder commands; the rules are `docs/data-model.md`'s |
@@ -450,7 +451,7 @@ Every decision Stage A needs under the workflow's ADR triggers, in dependency or
 | Decision | Drafted by | State |
 |---|---|---|
 | Backend language and web framework | software-architect | ADR-0003, Accepted 2026-12-13 |
-| Primary database, and where it runs in Stage A | software-architect; database-architect to confirm | ADR-0004, Proposed — revised 2026-12-13. The owner accepted PostgreSQL 18 as the database and asked for the record to be revised to run it through Docker Compose |
+| Primary database, and where it runs in Stage A | software-architect; database-architect to confirm | ADR-0004, Accepted 2026-12-13. The owner accepted PostgreSQL 18 as the database and asked for the record to be revised to run it through Docker Compose |
 | How the application reads and writes the database, and how its structure changes | software-architect; database-architect to confirm | ADR-0005, Accepted 2026-12-13 |
 | The screens, and whether they add a running program | software-architect | ADR-0006, Accepted 2026-12-13 (its Option A) |
 
@@ -458,11 +459,11 @@ Every decision Stage A needs under the workflow's ADR triggers, in dependency or
 
 | Decision | Drafted by | State |
 |---|---|---|
-| One restaurant or many: who owns which data. This is the brief's D-8, due "before the Stage A architecture is approved" | software-architect; database-architect to confirm | ADR-0007 (one restaurant or many), Proposed |
-| How a browser is tied to its cart and its orders with no accounts (A-20), without closing off other channels | software-architect | ADR-0009 (tying a browser to its cart), Proposed |
-| How confirm-what-was-shown, exactly-once creation and simultaneous cart changes are guaranteed | software-architect; database-architect to confirm | ADR-0008 (order submission integrity: confirmation, exactly-once, concurrency), Proposed |
-| How changes reach open screens: a held-open connection or frequent asking — and how reminders and the overdue mark stay within their tolerances when the dashboard's tab is hidden, which the design must achieve (AS-7) | software-architect | ADR-0010 (live updates), Proposed |
-| The style of the API, its error format and its versioning | software-architect | ADR-0011 (API style), Proposed |
+| One restaurant or many: who owns which data. This is the brief's D-8, due "before the Stage A architecture is approved" | software-architect; database-architect to confirm | ADR-0007 (one restaurant or many), Accepted 2026-12-13 |
+| How a browser is tied to its cart and its orders with no accounts (A-20), without closing off other channels | software-architect | ADR-0009 (tying a browser to its cart), Accepted 2026-12-13 |
+| How confirm-what-was-shown, exactly-once creation and simultaneous cart changes are guaranteed | software-architect; database-architect to confirm | ADR-0008 (order submission integrity: confirmation, exactly-once, concurrency), Accepted 2026-12-13 |
+| How changes reach open screens: a held-open connection or frequent asking — and how reminders and the overdue mark stay within their tolerances when the dashboard's tab is hidden, which the design must achieve (AS-7) | software-architect | ADR-0010 (live updates), Accepted 2026-12-13 |
+| The style of the API, its error format and its versioning | software-architect | ADR-0011 (API style), Accepted 2026-12-13 |
 
 **Group 4 — the assistant** (to be drafted by `ai-architect`; needed before A3, and reviewable while A1 and A2 are built — requirements §10.7, opportunity 3)
 
@@ -486,7 +487,7 @@ Every decision Stage A needs under the workflow's ADR triggers, in dependency or
 
 **Needing no ADR** — choices inside the chosen stack, recorded in the foundations task and in `AGENTS.md`: the dependency managers, test runners, linters, type checkers and screen-building libraries. They are evaluated in section 8.5. Continuous integration on GitHub Actions begins when the owner authorises a remote repository (workflow); until then the checks run locally.
 
-**The owner's directions on acceptance, and where each is addressed.** Given on 2026-12-13 and recorded in full in `docs/discovery-notes.md`, section 2. Each accepted record also carries its own table. ADR-0008 (order submission integrity) is `Proposed`; it is named here as the record in which a direction is taken up.
+**The owner's directions on acceptance, and where each is addressed.** Given on 2026-12-13 and recorded in full in `docs/discovery-notes.md`, section 2. Each accepted record also carries its own table. ADR-0008 (order submission integrity) is named here as the record in which a direction is taken up.
 
 | Record | Direction | Where it is addressed |
 |---|---|---|
@@ -537,3 +538,4 @@ Source for AS-7: Chrome for Developers, on timer throttling from Chrome 88 — <
 | 2026-12-13 | Corrections after independent verification, still Draft. The engine is stated as the only code that reads or writes the database, with conversation and cost records stored through it (sections 2, 4, 9). AS-7 restated as a design obligation and AS-1 as three options; the iPhone check recorded as required (A-68 decided) and confined to one network interface (section 8.3). The first-slice sequence diagram redrawn so that replies pass through the adapters and pushed changes through live updates; BR-020's display rule and REQ-021.5 brought into the first slice. Smaller corrections to citations and wording in sections 1, 2, 3, 10 and 12. | — |
 | 2026-12-13 | The owner's decisions of 2026-12-13 recorded, still Draft: ADR-0002, ADR-0003, ADR-0005 and ADR-0006 accepted; ADR-0004 returned and revised to run PostgreSQL 18 through Docker Compose, the database only (sections 1, 7, 11, 12). Section 8.3: how NFR-033 is enforced and verified during the iPhone check — controls, a comparison of the ways the phone reaches the Mac, and a checklist; AS-2 reworded and kept open. Section 8.5: the two database servers, creating a database, testing migrations, an evaluation of the development tools and a compatibility table, with two items flagged. Section 12: the Group 3 records named, the Group 5 "Docker" entry reworded as containerising the application, and a table of the owner's directions with where each is addressed. Section 13: AS-4 settled; AS-3 widened; AS-8 added. | — |
 | 2026-12-13 | Corrections after independent verification, and the Group 3 records brought in, still Draft. Statements that deferred to "Group 3" now point to ADR-0007 to ADR-0011 as proposed, without restating them (sections 2, 5, 7, 8.1, 8.2, 8.3, 8.5, 9, 12, 13); section 12 gives the order in which they are decided and corrects who drafted ADR-0007 and ADR-0008. Section 8.3: the phone-check mode set beside its simpler alternative; diner pages only on the phone link (NFR-033.3) and a `Host` check added; the database-port evidence moved from the iPhone to checks on the Mac. | — |
+| 2026-12-13 | The owner's acceptance of ADR-0004 (revised) and ADR-0007 to ADR-0011 recorded, still Draft: "as proposed in" now reads "as decided in" for those records; the first-slice diagram shows the once-a-second tick of ADR-0010 instead of an in-process announcement; the five-second tolerance in a hidden tab is marked as to be validated. Sections 2 and 7 may still carry "Proposed" wording in places; they are brought into line when the document is completed in pass 2. | — |

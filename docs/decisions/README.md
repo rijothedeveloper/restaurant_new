@@ -30,11 +30,11 @@ When an ADR is required is defined in
 | [0001](0001-multi-model-development-workflow.md) | Multi-model development workflow | — | Accepted | 2026-12-12 |
 | [0002](0002-architecture-style.md) | Architecture style: a modular monolith with one ordering engine and interface adapters | 1 | Accepted | 2026-12-13 |
 | [0003](0003-backend-language-and-framework.md) | Backend language and framework: Python, FastAPI and Pydantic | 2 | Accepted | 2026-12-13 |
-| [0004](0004-primary-database.md) | Primary database: PostgreSQL 18, run in a container by Docker Compose in Stage A | 2 | Proposed — revised 2026-12-13 | 2026-12-13 |
+| [0004](0004-primary-database.md) | Primary database: PostgreSQL 18, run in a container by Docker Compose in Stage A | 2 | Accepted | 2026-12-13 |
 | [0005](0005-data-access-and-migrations.md) | Data access and schema migrations: native SQL, and plain-SQL versioned migrations | 2 | Accepted | 2026-12-13 |
 | [0006](0006-web-front-end-and-deployables.md) | Web front end and deployables: a React and TypeScript application served by the backend | 2 | Accepted | 2026-12-13 |
-| [0007](0007-one-restaurant-or-many.md) | One restaurant or many: one restaurant in operation, every record owned by a restaurant, no isolation built | 3 | Proposed | 2026-12-13 |
-| [0008](0008-order-submission-integrity.md) | Order submission integrity: a stored review, one order per cart, and one lock per cart | 3 | Proposed | 2026-12-13 |
-| [0009](0009-browser-identity-without-sign-in.md) | Tying a browser to its cart and its orders without sign-in: an opaque token in a cookie the page cannot read | 3 | Proposed | 2026-12-13 |
-| [0010](0010-live-updates.md) | Live updates to open screens: one held-open connection per tab that says "ask again" | 3 | Proposed | 2026-12-13 |
-| [0011](0011-api-style.md) | API style and how clients integrate: JSON over HTTP — things to read, engine commands to change, outcomes as typed answers | 3 | Proposed | 2026-12-13 |
+| [0007](0007-one-restaurant-or-many.md) | One restaurant or many: one restaurant in operation, every record owned by a restaurant, no isolation built | 3 | Accepted | 2026-12-13 |
+| [0008](0008-order-submission-integrity.md) | Order submission integrity: a stored review, one order per cart, and one lock per cart | 3 | Accepted | 2026-12-13 |
+| [0009](0009-browser-identity-without-sign-in.md) | Tying a browser to its cart and its orders without sign-in: an opaque token in a cookie the page cannot read | 3 | Accepted | 2026-12-13 |
+| [0010](0010-live-updates.md) | Live updates to open screens: one held-open connection per tab that says "ask again" | 3 | Accepted | 2026-12-13 |
+| [0011](0011-api-style.md) | API style and how clients integrate: JSON over HTTP — things to read, engine commands to change, outcomes as typed answers | 3 | Accepted | 2026-12-13 |

@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
+| **Status** | Accepted |
 | **Date** | 2026-12-13 |
 | **Proposed by** | software-architect (`database-architect` to confirm when `docs/data-model.md` is drafted) |
-| **Decided by** | Product owner |
+| **Decided by** | Product owner — accepted 2026-12-13 |
 | **Requirements** | Brief D-8, F-5, G-7, G-8, G-9, L-6 and the single-restaurant constraint (§5); BR-012, BR-020, BR-021, BR-022, BR-028, BR-031; REQ-083; NFR-020, NFR-022, NFR-031, NFR-032, NFR-033; requirements §7, "Deliberately left for later"; workflow (ADR triggers: the tenancy model, and who owns which data) |
 | **Review group** | 3 — data ownership, identity and integrity. `docs/data-model.md` waits for this decision |
 
@@ -150,3 +150,24 @@ product-wide, owned by no restaurant: the settable clock · the AI provider choi
 **When we would outgrow the simpler solution.** Option 1 is outgrown at the restaurant that makes separate installations too much for one person to run; no figure for that is offered, because none has a basis yet. Option 2 is outgrown the moment two real restaurants share one database: recorded ownership is then no longer enough, and enforcement must exist before that day.
 
 **Sources.** Product brief §5, §6d (F-5), §12 (C-11), §14 (risk 6), §16 (D-8), §18. Requirements §5.3–5.5, §7 (NFR-020, NFR-022, NFR-031, NFR-032 and "Deliberately left for later"), §10.4. Owner's direction of 2026-12-13, discovery-notes §2. PostgreSQL 18, "Row Security Policies" — <https://www.postgresql.org/docs/18/ddl-rowsecurity.html> (checked 2026-12-13; cited only to show what enforcement would be, not proposed).
+
+## Acceptance
+
+Accepted by the product owner on 2026-12-13. The text above is unchanged from what was accepted and is now fixed; "We propose" reads as "We will". The owner's words, recorded in full in `docs/discovery-notes.md`, section 2, "Owner's decisions on ADR-0004 and ADR-0007 to ADR-0011 (2026-12-13)":
+
+> ADR-0007:
+> Accept option 2, restaurant-owned records with single-restaurant operation.
+>
+> Record this as an architectural exception justified by future commercial scalability and modest implementation cost. Do not create another product requirement.
+>
+> Use restaurant-scoped database constraints where practical and retain the second fictional restaurant in tests.
+> Defer full multi-tenancy.
+
+| Owner's direction | Where it will be met |
+|---|---|
+| "Record this as an architectural exception … Do not create another product requirement" | Condition 3 is met by route (b): **this record is the owner-granted exception to the workflow's traceability rule.** Tasks and acceptance criteria for restaurant scoping cite ADR-0007; reviewers do not report that work as scope creep. No requirement is added |
+| "Use restaurant-scoped database constraints where practical" | `docs/data-model.md` (database-architect): ownership references, and uniqueness scoped to the restaurant — including the order number, the accepted reading of BR-031 |
+| "retain the second fictional restaurant in tests" | Condition 1; the foundations and first-slice task plans |
+| "Defer full multi-tenancy" | Option 3 and everything on the "does not contain" list stay unbuilt (condition 2) |
+
+The owner also accepted the main session's remaining interpretations as stated (open-questions Q-024 and Q-025).

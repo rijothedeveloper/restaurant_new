@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Proposed — revised 2026-12-13 at the owner's request |
+| **Status** | Accepted |
 | **Date** | 2026-12-13 |
 | **Proposed by** | software-architect (`database-architect` to confirm when `docs/data-model.md` is drafted) |
-| **Decided by** | Product owner |
+| **Decided by** | Product owner — accepted 2026-12-13 |
 | **Requirements** | REQ-016, REQ-024, REQ-025, REQ-081, BR-032, BR-040, NFR-006, NFR-011, NFR-012, NFR-020, NFR-022, NFR-030, NFR-033; EVAL-030; workflow (definition of done, item 8; production and real-world actions); brief G-10, L-6 |
 | **Review group** | 2 — the core stack. Depends on ADR-0002 |
 
@@ -199,3 +199,19 @@ Other runtimes: Colima — <https://github.com/abiosoft/colima>; Podman — <htt
 dbmate — <https://github.com/amacneil/dbmate>; Homebrew `libpq` — <https://formulae.brew.sh/api/formula/libpq.json>. Cloud SQL supported versions — <https://docs.cloud.google.com/sql/docs/postgres/db-versions>; starting price as quoted on Firebase's SQL Connect pricing page — <https://firebase.google.com/docs/sql-connect/pricing>.
 
 **Not verified:** the name and place of the Docker Desktop setting that makes loopback the default (its documentation says only "network settings"); whether Docker Desktop asks for a sign-in on first run that cannot be skipped; what resetting or uninstalling Docker Desktop does to volumes; whether the pre-28.0.0 issue ever applied to Docker Desktop on a Mac; how Colima and Podman publish ports on a Mac; the Engine version inside Docker Desktop 4.102.0 (2026-12-07), which its release notes do not list; the Compose `tmpfs` attribute as written in the sketch (not found on the two Compose reference pages read), so the mechanism for throw-away storage is fixed in the foundations task; the commands in the checks table, which are examples; the PostgreSQL client version in dbmate's container image; Google Cloud's own price table.
+
+## Acceptance
+
+Accepted by the product owner on 2026-12-13. The text above is unchanged from what was accepted and is now fixed; "We propose" reads as "We will". The owner's words, recorded in full in `docs/discovery-notes.md`, section 2, "Owner's decisions on ADR-0004 and ADR-0007 to ADR-0011 (2026-12-13)":
+
+> ADR-0004:
+> Accept PostgreSQL 18 with Docker Compose as proposed.
+> Verify database identity and credentials in addition to the port before allowing destructive test operations.
+> Docker installation and acceptance of its terms remain separate actions.
+
+| Owner's direction | Where it will be met |
+|---|---|
+| "Verify database identity and credentials in addition to the port before allowing destructive test operations" | Strengthens item 4 of the arrangement: before any test operation that empties or drops data, the test run checks the port **and** that it is connected with the test server's own credentials to a database that identifies itself as the test database; otherwise it refuses. Specified in `docs/data-model.md` and the foundations task |
+| "Docker installation and acceptance of its terms remain separate actions" | Nothing in this record authorises either (architecture AS-8; workflow, production and real-world actions). They are the owner's own actions |
+
+The owner also accepted the main session's remaining interpretations as stated (open-questions Q-024 and Q-025).

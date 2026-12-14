@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
+| **Status** | Accepted |
 | **Date** | 2026-12-13 |
 | **Proposed by** | software-architect |
-| **Decided by** | Product owner |
+| **Decided by** | Product owner — accepted 2026-12-13 |
 | **Requirements** | REQ-003, REQ-013, REQ-021, REQ-023, REQ-024, REQ-036, REQ-041, REQ-046, REQ-054, REQ-067; BR-055; NFR-032; architecture §8.2; workflow (ADR trigger: the style of the public API or how clients integrate) |
 | **Review group** | 3 — data ownership, identity and integrity. Builds on ADR-0002, ADR-0003 and ADR-0006 (accepted); decided together with ADR-0010; carries ADR-0008's outcomes and ADR-0009's cookie. `docs/api.md` waits for it |
 
@@ -147,3 +147,16 @@ A *typed outcome* is like a form with a box ticked — "created", "changed" or "
 **When we would outgrow the simpler solution.** The hand-written approach is outgrown at the second screen that shows the same refusal — inside Stage A. This style is outgrown when the interface becomes public, or when one data set must be read in many shapes.
 
 **Sources** (all checked 2026-12-13). FastAPI: generating clients from OpenAPI 3.1 — <https://fastapi.tiangolo.com/advanced/generate-clients/>; handling errors and overriding the default handlers — <https://fastapi.tiangolo.com/tutorial/handling-errors/>; GraphQL — <https://fastapi.tiangolo.com/how-to/graphql/>. RFC 9457, "Problem Details for HTTP APIs", July 2023 — <https://www.rfc-editor.org/rfc/rfc9457.html>. FastAPI security advisory GHSA-8h2j-cgx8-6xv7: since 0.65.2 a body is read as JSON only when the request declares a JSON content type — <https://github.com/fastapi/fastapi/security/advisories/GHSA-8h2j-cgx8-6xv7>. MDN, "Set-Cookie" (`SameSite`) — <https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie>. Not verified: that the chosen generator renders an outcome as a TypeScript union the compiler checks exhaustively; the exact reply FastAPI gives to a body sent with a non-JSON content type — both to be confirmed in the foundations task.
+
+## Acceptance
+
+Accepted by the product owner on 2026-12-13. The text above is unchanged from what was accepted and is now fixed; "We propose" reads as "We will". The owner's words, recorded in full in `docs/discovery-notes.md`, section 2, "Owner's decisions on ADR-0004 and ADR-0007 to ADR-0011 (2026-12-13)":
+
+> ADR-0011:
+> Accept typed business outcomes while preserving meaningful HTTP status codes and structured error responses.
+
+| Owner's direction | Where it will be met |
+|---|---|
+| "preserving meaningful HTTP status codes and structured error responses" | A direction on how the rules of this record are applied, settled in `docs/api.md`: each typed outcome is returned with an HTTP status that fits it, not one status for all, and faults keep the one structured problem-details body. Where a rule above reads otherwise, this direction governs |
+
+The owner also accepted the main session's remaining interpretations as stated (open-questions Q-024 and Q-025).

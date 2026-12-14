@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
+| **Status** | Accepted |
 | **Date** | 2026-12-13 |
 | **Proposed by** | software-architect (`database-architect` to confirm the constraints and locks when `docs/data-model.md` is drafted) |
-| **Decided by** | Product owner |
+| **Decided by** | Product owner — accepted 2026-12-13 |
 | **Requirements** | REQ-016, REQ-023, REQ-024, REQ-025, REQ-026, REQ-029, REQ-050, REQ-051, REQ-067, REQ-068, REQ-069, REQ-071, REQ-081; BR-010, BR-025, BR-032, BR-040, BR-042, BR-044, BR-055; NFR-012, NFR-030; EVAL-030; brief I-1…I-4, G-10 |
 | **Review group** | 3 — data ownership, identity and integrity. Builds on ADR-0002, ADR-0004 and ADR-0005 (accepted); decided together with ADR-0009 |
 
@@ -156,3 +156,12 @@ flowchart TD
 **When we would outgrow the simpler solution.** The version number is outgrown the first time a price can change while a cart is open — milestone A2. Option A is outgrown when an order's contents can be edited after submission, or when an operation without a natural key appears.
 
 **Sources** (all checked 2026-12-13). PostgreSQL 18: "Transaction Isolation" (Read Committed as the default; re-evaluation of a waiting update's condition; retries under Repeatable Read and Serializable) — <https://www.postgresql.org/docs/18/transaction-iso.html>; "Explicit Locking" (row-level locks "block only writers and lockers to the same row"; deadlocks and consistent lock order) — <https://www.postgresql.org/docs/18/explicit-locking.html>; "Index Uniqueness Checks" (a second inserter waits, then conflicts) — <https://www.postgresql.org/docs/18/index-unique-checks.html>; partial unique indexes — <https://www.postgresql.org/docs/18/indexes-partial.html>. asyncpg, transactions and isolation — <https://magicstack.github.io/asyncpg/current/api/index.html>. IETF draft "The Idempotency-Key HTTP Header Field", version 09 of 2026-11-21, an active draft and not a published standard — <https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/>.
+
+## Acceptance
+
+Accepted by the product owner on 2026-12-13. The text above is unchanged from what was accepted and is now fixed; "We propose" reads as "We will". The owner's words, recorded in full in `docs/discovery-notes.md`, section 2, "Owner's decisions on ADR-0004 and ADR-0007 to ADR-0011 (2026-12-13)":
+
+> ADR-0008 and ADR-0009:
+> Accept as proposed.
+
+The owner also accepted the main session's remaining interpretations as stated (open-questions Q-024 and Q-025).

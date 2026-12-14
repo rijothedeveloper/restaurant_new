@@ -1681,6 +1681,73 @@ beside them. The owner's message, in full (the final "z" is read as a slip of th
 | One restaurant or many (brief D-8) | To be presented before the data model is finalised, as three alternatives — strictly one restaurant; one restaurant with restaurant-aware data structures; full multi-tenant — compared on implementation effort, data isolation, later migration cost, operational complexity and commercial scalability. | **The decision.** "My current preference is option 2, subject to your independent assessment" is a preference, not a decision. |
 | Standing limits | "No implementation, paid services, external deployment or remote repository publication is authorized." | — |
 
+### Owner's decisions on ADR-0004 and ADR-0007 to ADR-0011 (2026-12-13)
+
+Given in answer to the revised ADR-0004 and the Group 3 records put by the main session.
+The owner's message, in full:
+
+> Accept ADR-0004, ADR-0007, ADR-0008, ADR-0009,
+> ADR-0010 and ADR-0011 with the following directions.
+>
+> ADR-0004:
+> Accept PostgreSQL 18 with Docker Compose as proposed.
+> Verify database identity and credentials in addition to
+> the port before allowing destructive test operations.
+> Docker installation and acceptance of its terms remain
+> separate actions.
+>
+> ADR-0007:
+> Accept option 2, restaurant-owned records with
+> single-restaurant operation.
+>
+> Record this as an architectural exception justified by
+> future commercial scalability and modest implementation
+> cost. Do not create another product requirement.
+>
+> Use restaurant-scoped database constraints where practical
+> and retain the second fictional restaurant in tests.
+> Defer full multi-tenancy.
+>
+> ADR-0008 and ADR-0009:
+> Accept as proposed.
+>
+> ADR-0010:
+> Accept Server-Sent Events as the preferred implementation.
+> Validate background-tab behavior, reconnection, missed
+> updates and audible alerts during implementation.
+> Do not assume the five-second target is proven.
+>
+> ADR-0011:
+> Accept typed business outcomes while preserving meaningful
+> HTTP status codes and structured error responses.
+>
+> Accept your remaining interpretations as stated.
+>
+> Update the affected ADRs and stale architecture diagram
+> incrementally.
+>
+> Prepare a concise HANDOFF.md and AGENTS.md for Codex,
+> referencing existing documentation without duplicating it.
+>
+> Include outstanding decisions Q-024 and Q-025, remaining
+> design work and the next implementation milestones.
+>
+> Commit locally and stop.
+>
+> Do not invoke additional subagents, conduct another
+> comprehensive review, generate additional design documents
+> or begin implementation.
+>
+> Keep the final response under 300 words.
+
+**How this is classified (OWNER-CONFIRMED).** ADR-0004, 0007, 0008, 0009, 0010 and 0011
+are accepted, each with the direction quoted in its own Acceptance section. ADR-0007 is an
+architectural exception to the workflow's traceability rule, with no new requirement. The
+readings put to the owner — "concurrent order modifications", "mobile-first … laptops and
+tablets", and an order number unique within its restaurant (BR-031) — are accepted as
+stated. **Not decided or authorised:** installing Docker or accepting its terms; the
+five-second target in a hidden tab (to be validated, not assumed); any implementation.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

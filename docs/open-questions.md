@@ -1465,7 +1465,7 @@ in which an answer is needed:
 | Two readings | Made on 2026-12-13 of the owner's directions on acceptance (architecture section 12). (1) "Concurrent order modifications": concurrent changes to one cart; a confirmation racing a cart change or another confirmation; and concurrent status changes to one order by staff. A diner changing an order after submission is not a Stage A capability (requirements section 2.2). (2) "Mobile-first … laptops and tablets": the 360-pixel phone width of NFR-010.1 and the tablet-sized window of NFR-010.3; no tablet device or touch operation is tested in Stage A (M-7) | ADR-0008; the first slice's task plan | (a) As read. (b) More was meant — which would be a change to an approved requirement | (a) |
 | AS-3 | The founder's machine is a Mac | ADR-0004 as revised (which container product, and the commands of its checks); section 8.3 | — | Confirm when convenient; it changes products and commands, not the design |
 
-**Resolution:** —
+**Resolution:** partly resolved by the owner, 2026-12-13. Settled: AS-4; D-8 (ADR-0007 accepted, option 2); the two readings ("Accept your remaining interpretations as stated"). **Still open:** AS-1 (name and phone in the first slice — before the first slice's task plan); AS-2 (the phone-check procedure of architecture section 8.3 — accepted with the architecture); AS-5 and AS-6 (for `ai-architect`, group 4); AS-7 (validated during implementation — ADR-0010's Acceptance); AS-8 (installing Docker and accepting its terms are the owner's separate actions); AS-3.
 
 ### Q-025: The Group 3 decision records — questions and assumptions
 
@@ -1491,4 +1491,4 @@ records' follow-up sections (the review record and its constraints; order-number
 generation; which data is product-wide; whole cents on the wire; a re-sent chat message
 not acted on twice; evaluation orders that would remind indefinitely on an open dashboard).
 
-**Resolution:** —
+**Resolution:** partly resolved by the owner, 2026-12-13, on accepting ADR-0007 to ADR-0011. Settled: item 1 (option 2); item 2 (a recorded architectural exception — "Do not create another product requirement"); items 4, 5 and 7 (ADR-0008 and ADR-0009 accepted as proposed); item 6 (withdrawn); item 9 (the per-restaurant reading of BR-031, accepted with the interpretations as stated). **Still open:** item 3 (whether a frozen or discarded dashboard tab is "Operational" — decided with the hidden-tab validation); item 8 (wording, before Stage C is planned).

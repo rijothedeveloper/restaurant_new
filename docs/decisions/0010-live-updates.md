@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
+| **Status** | Accepted |
 | **Date** | 2026-12-13 |
 | **Proposed by** | software-architect |
-| **Decided by** | Product owner |
+| **Decided by** | Product owner — accepted 2026-12-13 |
 | **Requirements** | REQ-005, REQ-016, REQ-028, REQ-034, REQ-060, REQ-062, REQ-063, REQ-064, REQ-065, REQ-066, REQ-072; BR-045; NFR-001, NFR-003, NFR-006, NFR-010, NFR-012, NFR-021, NFR-031, NFR-032; glossary, "Operational"; architecture AS-7 |
 | **Review group** | 3 — data ownership, identity and integrity. Builds on ADR-0006; decided together with ADR-0011; uses ADR-0009's cookie |
 
@@ -167,3 +167,19 @@ The tick is a metronome the server keeps, so that the page is woken regularly ev
 **When we would outgrow the simpler solution.** Polling is outgrown at the first hidden tab. This design is outgrown when there are too many open connections to ask the database for each every second, or when alerts must reach staff with no dashboard open.
 
 **Sources** (all checked 2026-12-13). Chrome for Developers, timer throttling in Chrome 88 (the three throttling states; "Rather than poll a server, consider" web sockets and server-sent events) — <https://developer.chrome.com/blog/timer-throttling-in-chrome-88>; Page Lifecycle API (frozen and discarded states; last updated 2026-10-16) — <https://developer.chrome.com/docs/web-platform/page-lifecycle-api>; freezing on Energy Saver, from Chrome 133 — <https://developer.chrome.com/blog/freezing-on-energy-saver>; autoplay policy — <https://developer.chrome.com/blog/autoplay>. Google Chrome Help, Memory Saver and Energy Saver, and the "Always keep these sites active" list — <https://support.google.com/chrome/answer/12929150>. MDN, "Using server-sent events" (the limit of six; comment lines; last modified 2026-09-03) — <https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events>; Page Visibility API — <https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API>; `AudioScheduledSourceNode.start()` — <https://developer.mozilla.org/en-US/docs/Web/API/AudioScheduledSourceNode/start>. WHATWG HTML Standard, "Server-sent events" (reconnection; failing on a reply that is not 200) — <https://html.spec.whatwg.org/multipage/server-sent-events.html>. FastAPI, "Server-Sent Events" — <https://fastapi.tiangolo.com/tutorial/server-sent-events/>. PostgreSQL 18, `NOTIFY` — <https://www.postgresql.org/docs/18/sql-notify.html>; asyncpg, `add_listener` — <https://magicstack.github.io/asyncpg/current/api/index.html>. Not verified: the points listed under "Not verified" above; Safari's treatment of a held-open connection when an iPhone's browser goes to the background (the tracking page re-reads on becoming visible in any case); whether separate browser profiles have separate connection ceilings; WebSocket connection limits.
+
+## Acceptance
+
+Accepted by the product owner on 2026-12-13. The text above is unchanged from what was accepted and is now fixed; "We propose" reads as "We will". The owner's words, recorded in full in `docs/discovery-notes.md`, section 2, "Owner's decisions on ADR-0004 and ADR-0007 to ADR-0011 (2026-12-13)":
+
+> ADR-0010:
+> Accept Server-Sent Events as the preferred implementation.
+> Validate background-tab behavior, reconnection, missed updates and audible alerts during implementation.
+> Do not assume the five-second target is proven.
+
+| Owner's direction | Where it will be met |
+|---|---|
+| "Validate background-tab behavior, reconnection, missed updates and audible alerts during implementation" | Test obligations in the tasks that build the dashboard: the hidden-tab alert check named in this record, plus reconnection, a missed update repaired by the next tick, and the alert sound |
+| "Do not assume the five-second target is proven" | NFR-001, NFR-003, REQ-063 and REQ-072 stay unproven for a hidden tab until those checks pass; architecture AS-7 stays open |
+
+The owner also accepted the main session's remaining interpretations as stated (open-questions Q-024 and Q-025).

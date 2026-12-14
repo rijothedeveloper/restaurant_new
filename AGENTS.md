@@ -11,6 +11,10 @@ Work is split between two AI systems that share only this Git repository:
 | **Claude** | Product discovery, requirements, architecture, database, API and AI design, implementation task definitions, independent review. |
 | **Codex (you)** | Application code, database migrations, frontend, backend, automated tests, infrastructure and CI, bug fixes, and evaluating and resolving review findings. |
 
+**Read `HANDOFF.md` first** for the current state: what is approved, which decisions are
+accepted, what is still open, and what comes next. As of 2026-12-13 there are no `Ready`
+tasks and no application code.
+
 **Read `docs/workflow.md` at the start of every session.** It defines the process —
 task lifecycle, definition of done, review rules, quality checks, production actions —
 and it decides wherever this file is silent or differs. This file covers what is
@@ -162,8 +166,9 @@ test modes, sandboxes, and synthetic data for all development and testing.
 
 ## Commands
 
-_The tech stack has not been chosen yet. Once it is (see `docs/decisions/`), record the
-exact commands here and keep them current._
+_The stack is decided (ADR-0002 to ADR-0011 in `docs/decisions/`; summary in `HANDOFF.md`).
+The exact commands are fixed by the foundations task: record them here when it is
+implemented and keep them current._
 
 | Purpose | Command |
 |---|---|

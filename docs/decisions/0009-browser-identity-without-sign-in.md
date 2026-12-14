@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
+| **Status** | Accepted |
 | **Date** | 2026-12-13 |
 | **Proposed by** | software-architect |
-| **Decided by** | Product owner |
+| **Decided by** | Product owner — accepted 2026-12-13 |
 | **Requirements** | REQ-014, REQ-016, REQ-025, REQ-028; NFR-010, NFR-011, NFR-012, NFR-022, NFR-030, NFR-032, NFR-033; requirements §2.1 and §7 ("Deliberately left for later"); A-20, A-21 |
 | **Review group** | 3 — data ownership, identity and integrity. Decided together with ADR-0008; ADR-0010 and ADR-0011 rely on it |
 
@@ -132,3 +132,12 @@ The browser stores the value and returns it unasked. The application looks the v
 **When we would outgrow the simpler solution.** At the first real diner who expects to check an order from a second device, or the first deployment on the public internet, where an anonymous bearer token over plain HTTP is no longer acceptable.
 
 **Sources** (all checked 2026-12-13). MDN, "Set-Cookie" (`HttpOnly`, `Secure`, `SameSite`, session cookies, name prefixes; page last modified 2026-09-01) — <https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie>. MDN, `EventSource()` constructor: the only option is `withCredentials` — <https://developer.mozilla.org/en-US/docs/Web/API/EventSource/EventSource>. WebKit, "Full Third-Party Cookie Blocking and More", 2020-03-24 (the seven-day cap on script-writable storage) — <https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/>. Starlette, `SessionMiddleware` — <https://www.starlette.dev/middleware/>. Chrome for Developers, cookie lifetime capped at 400 days — <https://developer.chrome.com/blog/cookie-max-age-expires>. MDN, features restricted to secure contexts (neither cookies nor Web Storage is listed) — <https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Secure_Contexts/features_restricted_to_secure_contexts>. Not verified: that cookies are shared across ports of one host (the long-standing rule, stated from general knowledge); the rebinding attack and the `Host` check of rule 8; Chrome's handling of cookies when private windows close; whether Safari caps the lifetime of a cookie set by the server on its own site; how Safari on an iPhone treats cookies for a site reached by network address over plain HTTP — to be confirmed in the iPhone check.
+
+## Acceptance
+
+Accepted by the product owner on 2026-12-13. The text above is unchanged from what was accepted and is now fixed; "We propose" reads as "We will". The owner's words, recorded in full in `docs/discovery-notes.md`, section 2, "Owner's decisions on ADR-0004 and ADR-0007 to ADR-0011 (2026-12-13)":
+
+> ADR-0008 and ADR-0009:
+> Accept as proposed.
+
+The owner also accepted the main session's remaining interpretations as stated (open-questions Q-024 and Q-025).
