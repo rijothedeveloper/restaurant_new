@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Approved |
 | **Owner** | Claude (main session) |
-| **Approved by / on** | — |
+| **Approved by / on** | Product owner, 2026-12-13 |
 | **Last changed** | 2026-12-13 |
 
 The exact requests and replies between the browser screens and the backend for the first
@@ -83,7 +83,7 @@ here:
 |---|---|
 | Name | `diner_token` |
 | Value | 32 bytes from the operating system's secure source, written as 43 characters of URL-safe base64 without padding |
-| Attributes | `HttpOnly; SameSite=Lax; Path=/; Max-Age=604800` (7 days, sent again on every diner reply so it renews); no `Domain`; no `Secure` in Stage A (ADR-0009 rule 2) |
+| Attributes | `HttpOnly; SameSite=Lax; Path=/; Max-Age=604800` (7 days, sent again on every diner reply so it renews); no `Domain`; no `Secure` in Stage A (ADR-0009 rule 2). **Omitting `Secure` is permitted only in the isolated local and iPhone-check environment of NFR-033; any deployment beyond it uses HTTPS and `Secure` cookies** (`docs/security.md` section 5, T2) |
 | Holder key | The SHA-256 of the cookie value's 43 ASCII bytes, as 64 lowercase hexadecimal characters |
 | Set by | Any `/api/diner` request and the diner stream, when the request carries no valid cookie. A value that is not 43 characters of that alphabet is treated as absent |
 
@@ -92,9 +92,9 @@ Staff requests neither read nor set it (ADR-0009 rule 7).
 **On the phone check.** The attributes work over plain HTTP at the phone-link address,
 which is why `Secure` is absent (ADR-0009 rule 2). A cookie belongs to the exact host, so
 the Mac's browser at the loopback address and the iPhone at the phone-link address are
-two browsers with two carts — as intended. That Safari on the iPhone keeps a
-server-set, `HttpOnly` cookie for the stated lifetime is confirmed in the foundations
-task with the rest of the phone check.
+two browsers with two carts — as intended. **Foundations verification item:** that Safari on the iPhone keeps a server-set,
+`HttpOnly` cookie for the stated lifetime — confirmed in the foundations task with the
+rest of the phone check, not assumed.
 
 **When the cookie is gone** — expired after seven days without a visit, cleared, or a
 private window closed. The next request is a new browser: a new token and a new empty
@@ -175,7 +175,7 @@ will use this same shape; nothing is built for them.
 
 **When no outcome arrives.** A 500, a 503 or no reply at all to a change means the page
 does not know whether the change was saved. The page never sends a change again by
-itself. It reads again — the cart after a cart command, the orders list after a
+itself — an add above all, which is not idempotent (accepted for Stage A, consistent with ADR-0008). It reads again — the cart after a cart command, the orders list after a
 confirmation, the queue after a staff action — shows the result, and enables its
 controls only once that read has succeeded. The person then decides (section 5, "A
 repeated command").
@@ -559,3 +559,4 @@ task.
 |---|---|---|
 | 2026-12-13 | Initial draft for the first slice, written by the main session. | — |
 | 2026-12-13 | After the owner's decisions (AP-1 to AP-3 and the routine values approved) and the focused review: the stamp rule made exact per thing shown, with its order and format; the confirm outcomes made exclusive (409 before 422; a repeat on any review of a submitted cart); "when no outcome arrives" and the table of repeated commands; 413 for an oversized body, one error shape for every error, sign-in codes reserved; what happens when the cookie is gone; the phone-check note; ownership of lines and reviews spelled out; the stream carries no state; new section 10 on adapter and engine. Status unchanged: Draft. | — |
+| 2026-12-13 | **Approved**, with the owner's safeguards stated: no automatic retry after a lost or ambiguous reply, the authoritative state is read and shown (section 3); `Secure` omitted only in the isolated environment (section 2); Safari cookie persistence a foundations verification item (section 2). One stamp per thing shown accepted as a clarification of ADR-0010 rule 3. | Product owner, 2026-12-13 |

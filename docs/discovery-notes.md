@@ -2082,6 +2082,49 @@ that reading is the main session's and is put back to the owner. **Note:** no se
 architect subagent exists in the project; the main session reviewed sessions and
 security itself, and the database architect reviewed confirmation and transactions.
 
+### Owner's approval of the API contract; a security-architect subagent; UI/UX design next (2026-12-13)
+
+The owner's message, in full:
+
+> I approve the corrected API contract and both Q-028 recommendations.
+>
+> 1. Accept one live-update stamp per displayed resource as a clarification of ADR-0010, without creating a new ADR.
+> 2. Update the approved data model's command table to explicitly refuse review creation when a cart has already been submitted. Record the clarification in its change log.
+> 3. Accept non-idempotent cart additions for Stage A, consistent with ADR-0008.
+>
+> Ensure the following implementation safeguards are documented:
+>
+> * Following an ambiguous or lost response to a cart mutation, the frontend must retrieve and display the authoritative cart state. It must not automatically retry the mutation.
+> * Omitting the Secure cookie attribute is permitted only in the approved isolated local development and iPhone testing environment. Production deployment must use HTTPS and secure cookies.
+> * Safari cookie persistence remains a foundations verification item.
+>
+> Mark the API contract Approved, resolve Q-028, update the handoff and relevant project records, and commit locally.
+> Additionally, establish a dedicated security-architect subagent following the conventions of the existing project subagents. Its responsibilities should include threat modeling, authentication, authorization, session management, secrets, database privileges, dependency security and future integration security.
+> Do not reopen approved architectural decisions or repeat completed reviews without a specific material reason.
+> After completing the approval and documentation updates, proceed with the UI/UX design and interaction flows for the first approved slice.
+> Use the appropriate existing subagents, limit their context to relevant documents, and keep the design aligned with the approved requirements, data model, security design and API contract.
+> The UI/UX design should cover:
+>
+> * Diner menu and item selection
+> * Cart management
+> * Explicit ASAP pickup selection
+> * Order review and confirmation
+> * Changed-price and unavailable-item handling
+> * Order confirmation and status tracking
+> * Staff dashboard and permitted order actions
+> * Loading, empty, error, disconnected and reconnection states
+> * Mobile Safari usability
+> * Accessibility and prevention of accidental duplicate actions
+>
+> Keep the UI/UX document in Draft until I approve it.
+> Do not begin application implementation or push to GitHub.
+> Report the completed changes, commit identifiers, unresolved decisions and UI/UX design findings.
+
+**How this is classified.** OWNER-CONFIRMED: `docs/api.md` approved; Q-028's two
+recommendations; non-idempotent cart additions accepted for Stage A; three safeguards to
+be documented; a `security-architect` subagent to be created; UI/UX design for the first
+slice to follow, kept in Draft; no implementation and no push.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

@@ -8,12 +8,11 @@ them. Where it differs from a document under `docs/`, the document decides.
 - **No application code exists, and none is authorised yet.** There are no `Ready` tasks.
 - **Approved:** `docs/workflow.md`, `docs/product-brief.md`, `docs/requirements.md`
   (Stage A baseline, 2026-12-13).
-- **Approved:** `docs/data-model.md` and `docs/security.md` (2026-12-13).
+- **Approved:** `docs/data-model.md`, `docs/security.md` and `docs/api.md` (2026-12-13).
 - **Accepted decisions:** ADR-0001 to ADR-0013 in `docs/decisions/` (index in its
   `README.md`). Each accepted record ends with an "Acceptance" section holding the
   owner's directions — read it with the record.
 - **Draft, not authoritative:** `docs/architecture.md`, `docs/voice-feasibility-plan.md`.
-- **Draft, not authoritative:** `docs/api.md`.
 - **Not written yet:** `docs/ai-design.md`, any task.
 - The repository has one remote, `origin` on GitHub, added and first pushed at the owner's
   instruction on 2026-12-13. Each later push still needs the owner's instruction.
@@ -52,7 +51,7 @@ proposed in `docs/architecture.md` section 8.5 and fixed in the foundations task
 
 ## Remaining design work (Claude)
 
-1. `docs/api.md` for the first slice — drafted 2026-12-13, awaiting the owner's approval.
+1. `docs/ui-design.md` for the first slice — screens and interaction flows.
 2. `docs/ai-design.md` and the Group 4 records.
 3. `docs/architecture.md` completed (sections 8.1 to 8.5) and put to the owner for approval.
 4. Task plans, each approved by the owner before any task is `Ready`.

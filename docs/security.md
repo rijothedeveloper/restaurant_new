@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Approved |
-| **Owner** | Claude (main session) |
+| **Owner** | `security-architect` (first written by the main session) |
 | **Approved by / on** | Product owner, 2026-12-13 |
 | **Last changed** | 2026-12-13 |
 

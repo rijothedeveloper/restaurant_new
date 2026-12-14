@@ -1637,4 +1637,4 @@ against an idempotency key for cart changes. The contract's rule is that the pag
 resends a change without first reading the cart again; an order still cannot differ from
 what the diner confirmed.
 
-**Resolution:** —
+**Resolution:** resolved by the owner, 2026-12-13. `docs/api.md` is Approved. One stamp per thing shown is accepted as a clarification of ADR-0010 rule 3, with no new record; data-model.md section 6.3 is clarified; non-idempotent cart additions are accepted for Stage A, consistent with ADR-0008, with the no-automatic-retry rule stated in api.md section 3.
