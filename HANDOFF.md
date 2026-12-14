@@ -72,8 +72,11 @@ Milestones A0 to A5 are defined in `docs/requirements.md` and mapped in
    Actions workflow → TASK-002 database, roles and migrations → TASK-003 server shell
    and isolation → TASK-004 phone-check mode. The commands they fix are recorded in
    `AGENTS.md`. Work is on task branches and reaches `main` only through a pull
-   request; every push, pull request and repository setting needs the owner's
-   authorisation. TASK-002 waits on the owner installing Docker Desktop.
+   request, which the owner merges by hand. A task branch's pushes are authorised once
+   per task and a pull request separately. **TASK-001 is `Ready`** (2026-12-14);
+   TASK-002 to TASK-004 are `Draft`, approved in structure, each becoming `Ready` when
+   the one before it is `Done`. TASK-002 also waits on the owner installing Docker
+   Desktop. **No push until Q-032 (repository visibility) is decided.**
 2. **First end-to-end slice:** menu → cart → validation → order submission → restaurant
    dashboard → staff acknowledgement (`docs/architecture.md` section 5).
 3. Later slices follow the milestones; the AI conversation waits for Group 4.

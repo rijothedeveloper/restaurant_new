@@ -103,10 +103,17 @@ migrations — database migration validation.
   extend it in each later task with the checks that task adds. Run every check locally
   as well and record the results.
 - **Never push to `main`.** Work on `task/TASK-###-slug`; a task reaches `main` only
-  through a pull request. **Pushing a branch, opening or merging a pull request, and
-  changing any repository setting each need the product owner's explicit
-  authorisation** — ask, and wait. Until a push is authorised, the local results are
-  the evidence.
+  through a pull request. **Remote actions need the product owner's explicit
+  authorisation** — ask, and wait: pushing a task branch (authorised once per task; it
+  then covers later pushes to that same branch until the task is complete); opening a
+  pull request (authorised separately); any repository setting (each time). **Never
+  force push or rewrite pushed history. You never merge a pull request: the owner
+  does.** Until a push is authorised, the local results are the evidence.
+- **Check your environment before relying on it.** At the start of a task, record in the
+  implementation notes what you are running on — operating system, whether commands
+  run in a sandbox, network access, and whether the tools the task needs (for example
+  Docker, `lsof`, a browser) are actually usable. A check you cannot run is reported as
+  not run, with the reason; it is never assumed to pass.
 - The pipeline uses standard GitHub-hosted runners, fictional test data and disposable
   test databases whose credentials exist only in the workflow run. It never uses local
   development credentials, never deploys, and never uses a paid runner or service.
@@ -156,14 +163,15 @@ When Claude sets the task to `Reviewed` and records the reviewed commit:
    `tasks/`, or `docs/`. If it lists anything else — or if bringing the branch up to
    date with `main` required resolving a conflict in an implementation file — do not
    merge. Set the task back to `In Review` so the change can be reviewed.
-2. Merge the task branch into `main` through its pull request, once its required
-   status checks pass and the owner has authorised the merge. Never push to `main`.
+2. Tell the owner the task is ready to merge. **The owner merges the pull request**
+   on GitHub once its required status checks pass. You do not merge and never push to
+   `main`.
 3. Confirm the quality checks pass on `main`. If they fail, fixing that comes first,
    and the fix is reviewed like any other change.
 4. Record the merge commit in the task's metadata and set the `Status` to `Done`.
 
-No separate *review* approval is needed for this merge; the remote action itself needs
-the owner's authorisation, as every push does. Do not merge a task in any other status.
+After the owner's merge, bring `main` up to date locally, confirm the checks pass on it,
+and record the merge commit. A task in any other status is not merged.
 
 ## Production and real-world actions
 

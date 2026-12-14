@@ -2427,6 +2427,107 @@ The owner's message, in full:
 Cloud the preferred candidate, the hosting decision still open; documentation only.
 Nothing is authorised: no installation, workflow run, spending, provisioning or push.
 
+### Owner's approval of TASK-001, and decisions on pushes, security checks and the repository (2026-12-14)
+
+The owner's message, in full:
+
+> I approve TASK-001 and the proposed foundations task
+> structure, subject to the following decisions.
+>
+> Q-030 — PUSH AUTHORIZATION
+>
+> Accept authorization once per task.
+>
+> Once I explicitly authorize a task branch for pushing,
+> subsequent pushes to that same branch are permitted
+> until the task is completed.
+>
+> Opening a pull request requires separate authorization.
+>
+> Do not push directly to main.
+> Do not force push or rewrite shared history.
+>
+> I will manually merge pull requests after successful
+> CI checks and independent code review.
+>
+> Q-031 — SECURITY CHECKS
+>
+> Accept the proposed automated security tests,
+> secret-file checks and locked dependency installations.
+>
+> Keep dependency vulnerability scanning and additional
+> security tooling recorded as pre-pilot obligations.
+>
+> Accept the three proposed assumptions regarding
+> migration grants, phone-check allow-list behavior
+> and loopback access.
+>
+> Have the security architect verify migration grants
+> before TASK-002 becomes Ready, using a focused review.
+>
+> CODEX ENVIRONMENT
+>
+> I intend to run Codex locally on my Mac using the
+> existing repository.
+>
+> Verify the actual execution environment and required
+> capabilities before relying on Mac-specific checks.
+>
+> GITHUB REPOSITORY
+>
+> The repository is currently public, but this is a
+> commercial software product.
+>
+> I prefer a private repository.
+>
+> Before any push:
+>
+> - Review the eleven pending commits for sensitive
+>   information and confidential business records.
+> - Check the consequences of changing repository
+>   visibility, including branch protection and CI usage.
+> - Present the recommended repository configuration.
+>
+> Do not change repository visibility, push commits,
+> open pull requests or change GitHub settings yet.
+>
+> TERRAFORM
+>
+> Record Terraform as the selected infrastructure-as-code
+> technology for future cloud infrastructure.
+>
+> Include it in the roadmap and handoff documents.
+>
+> Terraform must not become a dependency of the four
+> current foundations tasks.
+>
+> TASK READINESS
+>
+> Mark TASK-001 Ready if its prerequisites are satisfied.
+>
+> Keep TASK-002 through TASK-004 in the appropriate
+> dependency-controlled status.
+>
+> Update AGENTS.md and HANDOFF.md as necessary.
+>
+> Commit documentation changes locally.
+>
+> Do not begin application implementation.
+>
+> Provide the exact initial prompt for Codex to implement
+> TASK-001, including relevant document references,
+> branching instructions, acceptance criteria and
+> completion reporting expectations.
+>
+> Keep the response concise.
+
+**How this is classified.** OWNER-CONFIRMED: TASK-001 approved; push authorisation once
+per task, pull requests separately, no force push, the owner merges by hand; Q-031's
+security-check scope and three assumptions, with `security-architect` to verify the
+migration grants; Codex to run locally on the Mac, its environment verified first; a
+private repository preferred, with a review and a recommendation before any push;
+Terraform as already recorded in ADR-0014. Nothing remote is authorised.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

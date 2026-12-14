@@ -2,7 +2,7 @@
 
 | Field | Value | Set by |
 |---|---|---|
-| **Status** | Draft | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
+| **Status** | Ready | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
 | **Slice** | A0 — Foundations | Claude |
 | **Requirements** | No `REQ` — foundations work implements no functional requirement (`tasks/PLAN-A0-foundations.md` section 4). NFR-020 (fictional data only, as it applies to test data). Every other criterion traces to an accepted ADR (ADR-0002, ADR-0003, ADR-0005, ADR-0006), to the workflow's automated quality checks, to an approved document section, or to the owner's decision F-1 of 2026-12-14 (continuous integration from the beginning) | Claude |
 | **Architecture documents** | docs/architecture.md §2 (the one dependency rule), §8.4, §8.5 (development tools, pinned dependencies, compatibility, the two flags); docs/security.md §1 (pinned versions), §8 (T2 row: scanning is not Stage A), §12; docs/workflow.md "Automated quality checks", "Production and real-world actions"; ADR-0002, ADR-0003, ADR-0005 rule 1, ADR-0006 | Claude |
@@ -10,7 +10,7 @@
 | **Review level** | Standard | Claude |
 | **Focused review** | None | Claude |
 | **Created** | 2026-12-14 | Claude |
-| **Ready on** | — | Claude |
+| **Ready on** | 2026-12-14 | Claude |
 | **Branch** | `task/TASK-001-project-skeleton-and-quality-checks` | Codex |
 | **Reviewed commit** | — (full SHA, when set to Reviewed) | Claude |
 | **Merge commit** | — (full SHA, when set to Done) | Codex |
@@ -165,7 +165,7 @@ Each criterion is observable, testable, and cites its source. "Workflow" means `
 - [ ] **AC-14** (F-1 "Apply least-privilege GitHub Actions permissions"): Top-level `permissions` is exactly `contents: read`; no job-level block widens it; every action is pinned to a full commit SHA and published by GitHub or by uv's publisher; `pull_request_target` is absent.
 - [ ] **AC-15** (F-1 "Keep local and CI quality commands consistent"; workflow — "The same commands run on a developer machine and in continuous integration"): Each check step of the workflow runs the command recorded for that check in `AGENTS.md`, character for character; lint, type check, unit tests, integration tests and build are separate named steps, and a failure in one does not skip the others.
 - [ ] **AC-16** (F-1 "Use isolated disposable test databases", "Never use local development database credentials", "Do not deploy the application"; workflow — "It never deploys to production"; NFR-020): The workflow starts no database, contains no credential and no `secrets.` reference, and has no step that deploys, publishes, releases or writes to the repository; no fixture or test data names a real person or business. The structure test of Specification item 10 exists and fails when each of its conditions is broken in a fixture copy of the file.
-- [ ] **AC-17** (F-1 "initial functioning GitHub Actions workflow"; workflow — production and real-world actions): After the owner has (i) verified the account's included Actions usage and spending controls and (ii) explicitly authorised pushing this task branch and opening its pull request, the pull-request run and one manual run of the workflow on that branch both finish with `checks` successful for the commit under review. The run addresses, the commit SHA and the exact status-check name GitHub displays are recorded in the implementation notes. Until both owner actions have happened, nothing is pushed and this criterion is not met.
+- [ ] **AC-17** (F-1 "initial functioning GitHub Actions workflow"; workflow — production and real-world actions): After the owner has (i) verified the account's included Actions usage and spending controls and (ii) explicitly authorised pushing this task branch and, separately, opening its pull request, the pull-request run and one manual run of the workflow on that branch both finish with `checks` successful for the commit under review. The run addresses, the commit SHA and the exact status-check name GitHub displays are recorded in the implementation notes. Until both owner actions have happened, nothing is pushed and this criterion is not met.
 - [ ] **AC-18** (F-1 "Document checks that require physical Mac or iPhone verification separately"): The Commands section of `AGENTS.md` contains the table "Checks not run in CI" with the four columns of Specification item 4.
 
 ## Required tests

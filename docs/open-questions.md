@@ -31,6 +31,7 @@ Only the product owner resolves an entry. Resolved entries stay in the log.
 | Q-029 | 2026-12-14 | Question | Four points from the cross-document architecture review (architecture AS-9 to AS-12): the test roles' password file; the reading of ADR-0013 rule 4; the clock in the first slice; one wording difference between security.md and api.md. | AS-9, AS-10: the foundations task. AS-11: the first slice's task plan. | Main session |
 | Q-030 | 2026-12-14 | Question | How the owner's authorisation for remote actions is given during a task, and who merges a pull request. | The first push of TASK-001 — not its local implementation. | Main session |
 | Q-031 | 2026-12-14 | Assumption | Three assumptions and three questions in the foundations task files (TA-1 to TA-3; the meaning of "security checks" in CI; where Playwright first appears; whether Codex runs on the owner's Mac). | TASK-002 (TA-1) and TASK-004 (TA-2, TA-3) becoming `Ready`. TASK-001 is not blocked. | Main session |
+| Q-032 | 2026-12-14 | Question | Repository visibility and configuration before any further push: the owner prefers a private repository; planning documents have been public since 2026-12-13. | Every push, pull request and remote CI run. Local implementation of TASK-001 is not blocked. | Main session |
 
 ## Resolved
 
@@ -1685,7 +1686,7 @@ The repository is public (checked 2026-12-14), where standard GitHub-hosted runn
 normally free of charge; the owner verifies the included usage and spending controls
 before the first remote run, as directed.
 
-**Resolution:** —
+**Resolution:** resolved by the owner, 2026-12-14. (1) Pushing a task branch is authorised once per task and covers later pushes to that branch until the task is complete; opening a pull request is authorised separately; no direct push to `main`, no force push, no rewriting of shared history. (2) The owner merges pull requests by hand, after successful checks and independent review. (3) Branch protection is not yet approved: it depends on the repository's visibility — see Q-032. Recorded in `docs/workflow.md` and `AGENTS.md`.
 
 ### Q-031: Assumptions in the foundations task files
 
@@ -1709,5 +1710,48 @@ first slice's tables and routes and are carried to its tasks; Safari cookie pers
 likewise (`docs/api.md` section 2 says "the foundations task" — to be clarified there when
 the first slice is planned). The iPhone's real width is recorded by the owner; the
 360-pixel case of NFR-010.1 is an automated browser test.
+
+**Resolution:** resolved by the owner, 2026-12-14. Item 4 accepted as written; dependency vulnerability scanning and further security tooling stay pre-pilot obligations (`docs/security.md`, T2). TA-1, TA-2 and TA-3 accepted; TA-1 is verified by `security-architect` in a focused review before TASK-002 becomes `Ready`. Item 5 stays as written. Item 6: the owner intends to run Codex locally on the Mac in this repository; Codex verifies and records its actual environment before relying on Mac-specific checks (`AGENTS.md`).
+
+### Q-032: Repository visibility before any further push
+
+- **Kind:** Question
+- **Raised:** 2026-12-14 by the main session, at the owner's direction
+- **Blocks:** every push, pull request and remote CI run (TASK-001 AC-17). Not local work.
+
+The owner, 2026-12-14: "The repository is currently public, but this is a commercial
+software product. I prefer a private repository."
+
+**What is already public.** The push the owner instructed on 2026-12-13 published 42
+files, among them the product brief, the requirements, the discovery notes (the owner's
+messages verbatim, and the company's name), the customer discovery kit, the open
+questions including the legal ones, and the voice feasibility plan. The repository has
+no forks, stars or watchers (checked 2026-12-14). Making it private stops further
+access; it cannot recall what was already cloned, cached or indexed.
+
+**The unpushed commits** (12 on 2026-12-14) were scanned: no password, key, token,
+e-mail address, telephone number or local file path. They add design documents of the
+same kind — API contract, UI design, security design, task files — and more of the
+owner's messages verbatim.
+
+**Consequences of private, on a personal GitHub Free account** (GitHub's documentation,
+read 2026-12-14; the account's plan was not confirmed):
+
+| | Public | Private on Free |
+|---|---|---|
+| Standard-runner Actions usage | Free | An included monthly amount ($12, about 2,000 Linux minutes at the listed rate); with no payment method, usage is blocked when it runs out |
+| Protected branches | Available | Listed only under GitHub Pro and Team — so the proposed branch protection would not be enforceable |
+| Artifacts | — | 500 MB shared with Packages |
+
+| Option | What it means |
+|---|---|
+| (a) Private on Free | No cost. CI works within the included amount. "No direct push to `main`" rests on the rule in `AGENTS.md` and the owner merging by hand, not on GitHub enforcing it |
+| (b) Private on GitHub Pro | A paid subscription — the owner's own action. Branch protection enforceable |
+| (c) Stay public | Free CI and enforceable protection; every further document is published |
+
+**Recommendation:** (a) now, since the owner prefers private and merges by hand anyway;
+move to (b) before a second person or an external pilot. Under either, before the first
+remote run: confirm no payment method is on file or set a zero Actions budget, and set
+default workflow permissions to read-only.
 
 **Resolution:** —
