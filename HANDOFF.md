@@ -12,7 +12,8 @@ them. Where it differs from a document under `docs/`, the document decides.
 - **Accepted decisions:** ADR-0001 to ADR-0012 in `docs/decisions/` (index in its
   `README.md`). Each accepted record ends with an "Acceptance" section holding the
   owner's directions — read it with the record.
-- **Draft, not authoritative:** `docs/architecture.md`, `docs/voice-feasibility-plan.md`.
+- **Draft, not authoritative:** `docs/architecture.md`, `docs/security.md` (database roles
+  undecided — Q-027), `docs/voice-feasibility-plan.md`.
 - **Not written yet:** `docs/api.md`, `docs/ai-design.md`, any task.
 - The repository is local only. There is no remote, and none may be added without the
   owner's authorisation.

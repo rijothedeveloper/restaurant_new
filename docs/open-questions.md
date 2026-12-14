@@ -26,6 +26,7 @@ Only the product owner resolves an entry. Resolved entries stay in the log.
 | Q-024 | 2026-12-13 | Assumption | The architecture draft's assumptions AS-1 to AS-7 ([architecture.md](architecture.md) section 13) and the timing of the brief's D-8 (one restaurant or many). AS-4 was settled by the owner on 2026-12-13 (Python is the owner's preferred backend language). Still needing the owner before the documents they affect are written: D-8 (proposed in ADR-0007; needed for the data model) and AS-2 (how NFR-033 is enforced and verified during the iPhone check). | D-8: `data-model.md` and approval of `architecture.md`. AS-2: section 8.3 of the architecture. The others: the documents named in the entry. | software-architect (logged by the main session) |
 | Q-025 | 2026-12-13 | Assumption | The Group 3 decision records' questions and assumptions (ADR-0007 to ADR-0011): the standard reviewers use for restaurant-scoping work; whether a dashboard tab that the browser has frozen or discarded is "Operational"; order lookup limited to the browser that placed the order; cookie lifetime and cart expiry; founder commands not announced to open screens; and a wording difference between the requirements and the brief on when one restaurant's data is separated from another's. | Each blocks the record named beside it, and through ADR-0007 the data model. | software-architect (logged by the main session) |
 | Q-026 | 2026-12-13 | Assumption | The data model draft's assumptions DM-1 to DM-18 and findings F-1 to F-12 ([data-model.md](data-model.md) sections 13 and 15), and the main session's review findings. | Approval of `data-model.md`. | database-architect (logged by the main session) |
+| Q-027 | 2026-12-13 | Conflict | Database roles in Stage A: the owner's three roles (`postgres`, `app_migrator`, `app_runtime`) against ADR-0004 item 5 and the approved data model (DM-15), which keep one superuser. Also the security draft's proposals SD-2 to SD-4. | Approval of `docs/security.md`; the foundations task. | Main session |
 
 ## Resolved
 
@@ -1568,3 +1569,37 @@ accepted records.
   specification until the first migration and its tests exist.
 
 **Resolution:** resolved by the owner, 2026-12-13 ("Approve"). `docs/data-model.md` is Approved. Settled as recommended: DM-1 and DM-2; DM-5 as a transport limit; DM-6; DM-8; DM-11 with AS-1 option (a); DM-13; DM-14 (not now); DM-15 (keep the superuser); DM-16; DM-17; DM-18; F-1 to F-3; and F-11 form (b) — the refinements are proposed as ADR-0012, which awaits the owner's acceptance. Still to be carried into other documents: DM-3, DM-5's ceiling and DM-18 into the architecture and `docs/api.md`; F-10 before A3.
+
+### Q-027: Database roles in Stage A — three restricted roles, or the one superuser
+
+- **Kind:** Conflict
+- **Raised:** 2026-12-13 by the main session
+- **Blocks:** approval of [security.md](security.md); the foundations task's database set-up.
+
+**The two statements.**
+
+- The owner, 2026-12-13 (discovery-notes.md section 2): "Confirm whether the previously
+  requested restricted database roles are incorporated into the approved design. —
+  postgres: bootstrap and administration — app_migrator: schema ownership and migrations
+  — app_runtime: restricted application operations. If this remains unresolved, flag it
+  explicitly for the security design and reconcile the relevant ADRs."
+- ADR-0004 (accepted), arrangement item 5: "The application connects as the image's one
+  built-in user, a superuser. That is accepted in Stage A … a separate role with fewer
+  rights is decided with hosting (Group 5)." The data model approved on 2026-12-13 keeps
+  this (section 10.5; DM-15, option (a)).
+
+**Finding.** The three roles are not in the approved design, and no earlier request for
+them is recorded in the repository. ADR-0012 does not concern roles.
+
+**Options.** (A) Keep the one superuser in Stage A. (B) Adopt the three roles from the
+foundations slice: recorded as a new ADR-0013 refining ADR-0004 item 5, with
+data-model.md sections 9.5, 9.6 and 10.5 changed to match as a change to an approved
+document.
+
+**Recommendation:** (B) — security.md section 4, SD-1, with the comparison and cost.
+
+**Also open with the security draft** (security.md section 20): SD-2, the start-up
+listening check in ordinary mode; SD-3, three database timeouts; SD-4, the acceptance
+record shown with each milestone.
+
+**Resolution:** —

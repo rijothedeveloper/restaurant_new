@@ -20,6 +20,7 @@ created, approved, and changed is described in [workflow.md](workflow.md).
 | [architecture.md](architecture.md) | Components and their boundaries, the first slice, the proposed stack, cross-cutting design, the decision map | `software-architect` | Draft, 2026-12-13; rests on accepted ADR-0002 to ADR-0011; sections 8.1 to 8.5 to be completed |
 | `api.md` | API contracts | `software-architect` | Not started |
 | [data-model.md](data-model.md) | Entities, schema, constraints, transactions and locking, restaurant scoping, migrations, data handling | `database-architect` | Approved — Product owner, 2026-12-13 |
+| [security.md](security.md) | Stage A threat model, isolation, database roles, cookie and order access, input handling, privacy, logging, secrets, AI boundaries, timeouts, security tests; what is mandatory now, before a pilot, and later | Claude (main session) | Draft, 2026-12-13 — awaiting the owner's review (Q-027) |
 | `ai-design.md` | AI features: models, prompts, grounding, guardrails, evaluation, cost | `ai-architect` | Not started |
 
 Documents marked "Not started" are created when their stage begins, so that an empty
