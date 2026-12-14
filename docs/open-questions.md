@@ -27,6 +27,7 @@ Only the product owner resolves an entry. Resolved entries stay in the log.
 | Q-025 | 2026-12-13 | Assumption | The Group 3 decision records' questions and assumptions (ADR-0007 to ADR-0011): the standard reviewers use for restaurant-scoping work; whether a dashboard tab that the browser has frozen or discarded is "Operational"; order lookup limited to the browser that placed the order; cookie lifetime and cart expiry; founder commands not announced to open screens; and a wording difference between the requirements and the brief on when one restaurant's data is separated from another's. | Each blocks the record named beside it, and through ADR-0007 the data model. | software-architect (logged by the main session) |
 | Q-026 | 2026-12-13 | Assumption | The data model draft's assumptions DM-1 to DM-18 and findings F-1 to F-12 ([data-model.md](data-model.md) sections 13 and 15), and the main session's review findings. | Approval of `data-model.md`. | database-architect (logged by the main session) |
 | Q-027 | 2026-12-13 | Conflict | Database roles in Stage A: the owner's three roles (`postgres`, `app_migrator`, `app_runtime`) against ADR-0004 item 5 and the approved data model (DM-15), which keep one superuser. Also the security draft's proposals SD-2 to SD-4. | Approval of `docs/security.md`; the foundations task. | Main session |
+| Q-028 | 2026-12-13 | Question | Approval of `docs/api.md` after its focused review: two points that touch accepted or approved text, and the owner's message that arrived cut off. | Approval of `docs/api.md`. | Main session |
 
 ## Resolved
 
@@ -1603,3 +1604,37 @@ listening check in ordinary mode; SD-3, three database timeouts; SD-4, the accep
 record shown with each milestone.
 
 **Resolution:** resolved by the owner, 2026-12-13: option (B), three roles from the foundations milestone — ADR-0013, accepted; data-model.md sections 9.5, 9.6 and 10.5 changed to match. SD-2, SD-3 and SD-4 approved; `docs/security.md` is Approved.
+
+### Q-028: The API contract after its focused review
+
+- **Kind:** Question
+- **Raised:** 2026-12-13 by the main session
+- **Blocks:** approval of [api.md](api.md).
+
+The owner approved AP-1 to AP-3 and asked for a focused review before the contract is
+marked Approved (discovery-notes.md section 2). The database architect reviewed
+confirmation and transactions (3 blocking, 7 non-blocking, 6 notes — all wording in
+api.md, all applied); the main session reviewed sessions, the cookie, errors, live
+updates and engine independence. No finding changes a table, a lock, a requirement or
+the first slice's scope. Three points are the owner's:
+
+1. **The owner's message ended mid-sentence** ("If the review identifies no material
+   conflicts or unresolved"). The contract is therefore left in Draft and put back for
+   approval, not marked Approved on a guess.
+2. **ADR-0010 rule 3** says the page asks again "whenever a tick's stamp differs from the
+   one its last read returned". A page that shows two things (the menu and the cart; the
+   queue and one order) can miss a change under that wording. api.md section 1 keeps one
+   stamp per thing shown. Read as making the rule exact, within the record — not a
+   departure. *Recommendation:* accept that reading; no new record.
+3. **data-model.md section 6.3**, the row for "Build a review", does not say "refuse if
+   the cart is submitted", although section 5.1 states that rule for every cart command.
+   api.md relies on section 5.1. *Recommendation:* add the phrase to section 6.3 as a
+   clarification of an approved document.
+
+**Known and accepted, not a defect:** adding a line is not idempotent — if an add was
+saved and its reply lost, sending it again doubles the quantity. ADR-0008 decided
+against an idempotency key for cart changes. The contract's rule is that the page never
+resends a change without first reading the cart again; an order still cannot differ from
+what the diner confirmed.
+
+**Resolution:** —

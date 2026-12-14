@@ -49,10 +49,27 @@ rendering, so a device set to another time zone cannot show a wrong one (REQ-021
 { "at": "2026-12-12T18:20:00-08:00", "local": "6:20 pm" }
 ```
 
-**The change stamp.** Every reply to a read or a change carries `"stamp"`, an opaque
-string. The page keeps the stamp of its latest read and re-reads when a tick's stamp
-differs (ADR-0010 rule 3; section 6). The server computes a reply's stamp before it reads
-the data (`docs/data-model.md` section 6.7). A page never interprets a stamp.
+**The change stamp.** Every read and every outcome carries `"stamp"`, an opaque string; a
+problem (section 3) carries none. A page never interprets a stamp.
+
+- *What the page keeps.* For each thing it shows — the menu, the cart, an order, the
+  queue — the page keeps the stamp of the reply that last supplied that whole thing, and
+  re-reads each one whose stamp differs from a tick's (ADR-0010 rule 3, made exact for a
+  page that shows more than one read; section 7).
+- *What a change reply replaces.* Only the stamp of what it carries whole: a cart
+  command's reply, the cart; a confirmation, the order (the cart is read again); a staff
+  action carries one order, so the queue's stamp stays and the next tick causes the
+  re-read. Otherwise a reply could carry a stamp that already counts an order the page
+  has not been shown.
+- *Order on the server.* For a read: the stamp, then the data. For a change, and for the
+  cart read when it starts a cart: the write, then the stamp, then the data in the
+  reply, sent only after the commit. A stamp is never computed after the data it travels
+  with (`docs/data-model.md` section 6.7).
+- *Format.* A hash of the ingredients of data model section 6.7 joined in a fixed order,
+  so that a diner's browser cannot read the restaurant's count of order events from it.
+  A diner with no open cart has no cart part; the diner stream never starts a cart.
+
+**Lines** of a cart, a review and an order are listed in the order they were added.
 
 **Field names** are `snake_case`. A field that does not apply is absent, not `null`,
 unless stated.
@@ -72,6 +89,22 @@ here:
 
 Staff requests neither read nor set it (ADR-0009 rule 7).
 
+**On the phone check.** The attributes work over plain HTTP at the phone-link address,
+which is why `Secure` is absent (ADR-0009 rule 2). A cookie belongs to the exact host, so
+the Mac's browser at the loopback address and the iPhone at the phone-link address are
+two browsers with two carts — as intended. That Safari on the iPhone keeps a
+server-set, `HttpOnly` cookie for the stated lifetime is confirmed in the foundations
+task with the rest of the phone check.
+
+**When the cookie is gone** — expired after seven days without a visit, cleared, or a
+private window closed. The next request is a new browser: a new token and a new empty
+cart. Nothing on the server expires or is deleted (ADR-0009 rule 1): the earlier cart
+and every order made from that browser stay in the database, stay on the dashboard,
+keep moving through their statuses, and remain retrievable by the founder by order
+number (NFR-030.3). What is lost is only that browser's own view of them — REQ-028.5
+asks for 24 hours. Tracking an order from anywhere else is not in Stage A
+(`docs/security.md` section 6).
+
 ## 3. Outcomes, errors and status codes
 
 ADR-0011 separates an *expected outcome* (the ordering rules working) from an *error*
@@ -86,10 +119,12 @@ ADR-0011 separates an *expected outcome* (the ordering rules working) from an *e
 | **Refused by an ordering rule** — the request was understood and the rules say no | 422 | An outcome |
 | **No longer what you were shown** — the target has moved on since the page last read it | 409 | An outcome, carrying the current state |
 | Malformed request — a defect in the page | 400 | A problem |
+| The body is larger than the limit | 413 | A problem |
 | The body is not declared as JSON | 415 | A problem |
-| No such cart, line, review or order — or not this browser's (indistinguishable) | 404 | A problem |
+| No such cart, line, review or order — or not this browser's (indistinguishable); no such address | 404 | A problem |
+| The address exists but not with that method | 405 | A problem |
 | The `Host` header is not the product's address | 400 | A problem |
-| A fault | 500 | A problem |
+| A fault — anything unexpected, including a database error that signals a defect: a refused constraint, the status trigger refusing, a detected deadlock | 500 | A problem |
 | The database cannot be reached; a database timeout | 503 | A problem |
 
 **An outcome** is the same object the conversation adapter will receive from the same
@@ -125,14 +160,32 @@ and `code` alone — the HTTP status agrees with them and adds nothing.
 It carries no stack trace, SQL, constraint detail or path (`docs/security.md` section 8,
 item 5). `request_id` is also returned in the header `X-Request-Id` on every reply and is
 the value the founder searches the log for. Problem codes: `malformed_request`,
-`unsupported_media_type`, `not_found`, `host_not_allowed`, `fault`, `unavailable`.
+`request_too_large`, `unsupported_media_type`, `not_found`, `method_not_allowed`,
+`host_not_allowed`, `fault`, `unavailable`.
+
+**Every error has this one shape** — including an unknown address, a wrong method and an
+unhandled exception, for which the framework's own replies are replaced. The streams
+answer with a problem when they refuse to open.
+
+**Sign-in errors.** Stage A has no sign-in, so no reply is 401 or 403. "Not yours" is
+answered 404 `not_found`, deliberately indistinguishable from "does not exist" (ADR-0009
+rule 5). The codes `unauthenticated` (401) and `forbidden` (403) are reserved for the
+staff sign-in that external deployment requires (NFR-033; `docs/security.md` T2) and
+will use this same shape; nothing is built for them.
+
+**When no outcome arrives.** A 500, a 503 or no reply at all to a change means the page
+does not know whether the change was saved. The page never sends a change again by
+itself. It reads again — the cart after a cart command, the orders list after a
+confirmation, the queue after a staff action — shows the result, and enables its
+controls only once that read has succeeded. The person then decides (section 5, "A
+repeated command").
 
 *A note for the implementer.* FastAPI answers a body that fails its model with 422 by
 default. Here that case is `malformed_request`, 400 — 422 is kept for the ordering rules —
 so the default handler is replaced. A malformed-request problem names the field and
 never repeats what was sent (`docs/security.md`, rule A-3).
 
-**Limits.** A request body larger than 16 KB is refused as `malformed_request` before it
+**Limits.** A request body larger than 16 KB is refused as `request_too_large` before it
 is read. The first slice has no text field. *Recorded for the next slice:* over-limit
 allergy text has a ceiling of 10,000 characters (`docs/data-model.md`, DM-5).
 
@@ -225,9 +278,12 @@ number that does not exist, is `not_found` (ADR-0009 rule 5).
 ## 5. Diner — changes
 
 Every address below that names a cart, line or review is `not_found` unless the browser
-holds it. A cart command on a cart that has already become an order answers 409,
-`"outcome": "stale"`, `"code": "cart_submitted"`, with `details.order_number` — the page
-then reads the cart again and gets the new empty one (ADR-0009 rule 6; REQ-025.5).
+holds it: the cart must be held by this browser's key, a line must belong to the cart
+named with it, and a review must be of a cart this browser holds. A cart command —
+building a review included — on a cart that has already become an order answers 409,
+`"outcome": "stale"`, `"code": "cart_submitted"`, with `details.order_number`. The
+refused command is not applied to the new cart; the page reads the cart again and gets
+the new empty one (ADR-0009 rule 6; REQ-025.5).
 
 On success every cart command returns `"outcome": "applied"` and the whole cart as
 `GET /api/diner/cart` returns it, under `"cart"`, so the page shows the new totals from
@@ -261,7 +317,7 @@ the line (REQ-011.2, .4). A refused change leaves the line as it was (REQ-011.3)
 | `option_not_offered` | An option the item does not offer | `option_id` |
 | `item_unavailable` | The item is unavailable (REQ-004.1) | `item_id`, `item_name` |
 | `item_not_on_menu` | No such item — for example a page left open across a reset | `item_id` |
-| `quantity_out_of_range` | Below 1 on an add or a quote, or above the limit; the message tells the diner to phone for larger orders (REQ-010.3; BR-005) | `max_quantity`, `restaurant_phone` |
+| `quantity_out_of_range` | Below 1 on an add or a quote, or above the limit — counted after merging with an identical line; the message tells the diner to phone for larger orders (REQ-010.3; BR-005) | `max_quantity`, `restaurant_phone` |
 | `pickup_not_available` | A pickup kind not in `pickup_options` | — |
 
 ### Building a review
@@ -297,18 +353,31 @@ the reasons (ADR-0011 rule 6; REQ-023.2). The page offers the confirm control on
 | `line_unavailable` | A line's item is unavailable (REQ-005.2); the review's lines show which | First |
 | `contact_missing`, `ordering_closed`, `pickup_not_eligible`, `allergy_text_unresolved` | Reserved spellings for REQ-020, REQ-022, BR-025 and REQ-036 | Later; confirmed with their slice |
 
-These spellings are the ones `docs/data-model.md` section 4.6 waits for.
+These spellings are the ones `docs/data-model.md` section 4.6 waits for. The first
+slice's constraint admits the three first-slice spellings only; each later slice adds
+its own. Reasons are listed in this table's order, each at most once.
+
+`line_id` in a review is the *cart's* line identifier, supplied from the cart the engine
+has just read under the cart lock; the stored review does not hold it, and its own row
+identifiers are never sent. `pickup` is absent from a review with
+`pickup_choice_missing`.
 
 ### Confirming a review — nothing about the order is sent
 
 | HTTP | `outcome` | `code` | Meaning | Carries |
 |---|---|---|---|---|
 | 201 | `created` | — | One order now exists for this review's cart (REQ-024.5) | `order`, as `GET /api/diner/orders/{number}` |
-| 200 | `created` | — | A repeat: the cart had already become this order. The same body, so a retry or a fifth press shows the same confirmation (REQ-025.1–.2) | `order` |
-| 409 | `changed` | `review_changed` | Something presented no longer holds; no order was created (REQ-024.1, .2, .4) | `review` — the new stored review — and `differences` |
-| 422 | `refused` | `review_not_confirmable` | The rebuilt review has blocking reasons | `review` |
+| 200 | `created` | — | A repeat: the cart had already become this order — whichever of its reviews is named. The same shape, so a retry or a fifth press shows the same confirmation (REQ-025.1–.2). `order` is the order as it now stands; the page shows it, not the review it held | `order` |
+| 409 | `changed` | `review_changed` | The named review is not the cart's latest, or the cart or anything presented has changed since it was built; no order was created (REQ-024.1, .2, .4) | `review` — the cart's latest review, stored by this call if it is new — and `differences` |
+| 422 | `refused` | `review_not_confirmable` | Nothing has changed, but the named review was not confirmable when it was built — a request the page never offers. No order; nothing stored | `review` — the named review |
 
-`differences` is a list, each entry one of:
+409 takes precedence: 422 is answered only when nothing differs. The review a 409
+carries may itself be not confirmable (for example `line_unavailable`). The submitted
+check comes first of all, so `superseded` is reachable only while the cart is open.
+
+`differences` compares the review named in the request with the one returned, has at
+least one entry, and is not stored; a repeat therefore reports the same differences plus
+`superseded`. Each entry is one of:
 
 | `kind` | Fields | Example |
 |---|---|---|
@@ -318,7 +387,32 @@ These spellings are the ones `docs/data-model.md` section 4.6 waits for.
 | `superseded` | — | A newer review of this cart exists |
 
 After `changed`, the page shows the new review and its differences; confirming *that*
-review's identifier is the second confirmation of REQ-024.1.
+review, if it is confirmable, is the second confirmation of REQ-024.1. A cart changed
+from 2 Garlic Naan to 3 and back to 2 since the review answers `cart_changed` with a new
+review of identical content — correct: the diner confirms what the engine has just
+presented.
+
+### A repeated command
+
+Idempotency rests on the database and the cart lock (ADR-0008 rules 4 and 6), never on
+the request: there is no idempotency key, and the page keeps no lock. What a repeat does
+when the first attempt was in fact saved:
+
+| Command | A repeat |
+|---|---|
+| Confirm | 200 `created`, the same order. Safe |
+| A staff action | 409 `not_applied`, the order as it stands. Safe |
+| Build a review | The same review. Safe |
+| Pickup; empty | The same result; at worst a later confirmation answers `cart_changed` |
+| Change a line | The same result, or `not_found` if the first merged or removed the line |
+| Remove a line | `not_found`; read the cart |
+| **Add a line** | **Adds again** — the quantity doubles, or the add is refused over the limit. Never repeated before the cart has been read again (section 3, "When no outcome arrives") |
+| `GET /api/diner/cart` | Safe: one open cart per browser, by constraint |
+
+After an unknown outcome on a confirmation, an empty cart does not mean "nothing was
+ordered": the page reads `GET /api/diner/orders` (REQ-025.2). The diner always reviews
+what the cart actually holds before confirming, so a doubled add can make a cart wrong
+but not an order that differs from what was confirmed.
 
 ## 6. Staff
 
@@ -375,10 +469,17 @@ data: {"clock": {"at": "2026-12-12T18:00:07-08:00", "local": "6:00 pm"}, "stamp"
 - `build` identifies the running build. A page whose own build differs reloads itself
   (ADR-0011 rule 8).
 
-**The page's obligations** (ADR-0010 rules 3 and 6): re-read with the ordinary `GET`s when
-a tick's stamp differs from its last read's, whenever the connection opens or reopens,
-and whenever the tab becomes visible; show "Not connected" when no tick has arrived for 5
-seconds. The dashboard sounds its alert when a re-read shows a `submitted` order it had
+**The stream carries no state.** A tick says only "ask again"; what is true is always
+what the ordinary `GET`s return. A missed tick, a dropped connection or a restarted
+server therefore loses nothing: there is nothing to replay.
+
+**The page's obligations** (ADR-0010 rules 3 and 6): re-read each thing it shows with the
+ordinary `GET`s when a tick's stamp differs from that thing's stamp (section 1),
+whenever the connection opens or reopens, and whenever the tab becomes visible; show
+"Not connected" when no tick has arrived for 5 seconds, and until ticks return. If the
+browser stops retrying the connection, the page opens a new one. A change attempted
+while disconnected gets no reply and is handled as section 3's "When no outcome
+arrives". The dashboard sounds its alert when a re-read shows a `submitted` order it had
 not seen (REQ-062); the sound and the "Sound is off" warning (REQ-064) are page
 behaviour and need nothing from this API.
 
@@ -416,15 +517,34 @@ earlier does not know. The page's rule from the first slice: an unknown `code` i
 by its `message`, and an unknown `kind` is shown as "your order changed" with the new
 review.
 
-## 10. Assumptions and points for the owner
+## 10. What belongs to the web adapter, and what to the engine
+
+The contract above is the *web adapter's*. The ordering engine underneath knows nothing
+of HTTP, cookies or browsers (ADR-0002; ADR-0009 rule 4), and that is what lets a later
+adapter reuse it.
+
+| The web adapter owns | The engine owns |
+|---|---|
+| Addresses, methods, headers, JSON field names | Commands: start or read a cart, add, change, remove, empty, set pickup, build a review, confirm, accept, mark ready, mark collected |
+| The cookie, and deriving the holder key from it | A holder key it stores as given, and the question "is this cart held by this key" |
+| The table that turns an outcome into an HTTP status | The outcome itself: `outcome`, `code`, `message`, `details` — the same object for every adapter (BR-055) |
+| Problems, request identifiers, the size limit, the `Host` check | The ordering rules, prices, tax, the review, the order, its status |
+| Carrying the stamp and the tick | Computing the stamp and the clock |
+| The value `cart` for an order's interface | Recording the interface it is told |
+
+No engine command takes a cookie, a status code or a request. A later messaging or voice
+adapter would supply its own holder key and call the same commands, receiving the same
+outcomes (NFR-032; `docs/data-model.md` section 12). Nothing is built for one.
+
+## 11. Assumptions and points for the owner
 
 | ID | Point | Options | Recommendation |
 |---|---|---|---|
-| AP-1 | **The pickup choice is an explicit step in the first slice**, although only "as soon as possible" exists | (a) The diner chooses it; the review is not confirmable without it. (b) The engine assumes it in the first slice | **(a)** — REQ-023.2 says confirmation is not offered until REQ-021 is satisfied, and the scheduled choice then arrives as a second option, not a new step |
-| AP-2 | **The status codes of section 3**, including 400 for a malformed request so that 422 means only "refused by an ordering rule" | (a) As stated. (b) FastAPI's default — 422 for both | **(a)**; one replaced handler |
-| AP-3 | **Staff reads return every active order whole**, with no separate "one order" read | (a) As stated. (b) A list of summaries and a detail read | **(a)** at NFR-006's volumes (about 10 active orders); (b) arrives with the finished-orders view if needed |
+| AP-1 *(approved 2026-12-13)* | **The pickup choice is an explicit step in the first slice**, although only "as soon as possible" exists | (a) The diner chooses it; the review is not confirmable without it. (b) The engine assumes it in the first slice | **(a)** — REQ-023.2 says confirmation is not offered until REQ-021 is satisfied, and the scheduled choice then arrives as a second option, not a new step |
+| AP-2 *(approved 2026-12-13)* | **The status codes of section 3**, including 400 for a malformed request so that 422 means only "refused by an ordering rule" | (a) As stated. (b) FastAPI's default — 422 for both | **(a)**; one replaced handler |
+| AP-3 *(approved 2026-12-13)* | **Staff reads return every active order whole**, with no separate "one order" read | (a) As stated. (b) A list of summaries and a detail read | **(a)** at NFR-006's volumes (about 10 active orders); (b) arrives with the finished-orders view if needed |
 
-Routine values fixed here without a question, each changeable in one place: the cookie's
+Routine values, accepted by the owner on 2026-12-13, each changeable in one place: the cookie's
 name and seven-day lifetime (ADR-0009 proposed the figure); the one-second tick and
 five-second limit (ADR-0010 proposed them); the 16 KB request limit; the field names.
 
@@ -438,3 +558,4 @@ task.
 | Date | Change | Approved |
 |---|---|---|
 | 2026-12-13 | Initial draft for the first slice, written by the main session. | — |
+| 2026-12-13 | After the owner's decisions (AP-1 to AP-3 and the routine values approved) and the focused review: the stamp rule made exact per thing shown, with its order and format; the confirm outcomes made exclusive (409 before 422; a repeat on any review of a submitted cart); "when no outcome arrives" and the table of repeated commands; 413 for an oversized body, one error shape for every error, sign-in codes reserved; what happens when the cookie is gone; the phone-check note; ownership of lines and reviews spelled out; the stream carries no state; new section 10 on adapter and engine. Status unchanged: Draft. | — |

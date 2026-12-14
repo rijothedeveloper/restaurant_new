@@ -2047,6 +2047,41 @@ Next step authorised: API contract design by the main session at Medium effort.
 **Earlier the same day** the owner asked for the Git remote to be added and pushed
 ("add git remote … and push"); later pushes still need the owner's instruction.
 
+### Owner's decisions on the API contract, and the review asked for before approval (2026-12-13)
+
+The owner's message, in full **as received — it ends mid-sentence**:
+
+> I approve all three API contract recommendations:
+>
+> 1. Make ASAP pickup selection an explicit step in the first slice.
+> 2. Adopt the proposed HTTP status code convention, including replacing FastAPI's default validation response.
+> 3. Return complete active orders through the staff read endpoint without introducing a separate single-order endpoint.
+>
+> I also accept the routine decisions regarding the `diner_token` cookie name, seven-day lifetime, one-second tick, five-second disconnected threshold and 16 KB request limit.
+> Before marking the API contract Approved, perform a focused review of the following:
+>
+> * Concurrent order confirmation and database-backed idempotency, including simultaneous requests.
+> * Diner session isolation and resource ownership.
+> * Cookie security attributes and compatibility with the approved local iPhone testing procedure.
+> * Session expiration behavior without affecting existing orders.
+> * Live-update disconnection, reconnection and authoritative state recovery.
+> * Consistent error response schemas, including authentication, authorization, oversized requests and unexpected failures.
+> * Ensure that the core ordering business logic remains independent of browser sessions and HTTP transport, allowing future SMS, WhatsApp, website chat and voice ordering adapters to reuse it.
+>
+> Do not expand the first-slice scope or implement future-channel functionality.
+> Use the relevant existing subagents for focused reviews where appropriate. The security architect should review authentication, authorization and session security; the database architect should review concurrent confirmation and transactional guarantees.
+> Check the API contract against the approved requirements, data model, security design and accepted ADRs.
+> If the review identifies no material conflicts or unresolved
+
+**How this is classified.** OWNER-CONFIRMED: AP-1, AP-2 and AP-3 of `docs/api.md`; the
+five routine values; a focused review on seven points before the contract is marked
+Approved, using existing subagents. **Not received:** the end of the last sentence. It
+is read as the same condition the owner set for the security design ("Mark … Approved
+after incorporating these directions, provided no new material conflict is discovered");
+that reading is the main session's and is put back to the owner. **Note:** no security
+architect subagent exists in the project; the main session reviewed sessions and
+security itself, and the database architect reviewed confirmation and transactions.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing
