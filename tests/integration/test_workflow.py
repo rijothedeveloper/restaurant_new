@@ -29,10 +29,12 @@ def sections(text: str, indent: int) -> dict[str, str]:
 
 def check_workflow(text: str) -> None:
     """AC-9 to AC-16. Check each policy before the step allow-list."""
-    assert "secrets." not in text.lower(), "secrets"
+    assert not re.search(r"(?i)\bsecrets\b", text), "secrets"
     assert "pull_request_target" not in text, "target"
     assert not re.search(
-        r"(?i)(password|passwd|database_url|connection_string|dsn)\s*[:=]", text
+        r"(?i)(password|passwd|database_url|connection_string|dsn)\s*[:=]"
+        r"|[a-z][a-z0-9+.\-]*://[^:/@\s]+:[^/@\s]+@[^/\s]+",
+        text,
     ), "credentials"
     assert not re.search(r"(?m)^ +services:", text), "services"
     workflow = sections(text, 0)
@@ -177,6 +179,8 @@ def test_valid_timeout(minutes: int) -> None:
         ("credentials", "    steps:", "    env: {PASSWORD: dummy}\n    steps:"),
         ("credentials", "    steps:", "    env: {DATABASE_URL: dummy}\n    steps:"),
         ("secrets", "make build", "echo ${{ secrets.VALUE }}"),
+        ("secrets", "make build", "echo ${{ secrets['VALUE'] }}"),
+        ("credentials", "make integration", "DB=postgres://u:p@h/db make integration"),
         ("steps", "make build", "make build\n      - run: deploy"),
         ("services", "    steps:", "    services: {db: {image: postgres}}\n    steps:"),
     ],

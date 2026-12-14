@@ -163,14 +163,8 @@ def test_credentials(file: str) -> None:
     }
 
 
-@pytest.mark.parametrize(
-    ("lock", "version"),
-    [
-        ("uv.lock", "0.168.0"),
-        ("frontend/package-lock.json", "19.3.1"),
-    ],
-)
-def test_locked_install(tmp_path: Path, lock: str, version: str) -> None:
+@pytest.fixture
+def install_project(tmp_path: Path) -> Path:
     """AC-1 — no install into the active environment, even on regression."""
     for file in (
         "Makefile",
@@ -184,21 +178,57 @@ def test_locked_install(tmp_path: Path, lock: str, version: str) -> None:
         target = tmp_path / file
         target.parent.mkdir(exist_ok=True)
         shutil.copy(ROOT / file, target)
-    path = tmp_path / lock
-    edited = path.read_text().replace(version, "0.0.0", 1)
-    path.write_text(edited)
-    output = run(
+    return tmp_path
+
+
+def failed_install(project: Path) -> str:
+    return run(
         "make",
         "install",
-        f"UV_CACHE_DIR={tmp_path / 'cache'}",
+        f"UV_CACHE_DIR={project / 'cache'}",
         "UV_OFFLINE=1",
-        cwd=tmp_path,
+        "npm_config_offline=true",
+        cwd=project,
         fails=True,
     )
+
+
+@pytest.mark.parametrize(
+    ("lock", "version"),
+    [
+        ("uv.lock", "0.168.0"),
+        ("frontend/package-lock.json", "19.3.1"),
+    ],
+)
+def test_locked_install(install_project: Path, lock: str, version: str) -> None:
+    """AC-1 — the preflight rejects direct dependency edits."""
+    path = install_project / lock
+    edited = path.read_text().replace(version, "0.0.0", 1)
+    path.write_text(edited)
+    output = failed_install(install_project)
     assert f"{lock} disagrees" in output
     assert path.read_text() == edited
-    assert not (tmp_path / ".venv").exists()
-    assert not (tmp_path / "frontend/node_modules").exists()
+    assert not (install_project / ".venv").exists()
+    assert not (install_project / "frontend/node_modules").exists()
+
+
+def test_transitive_lock_edit(install_project: Path) -> None:
+    """AC-1 — uv itself must reject a version inconsistent with its wheel."""
+    path = install_project / "uv.lock"
+    original = path.read_text()
+    edited = original.replace(
+        'name = "starlette"\nversion = "1.10.0"',
+        'name = "starlette"\nversion = "1.9.0"',
+        1,
+    )
+    assert edited != original
+    path.write_text(edited)
+    output = failed_install(install_project)
+    assert "Failed to parse `uv.lock`" in output, output
+    assert "starlette" in output and "inconsistent version" in output, output
+    assert path.read_text() == edited
+    assert not list((install_project / ".venv").rglob("*.dist-info"))
+    assert not (install_project / "frontend/node_modules").exists()
 
 
 def test_locked_recipes() -> None:
