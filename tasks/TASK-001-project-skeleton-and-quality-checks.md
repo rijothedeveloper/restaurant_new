@@ -232,8 +232,8 @@ This task must not: deploy anything; start, upgrade or sign up for any paid serv
 ## First-run sequence — one-time bootstrap exception
 
 _Added 2026-12-14. The owner approved a one-time bootstrap exception for this task in
-principle on 2026-12-14; the split below is Claude's proposal and awaits the owner's
-confirmation. It changes when evidence is gathered, not what any criterion requires._
+principle on 2026-12-14 and **confirmed the split below on 2026-12-14**. It changes when
+evidence is gathered, not what any criterion requires._
 
 **Why.** GitHub offers a manual run only for a workflow file that already exists on the
 default branch, and this task adds the first one. AC-17's manual run and AC-11's

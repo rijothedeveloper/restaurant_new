@@ -2726,6 +2726,48 @@ for this review; a one-time bootstrap exception for TASK-001 is approved in prin
 (which criteria are verified before the merge and which after it is to be defined, with
 every criterion preserved); no push, pull request, merge or TASK-002 work is authorised.
 
+### Owner requests the re-review of TASK-001, then confirms the bootstrap sequence and authorises the QA review (2026-12-14)
+
+The owner's messages, in full:
+
+> Codex has completed the requested corrections.
+>
+> Perform a focused re-review of the current task.
+>
+> Compare the latest commit against the previously
+> reviewed commit.
+>
+> Verify each previous finding by its ID.
+>
+> Classify each finding as:
+>
+> - Resolved
+> - Partially resolved
+> - Unresolved
+> - Unverified
+>
+> Check for regressions introduced by the corrections.
+>
+> Run relevant verification checks.
+>
+> Avoid repeating the entire original review unless
+> the changes materially affect other components.
+>
+> Do not modify code, commit, push or merge.
+>
+> Provide the updated review verdict and generate
+> a Codex correction prompt only if additional
+> changes are necessary.
+
+Then, asked "Do you confirm the bootstrap sequence, and do you authorise the QA review?":
+
+> Yes, both
+
+**How this is classified.** OWNER-CONFIRMED: the first-run sequence in TASK-001 (which
+evidence is gathered before the push, before the merge and after it); the `qa-reviewer`
+subagent is authorised for TASK-001's QA review. Not authorised: any push, pull request
+or merge of the task branch.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing
