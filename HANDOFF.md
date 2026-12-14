@@ -8,13 +8,13 @@ them. Where it differs from a document under `docs/`, the document decides.
 - **No application code exists, and none is authorised yet.** There are no `Ready` tasks.
 - **Approved:** `docs/workflow.md`, `docs/product-brief.md`, `docs/requirements.md`
   (Stage A baseline, 2026-12-13).
-- **Approved:** `docs/data-model.md` (2026-12-13).
-- **Accepted decisions:** ADR-0001 to ADR-0012 in `docs/decisions/` (index in its
+- **Approved:** `docs/data-model.md`, `docs/security.md`, `docs/api.md` and `docs/ui-design.md` (2026-12-13); `docs/architecture.md` (2026-12-14).
+- **Limit of the first slice:** isolated development, demonstration and verification only. Its dashboard cannot show a lost connection (REQ-065 is A4); a working indicator is mandatory before any live pilot.
+- **Accepted decisions:** ADR-0001 to ADR-0013 in `docs/decisions/` (index in its
   `README.md`). Each accepted record ends with an "Acceptance" section holding the
   owner's directions — read it with the record.
-- **Draft, not authoritative:** `docs/architecture.md`, `docs/security.md` (database roles
-  undecided — Q-027), `docs/voice-feasibility-plan.md`.
-- **Not written yet:** `docs/api.md`, `docs/ai-design.md`, any task.
+- **Draft, not authoritative:** `docs/voice-feasibility-plan.md`; none of the foundations documents.
+- **Not written yet:** `docs/ai-design.md`, any task.
 - The repository has one remote, `origin` on GitHub, added and first pushed at the owner's
   instruction on 2026-12-13. Each later push still needs the owner's instruction.
 
@@ -47,26 +47,36 @@ proposed in `docs/architecture.md` section 8.5 and fixed in the foundations task
 - **Q-022, Q-023**: the voice experiment's consent gate and plan. Separate from Stage A.
 - **Q-002 to Q-007**: legal questions; consultation dates under Q-007.
 - **Group 4** (AI provider, model, orchestration, evaluation tooling) — needed before
-  milestone A3. **Group 5** (hosting, sign-in, containers for deployment, telemetry) —
+  milestone A3. **Group 5** (hosting — Google Cloud is the owner's preferred candidate; sign-in; containers for deployment; telemetry) —
   before any external deployment; not part of Stage A.
 
 ## Remaining design work (Claude)
 
-1. Security and data protection for Stage A, on `docs/data-model.md` section 10 — `docs/security.md`,
-   before `docs/api.md` (sequence confirmed by the owner, 2026-12-13).
-2. `docs/api.md` for the first slice, on ADR-0009 to ADR-0011.
-3. `docs/architecture.md` completed (sections 8.1 to 8.5) and put to the owner for approval.
-4. `docs/ai-design.md` and the Group 4 records.
-5. Task plans, each approved by the owner before any task is `Ready`.
+1. The foundations slice — plan approved 2026-12-14 (`tasks/PLAN-A0-foundations.md`); task files `tasks/TASK-001` to `TASK-004`.
+2. `docs/ai-design.md` and the Group 4 records — before milestone A3.
+3. Task plans, each approved by the owner before any task is `Ready`.
+4. **Before an external pilot — cloud work, none of it authorised yet** (ADR-0014:
+   Terraform is the infrastructure-as-code tool). In order: the hosting decision record
+   and the smallest deployment that supports the approved pilot, with recurring costs
+   estimated before provisioning; environment state, access, recovery and short-lived
+   GitHub Actions credentials; configurations under `infra/terraform/` with their checks
+   in GitHub Actions; then plan, review, the owner's approval, apply, verify. Local
+   PostgreSQL stays on Docker Compose and schema migrations stay with dbmate.
 
 ## Next implementation milestones (Codex — none started)
 
 Milestones A0 to A5 are defined in `docs/requirements.md` and mapped in
 `docs/architecture.md` section 6. In order:
 
-1. **Foundations slice (A0):** repository layout, the automated quality checks, the
-   Compose file and its isolation checks, the import-boundary rule, an empty engine.
-   The commands it fixes are recorded in `AGENTS.md`.
+1. **Foundations slice (A0):** TASK-001 skeleton, quality checks and the first GitHub
+   Actions workflow → TASK-002 database, roles and migrations → TASK-003 server shell
+   and isolation → TASK-004 phone-check mode. The commands they fix are recorded in
+   `AGENTS.md`. Work is on task branches and reaches `main` only through a pull
+   request, which the owner merges by hand. A task branch's pushes are authorised once
+   per task and a pull request separately. **TASK-001 is `Ready`** (2026-12-14);
+   TASK-002 to TASK-004 are `Draft`, approved in structure, each becoming `Ready` when
+   the one before it is `Done`. TASK-002 also waits on the owner installing Docker
+   Desktop. **TASK-001 is authorised for local implementation by Codex** (2026-12-14); no push, pull request or remote operation is authorised, the repository stays public (Q-032, resolved); planning commits go to GitHub on the branch `docs/a0-foundations-baseline`, never directly to `main`. The owner changes GitHub settings personally.
 2. **First end-to-end slice:** menu → cart → validation → order submission → restaurant
    dashboard → staff acknowledgement (`docs/architecture.md` section 5).
 3. Later slices follow the milestones; the AI conversation waits for Group 4.

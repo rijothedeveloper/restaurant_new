@@ -1,0 +1,290 @@
+# TASK-001: Create the project skeleton, the one-command quality checks and the first GitHub Actions workflow
+
+| Field | Value | Set by |
+|---|---|---|
+| **Status** | Ready | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
+| **Slice** | A0 — Foundations | Claude |
+| **Requirements** | No `REQ` — foundations work implements no functional requirement (`tasks/PLAN-A0-foundations.md` section 4). NFR-020 (fictional data only, as it applies to test data). Every other criterion traces to an accepted ADR (ADR-0002, ADR-0003, ADR-0005, ADR-0006), to the workflow's automated quality checks, to an approved document section, or to the owner's decision F-1 of 2026-12-14 (continuous integration from the beginning) | Claude |
+| **Architecture documents** | docs/architecture.md §2 (the one dependency rule), §8.4, §8.5 (development tools, pinned dependencies, compatibility, the two flags); docs/security.md §1 (pinned versions), §8 (T2 row: scanning is not Stage A), §12; docs/workflow.md "Automated quality checks", "Production and real-world actions"; ADR-0002, ADR-0003, ADR-0005 rule 1, ADR-0006 | Claude |
+| **Depends on** | — | Claude |
+| **Review level** | Standard | Claude |
+| **Focused review** | None | Claude |
+| **Created** | 2026-12-14 | Claude |
+| **Ready on** | 2026-12-14 | Claude |
+| **Branch** | `task/TASK-001-project-skeleton-and-quality-checks` | Codex |
+| **Reviewed commit** | — (full SHA, when set to Reviewed) | Claude |
+| **Merge commit** | — (full SHA, when set to Done) | Codex |
+
+_The header is shared: each system updates the fields in its "Set by" column. Below it,
+the specification belongs to Claude and the implementation notes belong to Codex._
+
+**Recommended reasoning effort for Codex:** Medium — no business rule and no data, but two parts deserve care: the import contract, which every later task leans on, and the workflow's permissions, triggers and pins, which are cheap to get subtly wrong.
+
+## Objective
+
+A repository in which every quality check is one command that passes on an empty product and visibly fails when it should, locally and in GitHub Actions — so that every later task is built inside working checks, and the owner can see continuous integration running from the first commit of application code.
+
+## Context
+
+No application code exists. The stack is decided: one application made of an ordering engine and adapters (ADR-0002), Python 3.14 with FastAPI and Pydantic 2 (ADR-0003), PostgreSQL 18 reached with asyncpg (ADR-0004, ADR-0005), React and TypeScript built by Vite and served by the backend (ADR-0006). The development tools are proposed in `docs/architecture.md` §8.5, which says this task "fixes them, pins exact versions, and records each check as one command in the Commands section of `AGENTS.md`".
+
+This is the first of four foundations tasks (TASK-001 → TASK-002 → TASK-003 → TASK-004). It delivers no behaviour: no route, no table, no screen, no engine command. TASK-002 adds the database, TASK-003 the server and the first page, TASK-004 the phone-check mode. Each of them extends the workflow file this task creates.
+
+On 2026-12-14 the owner approved the foundations plan with one change: GitHub Actions is used from the beginning, with the requirements quoted under "The GitHub Actions workflow" below. The repository is hosted on GitHub and is public.
+
+## Implementation scope
+
+- A Python 3.14 project managed by uv, with the runtime dependencies declared (FastAPI, Pydantic 2, Uvicorn, asyncpg) and the development tools (Ruff, mypy with Pydantic's plug-in, Import Linter, pytest, pytest-asyncio).
+- Three Python packages, empty of behaviour: the **ordering engine** (with a place for its command interface, its data-access modules and its transaction helper, so that the import contract can name them), the **web adapter**, and the **test package**.
+- A front-end project: React, TypeScript, Vite, npm; Vitest; the TypeScript compiler as a check; lint and format (the open flag — settled here); Playwright and its accessibility-check package declared and pinned, first used in TASK-003.
+- The import contract of ADR-0002 as Import Linter contracts, run by the lint check.
+- One command per check, recorded in the Commands section of `AGENTS.md`.
+- `.gitignore` rules and committed example files for the two local credential files.
+- The first GitHub Actions workflow, and a test of the workflow file's structure.
+
+## Out of scope
+
+- Any table, migration, route, screen, engine command, settings object or log — TASK-002 and TASK-003.
+- Docker Compose, PostgreSQL, dbmate, the migration-validation command — TASK-002. Its row in `AGENTS.md` stays marked "TASK-002". In this task's check results it is recorded as not applicable, because there are no migrations (workflow: "whenever a change includes migrations").
+- Any browser test and the download of browsers — TASK-003.
+- A dependency audit, a secret scanner, a workflow linter or any other new tool or service. `docs/security.md` §8 and §12 place dependency and secret scanning at tier T2 (before an external pilot). "Security checks" in Stage A means the automated security tests ST-n as they arrive, and locked installs.
+- Applying branch protection or changing any repository setting — the owner's action (see "Proposed branch protection").
+- Type generation from the OpenAPI document (ADR-0011 rule 7) — it has nothing to generate until the first `/api` route; first slice.
+
+## Specification
+
+### Behaviour
+
+**1. Tools and versions.** Use the tools of `docs/architecture.md` §8.5's table. Pin each at the version listed there or a newer release of the same major line; a version below the one listed, a different tool, or a package that does not support Python 3.14 or Node 26 is a spec issue, not a substitution. Pin the exact Python 3.14 release, the uv version, and the Node 26 release in files the tools read, so that a developer machine and CI resolve the same ones. Record the full table of pinned versions in the implementation notes, with what was checked for each (the compatibility column of §8.5, re-checked at the pinned version).
+
+**2. Locked installs.** Both lock files — uv's and npm's — are committed. The install command uses the locked forms only: it installs exactly what the lock files say and fails if a lock file disagrees with its manifest; it never re-resolves.
+
+**3. The packages.** Names and layout are Codex's, recorded in the implementation notes. What is binding is the boundary between them (item 5).
+
+**4. The checks — one command each.** Record them in the Commands section of `AGENTS.md` (the only part of that file Codex edits):
+
+| Check | Must cover |
+|---|---|
+| Install dependencies | Both languages, locked |
+| Unit tests | pytest's unit set and Vitest. A *unit test* needs nothing outside its own process |
+| Integration tests | pytest's integration set. An *integration test* needs something outside its process: a tool run as a subprocess, the repository's own files or Git state, and from TASK-002 PostgreSQL |
+| Lint | Ruff's lint rules, Ruff's format check (reporting, not rewriting), the Import Linter contracts, and the front-end lint and format check |
+| Format | Applies formatting; not a check |
+| Type check | mypy in strict mode with Pydantic's plug-in over all Python packages, and the TypeScript compiler in check-only mode |
+| Build the screens | Vite's production build |
+
+Each command exits non-zero on any failure, and exits non-zero rather than passing when it finds nothing to check (for example, zero tests collected). Whatever wraps the commands must already exist on macOS and on the runner, or be installed by the locked install. The rows "Run the app locally", "Apply database migrations" and "Validate database migrations" are left for the tasks that build them, each marked with its task.
+
+Add to the same section a short table **"Checks not run in CI"** — check, why it cannot run on a Linux runner, who performs it, where the result is recorded. It has no entry yet; TASK-002 to TASK-004 add theirs.
+
+**5. The import contract** (ADR-0002 rules 1 to 3; ADR-0005 rule 1; architecture §8.5, "made exact"). Written as Import Linter contracts and run by the lint command:
+
+1. The engine imports nothing from the web adapter, and nothing from the web framework or its server (FastAPI, Starlette, Uvicorn).
+2. The database driver (asyncpg) is imported only by the engine's data-access modules.
+3. The web adapter imports only the engine's command interface — never its data-access modules, never its transaction helper.
+4. The test package is exempt from rule 2: it opens driver connections of its own (architecture §8.4).
+
+The rule "no AI library in the engine" has no library to name yet and is added at A3; the rule "the server's code never imports the tools settings" is added by TASK-002 with those settings.
+
+**6. Proof that each check can fail.** For each of these, a committed fixture that violates the rule and an automated test showing the check reports it: a Ruff lint rule; Ruff's format check; mypy strict (including one error only the Pydantic plug-in reports, proving the plug-in is active); each case of the import contract (acceptance criterion AC-5); the front-end lint (one React rule and one accessibility rule); the TypeScript check. The fixtures are checked by the same configuration as the real code — not by a copy that could drift — and are excluded from the ordinary run so that the ordinary run passes.
+
+**7. The front-end lint and format flag** (architecture §8.5, flag 1). Settle it here: option (a) Biome with TypeScript as an ordinary install gives it, if Biome reports the React-rule and accessibility-rule fixtures of item 6; otherwise option (b), TypeScript held at the newest 6.0 release with ESLint and typescript-eslint. Record the decision, the versions, and the evidence.
+
+**8. Credential files.** Two local files are used from TASK-002 (ADR-0013 rule 5): the application's file, `.env`, and the tools file, `.env.tools`. In this task: `.gitignore` ignores both and keeps their committed examples, `.env.example` and `.env.tools.example`; the examples exist and hold no value that is not an obvious placeholder (their variables are added by TASK-002).
+
+**9. The GitHub Actions workflow.** One workflow file, `.github/workflows/ci.yml`, named `CI`, with **one job whose identifier and name are both `checks`**. The owner's requirements, quoted from the approval of 2026-12-14, and what each means here:
+
+| Owner's requirement | In the workflow |
+|---|---|
+| "Use standard Linux runners" | A standard GitHub-hosted Ubuntu label. Never a larger runner, never self-hosted |
+| "Run automatically on pull requests targeting main" / "on pushes to main" / "Support manual workflow execution" | Exactly three triggers: `pull_request` limited to the base branch `main`; `push` limited to `main`; `workflow_dispatch`. No path filters — a required check that is skipped by a filter stays pending and blocks merging (GitHub's documentation, read 2026-12-14). Never `pull_request_target` |
+| "Avoid duplicate workflow runs" | Follows from the triggers: a commit pushed to a task branch with an open pull request starts one run, not two; a merge to `main` starts one |
+| "Cancel superseded pull request runs" | A concurrency group per pull request, cancelling the run in progress when a newer commit arrives. Runs on `main` are never cancelled |
+| "Use dependency caching where appropriate" | uv's cache keyed on its lock file; npm's keyed on its lock file |
+| "Apply least-privilege GitHub Actions permissions" | A top-level `permissions` block granting `contents: read` and nothing else; no job widens it. Every action is referenced by a full commit SHA, with its version in a comment, and comes from GitHub (`actions/…`) or from uv's publisher |
+| "Use isolated disposable test databases" / "Never use local development database credentials" | This task starts no database. The workflow holds no credential, refers to no repository secret, and its structure test (item 10) already refuses a literal password, so TASK-002 can only add its database with credentials that exist for one run |
+| "Keep local and CI quality commands consistent" | Every check step runs a command recorded in `AGENTS.md`, unchanged. The workflow contains no tool invocation of its own for a check |
+| "Document checks that require physical Mac or iPhone verification separately" | The "Checks not run in CI" table of item 4 |
+| "Use GitHub-hosted runners only for automated testing with fictional test data" | No fixture or test contains a real person's or a real business's details (NFR-020) |
+| "Do not deploy the application" | No step deploys, publishes, releases, uploads outside the run, or writes to the repository |
+| "Do not authorize paid GitHub Actions usage" | Standard runners only; a job time limit of at most 15 minutes; no paid action or service |
+
+The steps, in this task: check out; install uv, the pinned Python, the pinned Node; install dependencies (locked); then, each as its own named step — lint, type check, unit tests, integration tests, build the screens. A failing check does not stop the later checks from running, so one run reports every failure; the job fails if any step failed.
+
+**10. A test of the workflow file.** An automated integration test reads `.github/workflows/ci.yml` and fails if any of these stops being true: the triggers are exactly the three above; the top-level permissions are exactly `contents: read`; the job is named `checks`; the runner label is a standard Ubuntu one; every `uses:` is pinned to a 40-character commit SHA; a concurrency group and a job time limit exist; no `secrets.` reference and no literal value for a password or connection variable appears; no `pull_request_target`. Why a test: later tasks edit this file, and this keeps a later edit from quietly widening it.
+
+**11. Proposed branch protection — specification text for the owner's approval. Codex does not apply it.** For the branch `main`, as a branch protection rule or an equivalent ruleset:
+
+- Require a pull request before merging; required approving reviews: **0** (a solo developer cannot approve their own pull request).
+- Require status checks to pass: **`checks`**. That is the only status check this workflow reports, in every foundations task — later tasks add steps to the job, not jobs — so the rule does not change as the slice proceeds.
+- Require the branch to be up to date with `main` before merging.
+- Block force pushes. Block deletion.
+- Recommended: do not allow administrators to bypass the rule, so that "nothing is pushed directly to `main`" is enforced and not remembered. The cost: an emergency fix also needs a pull request.
+- Optional, in the repository's Actions settings: default workflow permissions read-only; approval required before workflows run on pull requests from outside contributors (the repository is public).
+
+GitHub offers a status check for selection only after it has reported once, so the order is: the first authorised run (AC-17), then the owner applies the rule. Not verified against GitHub's documentation: that the check's name is the job's name — the owner confirms the name shown on the first run before making it required.
+
+### Database changes
+
+None.
+
+### API contracts
+
+None.
+
+### Business rules
+
+None. No ordering rule is implemented by this task.
+
+### Error handling
+
+| Condition | Response | State afterwards |
+|---|---|---|
+| A lock file disagrees with its manifest | The install command fails and names the file | Nothing installed from a re-resolved set |
+| A check finds a violation | The command exits non-zero and prints the tool's report | No file rewritten (only the Format command rewrites) |
+| A check finds nothing to check | The command exits non-zero | — |
+| A step fails in CI | Later check steps still run; the job ends failed | The status check `checks` reports failure |
+
+## Acceptance criteria
+
+Each criterion is observable, testable, and cites its source. "Workflow" means `docs/workflow.md`; "F-1" means the owner's decision of 2026-12-14 recorded in `tasks/PLAN-A0-foundations.md`.
+
+- [ ] **AC-1** (architecture §8.5, pinned dependencies; `docs/security.md` §1): Given a fresh clone, when the install command recorded in `AGENTS.md` is run, then it installs from `uv.lock` and the npm lock file exactly; and given either lock file edited to disagree with its manifest, the install fails without re-resolving.
+- [ ] **AC-2** (ADR-0003; ADR-0006; architecture §8.5): The exact Python 3.14 release, the uv version and the Node 26 release are pinned in files the tools read; every tool of §8.5's table is pinned through a lock file at the listed version or a newer release of the same major line; the implementation notes hold the table of pinned versions.
+- [ ] **AC-3** (workflow, automated quality checks): The Commands section of `AGENTS.md` records one command each for install, unit tests, integration tests, lint, format, type check and build; on the skeleton each of the five checks (unit, integration, lint, type check, build) exits 0; each exits non-zero when it finds nothing to check.
+- [ ] **AC-4** (workflow, automated quality checks — "a check that can fail"): For Ruff lint, Ruff format, mypy strict, the Pydantic plug-in, the front-end lint (a React rule and an accessibility rule) and the TypeScript check, an automated test runs the check against its committed fixture and observes the violation reported; the ordinary run of each check excludes the fixtures and passes.
+- [ ] **AC-5** (ADR-0002 rules 1–3; ADR-0005 rule 1; architecture §8.5): The lint command fails, naming the broken contract, in each of these fixture cases — (a) the web adapter imports asyncpg; (b) the web adapter imports an engine data-access module; (c) the web adapter imports the engine's transaction helper; (d) the engine imports FastAPI, Starlette or Uvicorn; (e) the engine imports the web adapter; (f) an engine module outside data access imports asyncpg. It passes when (g) the web adapter imports the engine's command interface, (h) an engine data-access module imports asyncpg, and (i) the test package imports asyncpg.
+- [ ] **AC-6** (ADR-0003; architecture §8.5, compatibility table): Ruff lints and format-checks a fixture that uses syntax new in Python 3.14 without a syntax error, with the target version set to 3.14.
+- [ ] **AC-7** (architecture §8.5, flag 1): The front-end lint and format tool is chosen by the rule of Specification item 7; the choice, the TypeScript version and the two fixture results are recorded; the TypeScript check and a Vitest test of the skeleton's root component pass.
+- [ ] **AC-8** (ADR-0013 rule 5; `docs/security.md` §12; ST-15 in part): `git check-ignore` reports `.env` and `.env.tools` as ignored and `.env.example` and `.env.tools.example` as not ignored; both examples are tracked and contain no value other than a placeholder. An automated test asserts all four.
+- [ ] **AC-9** (F-1 "Use standard Linux runners"; "Do not authorize paid GitHub Actions usage"): `.github/workflows/ci.yml` has one job, `checks`, on a standard GitHub-hosted Ubuntu label, with a time limit of at most 15 minutes; no larger-runner or self-hosted label appears.
+- [ ] **AC-10** (F-1 triggers; workflow, automated quality checks): The workflow's triggers are exactly `pull_request` with base branch `main`, `push` to `main`, and `workflow_dispatch`, with no path filter.
+- [ ] **AC-11** (F-1 "Avoid duplicate workflow runs"): Given a task branch with an open pull request, one pushed commit starts exactly one run; given a merge to `main`, exactly one run starts. Shown by the triggers of AC-10 and confirmed in the run list recorded for AC-17.
+- [ ] **AC-12** (F-1 "Cancel superseded pull request runs"): The workflow has a concurrency group that is the same for two runs of one pull request and different for different pull requests and for `main`; cancelling in progress is on for pull-request runs and off for runs on `main`.
+- [ ] **AC-13** (F-1 "Use dependency caching where appropriate"): uv's and npm's caches are restored and saved, each keyed on its lock file; a second run of an unchanged commit reports a cache hit for both (recorded with AC-17).
+- [ ] **AC-14** (F-1 "Apply least-privilege GitHub Actions permissions"): Top-level `permissions` is exactly `contents: read`; no job-level block widens it; every action is pinned to a full commit SHA and published by GitHub or by uv's publisher; `pull_request_target` is absent.
+- [ ] **AC-15** (F-1 "Keep local and CI quality commands consistent"; workflow — "The same commands run on a developer machine and in continuous integration"): Each check step of the workflow runs the command recorded for that check in `AGENTS.md`, character for character; lint, type check, unit tests, integration tests and build are separate named steps, and a failure in one does not skip the others.
+- [ ] **AC-16** (F-1 "Use isolated disposable test databases", "Never use local development database credentials", "Do not deploy the application"; workflow — "It never deploys to production"; NFR-020): The workflow starts no database, contains no credential and no `secrets.` reference, and has no step that deploys, publishes, releases or writes to the repository; no fixture or test data names a real person or business. The structure test of Specification item 10 exists and fails when each of its conditions is broken in a fixture copy of the file.
+- [ ] **AC-17** (F-1 "initial functioning GitHub Actions workflow"; workflow — production and real-world actions): After the owner has (i) verified the account's included Actions usage and spending controls and (ii) explicitly authorised pushing this task branch and, separately, opening its pull request, the pull-request run and one manual run of the workflow on that branch both finish with `checks` successful for the commit under review. The run addresses, the commit SHA and the exact status-check name GitHub displays are recorded in the implementation notes. Until both owner actions have happened, nothing is pushed and this criterion is not met.
+- [ ] **AC-18** (F-1 "Document checks that require physical Mac or iPhone verification separately"): The Commands section of `AGENTS.md` contains the table "Checks not run in CI" with the four columns of Specification item 4.
+
+## Required tests
+
+Automated, in the integration set unless noted:
+
+- AC-1: the locked-install failure (may be shown by a recorded manual run if automating it would re-install the environment under test; say which).
+- AC-3: unit — one real test per language, so that the unit command has something to run.
+- AC-4, AC-6, AC-7: one test per fixture named in Specification item 6, plus the Python 3.14 syntax fixture.
+- AC-5: one test per case (a) to (i).
+- AC-8: the four `git check-ignore` assertions and the placeholder check.
+- AC-9, AC-10, AC-12, AC-14, AC-16: the workflow structure test, with a negative case for each condition.
+
+Verified by the recorded remote runs, which need the owner's authorisation (AC-11, AC-13, AC-17). Verified by reading the workflow beside `AGENTS.md` in review (AC-15), unless Codex finds a cheap way to automate the comparison.
+
+**Manual checks excluded from CI:** none in this task.
+
+## Verification obligations
+
+Items the approved documents leave to the foundations task. For each: test it, record the finding in the implementation notes, and — if the finding contradicts the approved design — raise it under "Questions / spec issues" and stop that part. Do not work around an approved decision.
+
+| # | Obligation | Source |
+|---|---|---|
+| VO-1 | Ruff checking Python 3.14 syntax ("Checking 3.14 syntax: not verified") — AC-6 | Architecture §8.5, compatibility table |
+| VO-2 | The TypeScript 7 flag: whether typescript-eslint still excludes TypeScript 7; the newest 6.0 release number; whether React's type definitions work with TypeScript 7; whether Biome's React and accessibility rules are adequate — AC-7 | Architecture §8.5, flag 1 |
+| VO-3 | The compatibility of every pinned dependency with Python 3.14 or Node 26, re-checked at the pinned version | Architecture §8.5 ("checked again when versions are pinned") |
+| VO-4 | The name GitHub shows for the status check, so that it can be made required | This task, Specification item 11 |
+
+## Definition of done
+
+The [definition of done](../docs/workflow.md#definition-of-done) applies in full. In addition, for this task:
+
+- The check results are recorded twice: from the local run, and from the GitHub Actions run of AC-17 for the reviewed commit.
+- Every verification obligation above has a recorded finding.
+- `AGENTS.md` is changed only in its Commands section.
+
+**Production and real-world actions.** This task leads to actions only the owner may authorise, each one explicitly and each time:
+
+- **Pushing a branch to GitHub and opening a pull request.** Work happens on the task branch; nothing is pushed to `main` directly; no branch is pushed and no pull request is opened without the owner's explicit authorisation for it.
+- **The first remote run.** Before it, the owner verifies the account's included Actions usage and spending controls. Read on 2026-12-14 in GitHub's billing documentation: "The use of standard GitHub-hosted runners is free … In public repositories"; "Larger runners are billed for public repositories". The workflow therefore uses standard runners only. That reading does not replace the owner's own check.
+- **Repository settings.** Branch protection, required checks and Actions settings are proposed in Specification item 11 and applied only by the owner.
+
+This task must not: deploy anything; start, upgrade or sign up for any paid service or plan; push to GitHub or change a repository setting without that authorisation; install Docker Desktop (the owner's own action, needed by TASK-002, not by this task).
+
+## Constraints and notes for the implementer
+
+- No behaviour. If a file seems to need a route, a query or a setting to be useful, it belongs to a later task.
+- Add no tool that is not in architecture §8.5's table. If a check seems to need one, raise it.
+- Never weaken a check to make the skeleton pass: no blanket ignore, no rule disabled without a recorded reason.
+- The workflow file is implementation: every later change to it is reviewed like code.
+- `docs/workflow.md` currently says the checks run "on every push to a task branch" and that Codex merges the task branch to `main`; the owner's decision of 2026-12-14 asks for pull-request triggers and no direct push to `main`. The main session is bringing the workflow document into line. Build the triggers as specified here, and merge only by the method the workflow document prescribes at the time, with the owner's authorisation for any push.
+- A branch with no open pull request gets no automatic run; use the manual run for it, once pushing is authorised.
+
+## Why it is designed this way
+
+**One job, not several.** The usual pattern is a job per language, or per check, running in parallel. It gives faster feedback and a tidier results page. One job was chosen because the project is small, every step runs the same command a developer runs, and — the deciding point — it reports a single status check, `checks`, whose name stays the same through all four foundations tasks, so branch protection is configured once. *What it costs:* the checks run one after another, a few minutes in all. *What would change it:* a run that regularly takes more than about ten minutes, or a wish to see front-end and back-end results separately. *Cost to split later:* an afternoon, plus changing the required check names in the repository settings.
+
+**A contract checked by a tool, not by habit.** ADR-0002's rule — adapters call the engine, only the engine touches the database — is the property the product's integrity rests on. Left to code review it erodes one convenient import at a time. As an Import Linter contract, a forbidden import fails the lint check on the day it is written. The alternative, a hand-written test that reads imports, is no dependency but is ours to maintain.
+
+**Proving that checks can fail.** A check that has never been seen to fail may be checking nothing — a misconfigured path makes a linter pass on zero files. One failing fixture per check costs minutes and removes that doubt for every later task.
+
+---
+
+## Implementation notes (Codex)
+
+_Everything below this line is written by Codex. Do not edit the specification above;
+raise problems with it under "Questions / spec issues"._
+
+### Summary
+
+What was built.
+
+### Files changed
+
+- …
+
+### Implementation decisions and reasoning
+
+The notable choices made where the specification left room, the alternative considered,
+and why this one — written for the product owner to learn from.
+
+### How to run and verify
+
+Exact commands, and what to look for.
+
+### Check results
+
+| Check | Command | Result |
+|---|---|---|
+| Unit tests | | |
+| Integration tests | | |
+| Lint | | |
+| Type check | | |
+| Migration validation | | n/a if no migrations |
+
+Commit the results refer to: `<full SHA>`
+
+### Acceptance criteria → tests
+
+| Criterion | Test(s) |
+|---|---|
+| AC-1 | `path/to/test_file::test_name` |
+
+### Deviations from spec
+
+Each deviation and the reason, or "None".
+
+### Questions / spec issues
+
+Ambiguities, contradictions, or problems found in the specification, or "None".
+
+### Follow-ups suggested
+
+Things noticed but deliberately not done, or "None".
+
+### Review responses
+
+_Added after each review round._
+
+| Finding | Evaluation | Action taken |
+|---|---|---|
+| CR-1 | Agreed \| Disputed — reason | … |

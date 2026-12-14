@@ -33,4 +33,15 @@ reads top to bottom as the order of work.
 
 | Task | Slice | Title | Requirements | Review level | Depends on | Status |
 |---|---|---|---|---|---|---|
-| _none yet_ | | | | | | |
+| [TASK-001](TASK-001-project-skeleton-and-quality-checks.md) | A0 — Foundations | Project skeleton, quality checks and the first GitHub Actions workflow | None (NFR-020; ADRs; workflow) | Standard | — | Ready (2026-12-14) |
+| [TASK-002](TASK-002-database-roles-and-migration-pipeline.md) | A0 — Foundations | Database, roles and migration pipeline | None (NFR-012, NFR-033; ADR-0004, ADR-0005, ADR-0013) | Standard + focused: database migration; authorisation | TASK-001; Docker Desktop installed by the owner | Draft — approved in structure; becomes `Ready` when TASK-001 is `Done` and Q-031 TA-1 is verified |
+| [TASK-003](TASK-003-server-shell-request-pipeline-and-isolation.md) | A0 — Foundations | Server shell, request pipeline and isolation | None (NFR-015, NFR-020, NFR-033; ADR-0011) | Standard + focused: authorisation | TASK-002 | Draft — approved in structure; becomes `Ready` when TASK-002 is `Done` |
+| [TASK-004](TASK-004-phone-check-mode-and-iphone-verification.md) | A0 — Foundations | Phone-check mode and the iPhone verification | None (NFR-033) | Standard + focused: authorisation | TASK-003 | Draft — approved in structure; becomes `Ready` when TASK-003 is `Done` |
+
+The slice plan is [PLAN-A0-foundations.md](PLAN-A0-foundations.md) (approved 2026-12-14).
+
+**After the foundations:** the first end-to-end slice (menu to staff acknowledgement),
+then the later Stage A milestones. **Before an external pilot, not yet planned as
+tasks:** cloud infrastructure described with Terraform under `infra/terraform/`
+(ADR-0014), after the hosting decision. No current task needs Terraform or a cloud
+credential.

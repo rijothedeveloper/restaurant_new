@@ -1937,6 +1937,705 @@ single superuser in Stage A (DM-15, option (a)). The two cannot both hold: Q-027
 **Note:** the project has no security specialist subagent; the main session wrote the
 security design itself and invoked no subagent.
 
+### Owner's approval of the security design, and the three database roles (2026-12-13)
+
+Given in answer to the draft of `docs/security.md` and its four recommendations (SD-1 to
+SD-4; Q-027). The owner's message, in full:
+
+> I approve the Stage A security and data protection
+> design with all four recommendations.
+>
+> 1. DATABASE ROLES — Q-027
+>
+> Approve the introduction of three database roles
+> from the foundations milestone:
+>
+> - postgres: bootstrap and administration.
+> - app_migrator: schema ownership and migrations.
+> - app_runtime: restricted application operations.
+>
+> Record ADR-0013 and update the affected sections of
+> the approved data model through the established
+> change-control process.
+>
+> The application runtime must not own the schema,
+> have superuser privileges or have permission to
+> modify immutable historical order data.
+>
+> Preserve legitimate order status transitions.
+>
+> Separate bootstrap, migration and runtime credentials.
+> The FastAPI process should receive only its required
+> runtime credentials.
+>
+> Keep credentials outside version control.
+>
+> Document the limitations of local credential isolation
+> without introducing unnecessary secret-management
+> infrastructure during Stage A.
+>
+> 2. START-UP ISOLATION
+>
+> Approve listening-address verification in ordinary
+> mode and phone-check mode.
+>
+> The application must fail closed when required
+> isolation checks fail.
+>
+> 3. DATABASE TIMEOUTS
+>
+> Approve the following provisional application settings:
+>
+> - lock_timeout: 5 seconds
+> - statement_timeout: 10 seconds
+> - idle_in_transaction_session_timeout: 15 seconds
+>
+> Validate these during implementation.
+>
+> Ensure appropriate transaction rollback, connection
+> pool recovery and safe retry behavior.
+>
+> Keep migration timeout settings separate.
+>
+> 4. SECURITY TEST RECORDS
+>
+> Approve the proposed security test records for each
+> milestone.
+>
+> Include verification of:
+>
+> - Database privilege restrictions.
+> - Immutable order data protection.
+> - Restaurant data scoping.
+> - Network isolation.
+> - Browser session ownership.
+> - Sensitive information in logs.
+> - Database timeout recovery.
+> - AI tool authorization when applicable.
+>
+> Keep records concise and reference automated test
+> results wherever possible.
+>
+> APPROVAL AND NEXT STEPS
+>
+> Mark the security design Approved after incorporating
+> these directions, provided no new material conflict
+> is discovered.
+>
+> Update the affected ADRs, data model, architecture,
+> open questions and handoff documentation incrementally.
+>
+> Commit the changes locally.
+>
+> Proceed to API contract design at Medium effort.
+>
+> Use the existing main session for API design.
+> No additional subagent is required at this stage.
+>
+> Preserve the approved architecture, database and
+> security decisions.
+>
+> Do not begin application implementation.
+>
+> Avoid unnecessary document rewrites and repeated reviews.
+
+**How this is classified.** OWNER-CONFIRMED: `docs/security.md` approved with SD-1 to SD-4;
+three database roles from the foundations milestone (ADR-0013, accepted by this message;
+it refines ADR-0004 item 5 and changes `docs/data-model.md` sections 9.5, 9.6 and 10.5);
+fail-closed isolation checks; the three provisional timeouts; the security test record.
+Next step authorised: API contract design by the main session at Medium effort.
+**Earlier the same day** the owner asked for the Git remote to be added and pushed
+("add git remote … and push"); later pushes still need the owner's instruction.
+
+### Owner's decisions on the API contract, and the review asked for before approval (2026-12-13)
+
+The owner's message, in full **as received — it ends mid-sentence**:
+
+> I approve all three API contract recommendations:
+>
+> 1. Make ASAP pickup selection an explicit step in the first slice.
+> 2. Adopt the proposed HTTP status code convention, including replacing FastAPI's default validation response.
+> 3. Return complete active orders through the staff read endpoint without introducing a separate single-order endpoint.
+>
+> I also accept the routine decisions regarding the `diner_token` cookie name, seven-day lifetime, one-second tick, five-second disconnected threshold and 16 KB request limit.
+> Before marking the API contract Approved, perform a focused review of the following:
+>
+> * Concurrent order confirmation and database-backed idempotency, including simultaneous requests.
+> * Diner session isolation and resource ownership.
+> * Cookie security attributes and compatibility with the approved local iPhone testing procedure.
+> * Session expiration behavior without affecting existing orders.
+> * Live-update disconnection, reconnection and authoritative state recovery.
+> * Consistent error response schemas, including authentication, authorization, oversized requests and unexpected failures.
+> * Ensure that the core ordering business logic remains independent of browser sessions and HTTP transport, allowing future SMS, WhatsApp, website chat and voice ordering adapters to reuse it.
+>
+> Do not expand the first-slice scope or implement future-channel functionality.
+> Use the relevant existing subagents for focused reviews where appropriate. The security architect should review authentication, authorization and session security; the database architect should review concurrent confirmation and transactional guarantees.
+> Check the API contract against the approved requirements, data model, security design and accepted ADRs.
+> If the review identifies no material conflicts or unresolved
+
+**How this is classified.** OWNER-CONFIRMED: AP-1, AP-2 and AP-3 of `docs/api.md`; the
+five routine values; a focused review on seven points before the contract is marked
+Approved, using existing subagents. **Not received:** the end of the last sentence. It
+is read as the same condition the owner set for the security design ("Mark … Approved
+after incorporating these directions, provided no new material conflict is discovered");
+that reading is the main session's and is put back to the owner. **Note:** no security
+architect subagent exists in the project; the main session reviewed sessions and
+security itself, and the database architect reviewed confirmation and transactions.
+
+### Owner's approval of the API contract; a security-architect subagent; UI/UX design next (2026-12-13)
+
+The owner's message, in full:
+
+> I approve the corrected API contract and both Q-028 recommendations.
+>
+> 1. Accept one live-update stamp per displayed resource as a clarification of ADR-0010, without creating a new ADR.
+> 2. Update the approved data model's command table to explicitly refuse review creation when a cart has already been submitted. Record the clarification in its change log.
+> 3. Accept non-idempotent cart additions for Stage A, consistent with ADR-0008.
+>
+> Ensure the following implementation safeguards are documented:
+>
+> * Following an ambiguous or lost response to a cart mutation, the frontend must retrieve and display the authoritative cart state. It must not automatically retry the mutation.
+> * Omitting the Secure cookie attribute is permitted only in the approved isolated local development and iPhone testing environment. Production deployment must use HTTPS and secure cookies.
+> * Safari cookie persistence remains a foundations verification item.
+>
+> Mark the API contract Approved, resolve Q-028, update the handoff and relevant project records, and commit locally.
+> Additionally, establish a dedicated security-architect subagent following the conventions of the existing project subagents. Its responsibilities should include threat modeling, authentication, authorization, session management, secrets, database privileges, dependency security and future integration security.
+> Do not reopen approved architectural decisions or repeat completed reviews without a specific material reason.
+> After completing the approval and documentation updates, proceed with the UI/UX design and interaction flows for the first approved slice.
+> Use the appropriate existing subagents, limit their context to relevant documents, and keep the design aligned with the approved requirements, data model, security design and API contract.
+> The UI/UX design should cover:
+>
+> * Diner menu and item selection
+> * Cart management
+> * Explicit ASAP pickup selection
+> * Order review and confirmation
+> * Changed-price and unavailable-item handling
+> * Order confirmation and status tracking
+> * Staff dashboard and permitted order actions
+> * Loading, empty, error, disconnected and reconnection states
+> * Mobile Safari usability
+> * Accessibility and prevention of accidental duplicate actions
+>
+> Keep the UI/UX document in Draft until I approve it.
+> Do not begin application implementation or push to GitHub.
+> Report the completed changes, commit identifiers, unresolved decisions and UI/UX design findings.
+
+**How this is classified.** OWNER-CONFIRMED: `docs/api.md` approved; Q-028's two
+recommendations; non-idempotent cart additions accepted for Stage A; three safeguards to
+be documented; a `security-architect` subagent to be created; UI/UX design for the first
+slice to follow, kept in Draft; no implementation and no push.
+
+### Owner's approval of the UI/UX design; a ux-designer subagent; the architecture review next (2026-12-13)
+
+The owner's message, in full:
+
+> I approve the first-slice UI/UX design, subject to the following refinements.
+> UX-1 — Approve with refinement
+> Require explicit confirmation for Mark ready and Mark collected.
+> Prefer an inline confirmation with a clear Cancel option. Do not require staff to complete confirmation within a short countdown. If the authoritative order state changes while confirmation is displayed, dismiss the stale confirmation and refresh the available actions.
+> UX-2 — Conditionally approve
+> Keep the disconnected-state indicator in milestone A4 to preserve the approved first-slice boundary.
+> Explicitly document that the first slice is suitable only for isolated development, demonstration and verification. A dashboard that cannot distinguish a disconnected state from a quiet operational state must not be used to receive real customer orders.
+> Make operational connection visibility a mandatory acceptance criterion before a live restaurant pilot.
+> UX-3 — Approve
+> Keep pickup selection on the cart screen. The review screen presents the authoritative order review without controls that directly mutate the order.
+> Additional verification
+> Perform a focused consistency review covering:
+>
+> * Rapid double tapping and accidental duplicate actions.
+> * Lost or ambiguous mutation responses and authoritative state reconciliation.
+> * Browser back navigation and restored pages.
+> * Accessible confirmation interactions.
+> * Mobile Safari layout and touch targets.
+> * Dashboard sound activation and feedback.
+> * Server error presentation.
+> * Concurrent staff actions and stale order state.
+>
+> Do not introduce additional first-slice features.
+> Subagent
+> Create a dedicated `ux-designer` subagent using the existing project conventions.
+> Its responsibilities should include customer journeys, interaction design, responsive interfaces, accessibility, restaurant dashboard usability and UI acceptance criteria.
+> Assign ownership of `docs/ui-design.md` to this subagent. It must work within approved requirements and architectural decisions, and must escalate material conflicts rather than independently changing them.
+> Do not repeat the completed design work unless a specific defect is identified.
+> Approval and documentation
+> After incorporating these decisions and completing the focused consistency review:
+>
+> * Mark the UI/UX design Approved if no material conflicts remain.
+> * Resolve the associated UI/UX decisions.
+> * Update the handoff, documentation index and relevant project records.
+> * Commit locally.
+>
+> If a material conflict or new product decision is discovered, leave the affected document in Draft and present the decision to me.
+> Next milestone — Software architecture review
+> Proceed with a focused cross-document architecture review using the relevant architectural subagents.
+> Verify consistency across the approved product brief, Stage A requirements, accepted ADRs, data model, security design, API contract and UI/UX design.
+> Review component boundaries, dependency direction, transaction ownership, ordering engine independence, failure handling, deployment isolation and testability.
+> Review unresolved Q-024 and Q-025 items and distinguish implementation blockers from deferred decisions. Keep voice and legal questions deferred only where they do not affect the approved slice.
+> Do not reopen accepted ADRs without a specific material conflict.
+> Keep the architecture document in Draft until I explicitly approve it.
+> Do not begin application implementation or push anything to GitHub.
+> Report all changes, review findings, commit identifiers, remaining blockers and decisions requiring my approval.
+
+**How this is classified.** OWNER-CONFIRMED: `docs/ui-design.md` approved subject to the
+refinements to UX-1 and UX-2 and a focused consistency review; UX-3 as drafted; a
+`ux-designer` subagent to own the document; connection visibility mandatory before a
+live pilot; a cross-document architecture review to follow, with `docs/architecture.md`
+kept in Draft; no implementation and no push.
+
+### Owner's go-ahead for the architecture review (2026-12-14)
+
+After the main session paused before the High-effort review and proposed running
+`software-architect`, `database-architect` and `security-architect`, the owner's message,
+in full:
+
+> Yes, start review
+
+### Owner's approval of the architecture (2026-12-14)
+
+The owner's message, in full:
+
+> I approve docs/architecture.md with all four Q-029
+> recommendations and the following clarifications.
+>
+> 1. TEST DATABASE CREDENTIALS
+>
+> Accept storing test credentials in the tools credential
+> file, loaded through a tests-only settings object.
+>
+> The FastAPI application must never load administrative,
+> migration or test database credentials.
+>
+> Preserve the existing database identity and destructive
+> operation safeguards.
+>
+> 2. APP_RUNTIME ROLE
+>
+> Accept the clarification of ADR-0013.
+>
+> Explicitly document all authorized processes using
+> app_runtime, including approved founder commands and
+> the read-only integrity check.
+>
+> Do not expand application runtime privileges unnecessarily
+> to accommodate administrative operations.
+>
+> If privileged operations require additional permissions,
+> keep them outside the application server.
+>
+> 3. DATABASE CLOCK
+>
+> Accept relative-time testing for the first implementation
+> slice.
+>
+> Keep the settable clock in its planned later slice.
+>
+> Ensure tests remain reliable across operating hours,
+> midnight and transaction boundaries.
+>
+> Document the PostgreSQL clock semantics used by the
+> ordering engine.
+>
+> 4. SECURITY AND API ALIGNMENT
+>
+> Accept the proposed wording corrections.
+>
+> Maintain the distinction between internal engine faults
+> and external HTTP responses.
+>
+> Preserve structured errors and prevent sensitive database
+> exception details from reaching logs or API responses.
+>
+> Update the credential file references to match ADR-0013.
+>
+> APPROVAL
+>
+> Mark the architecture document Approved after incorporating
+> these clarifications.
+>
+> Resolve Q-029 and record the approved phone-check procedure.
+>
+> Confirm that my development machine is a Mac running macOS.
+>
+> Docker installation and acceptance of its terms remain
+> my separate responsibility.
+>
+> Preserve all implementation-time verification obligations,
+> including:
+>
+> - Uvicorn socket address verification.
+> - Vite proxy Host header behavior.
+> - Database transaction and concurrency tests.
+> - Security and isolation tests.
+> - Hidden dashboard tab behavior.
+> - iPhone connectivity and isolation.
+>
+> Update the affected documentation, index and handoff
+> incrementally.
+>
+> Commit locally. Do not push to GitHub.
+>
+> No further comprehensive architecture review is needed
+> unless a material new conflict is discovered.
+>
+> NEXT STEP
+>
+> Present the remaining Stage A0 design activities and
+> identify which are prerequisites for the foundations
+> implementation task.
+>
+> Distinguish between:
+>
+> - Work required before foundations implementation.
+> - Work required before A1.
+> - Work that can be completed alongside development.
+> - Work required before A3.
+>
+> Prepare a proposed foundations task plan suitable for
+> Codex, including scope, dependencies, acceptance criteria,
+> testing obligations and completion conditions.
+>
+> Do not begin application implementation yet.
+>
+> Keep the response concise and recommend the reasoning
+> effort for the next task.
+
+**How this is classified.** OWNER-CONFIRMED: `docs/architecture.md` approved; Q-029
+resolved with clarifications; the phone-check procedure approved; the development machine
+is a Mac running macOS; Docker remains the owner's own action; every implementation-time
+verification obligation stands; a foundations task plan to be proposed; no
+implementation and no push.
+
+### Owner's approval of the foundations plan, with continuous integration from the beginning (2026-12-14)
+
+The owner's message, in full:
+
+> I approve the foundations plan with one change to F-1.
+>
+> F-1 — USE GITHUB ACTIONS FROM THE BEGINNING
+>
+> Implement both local quality checks and GitHub Actions
+> continuous integration.
+>
+> CI/CD is an important part of my cloud engineering,
+> platform engineering and SRE learning objectives.
+>
+> Use GitHub Actions for:
+>
+> - Python dependency installation with uv.
+> - Ruff linting and formatting checks.
+> - Static type checking with mypy.
+> - pytest unit and integration tests.
+> - PostgreSQL 18 integration testing.
+> - Database migration verification.
+> - Architecture boundary checks.
+> - Security checks.
+> - Frontend TypeScript checks, linting and builds
+>   when applicable.
+>
+> Introduce checks incrementally as their corresponding
+> components are implemented.
+>
+> CI REQUIREMENTS
+>
+> - Use standard Linux runners.
+> - Run automatically on pull requests targeting main.
+> - Run automatically on pushes to main.
+> - Support manual workflow execution.
+> - Avoid duplicate workflow runs.
+> - Cancel superseded pull request runs.
+> - Use dependency caching where appropriate.
+> - Apply least-privilege GitHub Actions permissions.
+> - Use isolated disposable test databases.
+> - Never use local development database credentials.
+> - Keep local and CI quality commands consistent.
+> - Document checks that require physical Mac or iPhone
+>   verification separately.
+>
+> Use GitHub-hosted runners only for automated testing
+> with fictional test data.
+>
+> Do not deploy the application.
+>
+> Do not authorize paid GitHub Actions usage.
+>
+> Before remote execution, verify available included
+> usage and spending controls.
+>
+> Use feature branches and pull requests.
+>
+> Prepare the proposed branch protection and required
+> status-check configuration for my approval.
+>
+> Do not push directly to main.
+> Remote pushes and repository setting changes require
+> my explicit authorization.
+>
+> F-2 — FOUR TASKS
+>
+> Accept the proposed four-task structure and sequence.
+>
+> F-3 — IPHONE TESTING
+>
+> Keep TASK-004 within foundations.
+>
+> Update TASK-001 to include the initial functioning
+> GitHub Actions workflow.
+>
+> Extend the workflow incrementally through subsequent
+> tasks.
+>
+> Prepare all four task files with scope, dependencies,
+> acceptance criteria, testing requirements, definition
+> of Done and recommended reasoning effort.
+>
+> Update HANDOFF.md and AGENTS.md accordingly.
+>
+> Commit the planning documents locally.
+>
+> Do not begin implementation yet.
+>
+> Once ready, provide the initial Codex implementation
+> prompt for TASK-001.
+
+**How this is classified.** OWNER-CONFIRMED: the foundations plan approved; F-1 changed
+to GitHub Actions from the beginning, with the listed requirements; feature branches and
+pull requests, no direct push to `main`; remote pushes and repository settings need
+explicit authorisation; no paid usage; F-2 and F-3 as proposed; four task files to be
+prepared; no implementation yet. The direction changes `docs/workflow.md` ("every push
+to a task branch"; merging), recorded in its change log.
+
+### Owner's decision to use Terraform for cloud infrastructure (2026-12-14)
+
+The owner's message, in full:
+
+> Include Terraform in the restaurant ordering project
+> Instructions for Claude at A0
+> Record my decision to use Terraform for cloud infrastructure as code. Keep the existing Docker Compose setup for local PostgreSQL and GitHub Actions for continuous integration. Google Cloud remains the preferred candidate until the hosting decision is approved.
+> Update the roadmap and HANDOFF.md. In the foundations plan, add a short reference to the future cloud work. Follow the existing decision-record process and preserve accepted records. Keep TASK-001 through TASK-004 independently runnable without Terraform or cloud credentials.
+> Cloud work before an external pilot
+>
+> 1. Propose the smallest deployment that can support the approved pilot. If Google Cloud is selected, evaluate Cloud Run, Cloud SQL for PostgreSQL, Artifact Registry, IAM, Secret Manager and monitoring. Estimate recurring costs before provisioning.
+> 2. Plan separate environment state, restricted access, recovery procedures and short-lived GitHub Actions credentials. Keep secrets, state and saved plans out of Git. Use dbmate for application schema migrations.
+> 3. When cloud implementation is authorized, place Terraform configurations under `infra/terraform/`. Pin tool and provider versions. Add formatting and validation checks to GitHub Actions when Terraform files exist.
+> 4. Generate a plan in a trusted workflow for the intended environment. Review proposed changes, especially replacements and deletions. Require explicit approval before applying the reviewed plan. Verify the deployed service and confirm a follow-up plan shows no unexpected changes.
+>
+> Scope of this update
+> Make documentation changes only and commit locally. Report the changed files and any decision that affects the current four tasks. Leave application code, Terraform installation, workflow execution, cloud spending, provisioning and remote pushes for separate authorization.
+
+**How this is classified.** OWNER-CONFIRMED: Terraform for cloud infrastructure as code
+(recorded as ADR-0014, Accepted); Docker Compose and GitHub Actions unchanged; Google
+Cloud the preferred candidate, the hosting decision still open; documentation only.
+Nothing is authorised: no installation, workflow run, spending, provisioning or push.
+
+### Owner's approval of TASK-001, and decisions on pushes, security checks and the repository (2026-12-14)
+
+The owner's message, in full:
+
+> I approve TASK-001 and the proposed foundations task
+> structure, subject to the following decisions.
+>
+> Q-030 — PUSH AUTHORIZATION
+>
+> Accept authorization once per task.
+>
+> Once I explicitly authorize a task branch for pushing,
+> subsequent pushes to that same branch are permitted
+> until the task is completed.
+>
+> Opening a pull request requires separate authorization.
+>
+> Do not push directly to main.
+> Do not force push or rewrite shared history.
+>
+> I will manually merge pull requests after successful
+> CI checks and independent code review.
+>
+> Q-031 — SECURITY CHECKS
+>
+> Accept the proposed automated security tests,
+> secret-file checks and locked dependency installations.
+>
+> Keep dependency vulnerability scanning and additional
+> security tooling recorded as pre-pilot obligations.
+>
+> Accept the three proposed assumptions regarding
+> migration grants, phone-check allow-list behavior
+> and loopback access.
+>
+> Have the security architect verify migration grants
+> before TASK-002 becomes Ready, using a focused review.
+>
+> CODEX ENVIRONMENT
+>
+> I intend to run Codex locally on my Mac using the
+> existing repository.
+>
+> Verify the actual execution environment and required
+> capabilities before relying on Mac-specific checks.
+>
+> GITHUB REPOSITORY
+>
+> The repository is currently public, but this is a
+> commercial software product.
+>
+> I prefer a private repository.
+>
+> Before any push:
+>
+> - Review the eleven pending commits for sensitive
+>   information and confidential business records.
+> - Check the consequences of changing repository
+>   visibility, including branch protection and CI usage.
+> - Present the recommended repository configuration.
+>
+> Do not change repository visibility, push commits,
+> open pull requests or change GitHub settings yet.
+>
+> TERRAFORM
+>
+> Record Terraform as the selected infrastructure-as-code
+> technology for future cloud infrastructure.
+>
+> Include it in the roadmap and handoff documents.
+>
+> Terraform must not become a dependency of the four
+> current foundations tasks.
+>
+> TASK READINESS
+>
+> Mark TASK-001 Ready if its prerequisites are satisfied.
+>
+> Keep TASK-002 through TASK-004 in the appropriate
+> dependency-controlled status.
+>
+> Update AGENTS.md and HANDOFF.md as necessary.
+>
+> Commit documentation changes locally.
+>
+> Do not begin application implementation.
+>
+> Provide the exact initial prompt for Codex to implement
+> TASK-001, including relevant document references,
+> branching instructions, acceptance criteria and
+> completion reporting expectations.
+>
+> Keep the response concise.
+
+**How this is classified.** OWNER-CONFIRMED: TASK-001 approved; push authorisation once
+per task, pull requests separately, no force push, the owner merges by hand; Q-031's
+security-check scope and three assumptions, with `security-architect` to verify the
+migration grants; Codex to run locally on the Mac, its environment verified first; a
+private repository preferred, with a review and a recommendation before any push;
+Terraform as already recorded in ADR-0014. Nothing remote is authorised.
+
+### Owner's decision on Q-032 and authorisation of TASK-001 for local implementation (2026-12-14)
+
+The owner's message, in full:
+
+> I accept the recommended direction for Q-032.
+>
+> I want the repository to be public now.
+>
+> I accept that branch protection will be enforced
+> through our development workflow until the GitHub
+> plan supports native enforcement.
+>
+> Before remote CI execution, verify the billing
+> controls and read-only workflow permissions.
+>
+> Do not change repository visibility or GitHub
+> settings on my behalf. I will handle those actions.
+>
+> Record the migration-grant review findings when
+> the security architect finishes.
+>
+> Keep TASK-002 in Draft until its prerequisites
+> are satisfied.
+>
+> TASK-001 is now authorized for local implementation
+> by Codex.
+>
+> Provide the exact TASK-001 implementation prompt
+> for Codex, including the relevant task filename,
+> branch name, approved scope, verification commands
+> and completion reporting requirements.
+>
+> Do not start implementation yourself.
+>
+> No push, pull request or remote operation is authorized.
+>
+> After Codex completes TASK-001, you will independently
+> review the Git diff and verification results.
+>
+> Keep your response concise.
+
+**How this is classified.** OWNER-CONFIRMED: TASK-001 authorised for local implementation
+by Codex; no push, pull request or remote operation; the owner alone changes repository
+visibility and GitHub settings; billing controls and read-only workflow permissions are
+verified before any remote CI run; TASK-002 stays Draft; the main session reviews
+TASK-001's diff and results independently. **Not clear — put back to the owner:** the
+message accepts "the recommended direction for Q-032", which was a *private* repository
+on the free plan, and accepts workflow-enforced branch protection, which is the
+consequence of private; but it also says "I want the repository to be public now".
+
+### Owner's final decision on repository visibility, and authorisation to push the planning commits (2026-12-14)
+
+The owner's message, in full:
+
+> Clarification for Q-032:
+>
+> My final decision is to keep the GitHub repository PUBLIC
+> for now. This supersedes my earlier preference for a
+> private repository.
+>
+> Use GitHub Free with standard GitHub Actions runners
+> and native branch protection.
+>
+> I approve the following branch protection configuration
+> in principle:
+>
+> - Require pull requests before merging into main.
+> - Require the checks status once CI is operational.
+> - Require branches to be up to date.
+> - Zero mandatory approving reviewers.
+> - Disable force pushes and branch deletion.
+> - I will merge pull requests manually.
+>
+> Record Q-032 as resolved regarding repository visibility.
+>
+> I authorize pushing the pending documentation and
+> planning commits through a dedicated branch named:
+>
+> docs/a0-foundations-baseline
+>
+> Before pushing, verify the remote, review all outgoing
+> commits for sensitive information and confirm the
+> no-paid-usage requirements.
+>
+> If sensitive information is found, stop before publishing
+> and report it.
+>
+> Do not push directly to main or force push.
+> Do not change repository settings without separate approval.
+>
+> After pushing, provide the branch URL and request
+> authorization to create the pull request.
+>
+> TASK-001 remains authorized for local implementation
+> by Codex.
+>
+> Do not begin implementation yourself.
+>
+> Provide the final TASK-001 starting prompt for Codex.
+
+**How this is classified.** OWNER-CONFIRMED: the repository stays public for now, on
+GitHub Free with standard runners and native branch protection; the branch protection
+configuration approved in principle (applying it is a setting change and needs separate
+approval); the pending documentation and planning commits may be pushed on the branch
+`docs/a0-foundations-baseline`, after the stated checks; no push to `main`, no force
+push; a pull request needs separate authorisation; TASK-001 remains authorised for local
+implementation by Codex.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

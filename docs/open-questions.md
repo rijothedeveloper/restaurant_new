@@ -27,6 +27,11 @@ Only the product owner resolves an entry. Resolved entries stay in the log.
 | Q-025 | 2026-12-13 | Assumption | The Group 3 decision records' questions and assumptions (ADR-0007 to ADR-0011): the standard reviewers use for restaurant-scoping work; whether a dashboard tab that the browser has frozen or discarded is "Operational"; order lookup limited to the browser that placed the order; cookie lifetime and cart expiry; founder commands not announced to open screens; and a wording difference between the requirements and the brief on when one restaurant's data is separated from another's. | Each blocks the record named beside it, and through ADR-0007 the data model. | software-architect (logged by the main session) |
 | Q-026 | 2026-12-13 | Assumption | The data model draft's assumptions DM-1 to DM-18 and findings F-1 to F-12 ([data-model.md](data-model.md) sections 13 and 15), and the main session's review findings. | Approval of `data-model.md`. | database-architect (logged by the main session) |
 | Q-027 | 2026-12-13 | Conflict | Database roles in Stage A: the owner's three roles (`postgres`, `app_migrator`, `app_runtime`) against ADR-0004 item 5 and the approved data model (DM-15), which keep one superuser. Also the security draft's proposals SD-2 to SD-4. | Approval of `docs/security.md`; the foundations task. | Main session |
+| Q-028 | 2026-12-13 | Question | Approval of `docs/api.md` after its focused review: two points that touch accepted or approved text, and the owner's message that arrived cut off. | Approval of `docs/api.md`. | Main session |
+| Q-029 | 2026-12-14 | Question | Four points from the cross-document architecture review (architecture AS-9 to AS-12): the test roles' password file; the reading of ADR-0013 rule 4; the clock in the first slice; one wording difference between security.md and api.md. | AS-9, AS-10: the foundations task. AS-11: the first slice's task plan. | Main session |
+| Q-030 | 2026-12-14 | Question | How the owner's authorisation for remote actions is given during a task, and who merges a pull request. | The first push of TASK-001 — not its local implementation. | Main session |
+| Q-031 | 2026-12-14 | Assumption | Three assumptions and three questions in the foundations task files (TA-1 to TA-3; the meaning of "security checks" in CI; where Playwright first appears; whether Codex runs on the owner's Mac). | TASK-002 (TA-1) and TASK-004 (TA-2, TA-3) becoming `Ready`. TASK-001 is not blocked. | Main session |
+| Q-032 | 2026-12-14 | Question | Repository visibility and configuration before any further push: the owner prefers a private repository; planning documents have been public since 2026-12-13. | Every push, pull request and remote CI run. Local implementation of TASK-001 is not blocked. | Main session |
 
 ## Resolved
 
@@ -1467,7 +1472,7 @@ in which an answer is needed:
 | Two readings | Made on 2026-12-13 of the owner's directions on acceptance (architecture section 12). (1) "Concurrent order modifications": concurrent changes to one cart; a confirmation racing a cart change or another confirmation; and concurrent status changes to one order by staff. A diner changing an order after submission is not a Stage A capability (requirements section 2.2). (2) "Mobile-first … laptops and tablets": the 360-pixel phone width of NFR-010.1 and the tablet-sized window of NFR-010.3; no tablet device or touch operation is tested in Stage A (M-7) | ADR-0008; the first slice's task plan | (a) As read. (b) More was meant — which would be a change to an approved requirement | (a) |
 | AS-3 | The founder's machine is a Mac | ADR-0004 as revised (which container product, and the commands of its checks); section 8.3 | — | Confirm when convenient; it changes products and commands, not the design |
 
-**Resolution:** partly resolved by the owner, 2026-12-13. Settled: AS-4; D-8 (ADR-0007 accepted, option 2); the two readings ("Accept your remaining interpretations as stated"). AS-1, settled 2026-12-13 with the approval of the data model: option (a), first-slice orders carry neither name nor phone; REQ-020 arrives in the next slice. **Still open:** AS-2 (the phone-check procedure of architecture section 8.3 — accepted with the architecture); AS-5 and AS-6 (for `ai-architect`, group 4); AS-7 (validated during implementation — ADR-0010's Acceptance); AS-8 (installing Docker and accepting its terms are the owner's separate actions); AS-3.
+**Resolution:** partly resolved by the owner, 2026-12-13. Settled: AS-4; D-8 (ADR-0007 accepted, option 2); the two readings ("Accept your remaining interpretations as stated"). AS-1, settled 2026-12-13 with the approval of the data model: option (a), first-slice orders carry neither name nor phone; REQ-020 arrives in the next slice. AS-2 and AS-3 settled 2026-12-14 (Q-029's resolution). **Still open:** AS-5 and AS-6 (for `ai-architect`, group 4); AS-7 (validated during implementation — ADR-0010's Acceptance); AS-8 (installing Docker and accepting its terms are the owner's separate actions).
 
 ### Q-025: The Group 3 decision records — questions and assumptions
 
@@ -1602,4 +1607,151 @@ document.
 listening check in ordinary mode; SD-3, three database timeouts; SD-4, the acceptance
 record shown with each milestone.
 
-**Resolution:** —
+**Resolution:** resolved by the owner, 2026-12-13: option (B), three roles from the foundations milestone — ADR-0013, accepted; data-model.md sections 9.5, 9.6 and 10.5 changed to match. SD-2, SD-3 and SD-4 approved; `docs/security.md` is Approved.
+
+### Q-028: The API contract after its focused review
+
+- **Kind:** Question
+- **Raised:** 2026-12-13 by the main session
+- **Blocks:** approval of [api.md](api.md).
+
+The owner approved AP-1 to AP-3 and asked for a focused review before the contract is
+marked Approved (discovery-notes.md section 2). The database architect reviewed
+confirmation and transactions (3 blocking, 7 non-blocking, 6 notes — all wording in
+api.md, all applied); the main session reviewed sessions, the cookie, errors, live
+updates and engine independence. No finding changes a table, a lock, a requirement or
+the first slice's scope. Three points are the owner's:
+
+1. **The owner's message ended mid-sentence** ("If the review identifies no material
+   conflicts or unresolved"). The contract is therefore left in Draft and put back for
+   approval, not marked Approved on a guess.
+2. **ADR-0010 rule 3** says the page asks again "whenever a tick's stamp differs from the
+   one its last read returned". A page that shows two things (the menu and the cart; the
+   queue and one order) can miss a change under that wording. api.md section 1 keeps one
+   stamp per thing shown. Read as making the rule exact, within the record — not a
+   departure. *Recommendation:* accept that reading; no new record.
+3. **data-model.md section 6.3**, the row for "Build a review", does not say "refuse if
+   the cart is submitted", although section 5.1 states that rule for every cart command.
+   api.md relies on section 5.1. *Recommendation:* add the phrase to section 6.3 as a
+   clarification of an approved document.
+
+**Known and accepted, not a defect:** adding a line is not idempotent — if an add was
+saved and its reply lost, sending it again doubles the quantity. ADR-0008 decided
+against an idempotency key for cart changes. The contract's rule is that the page never
+resends a change without first reading the cart again; an order still cannot differ from
+what the diner confirmed.
+
+**Resolution:** resolved by the owner, 2026-12-13. `docs/api.md` is Approved. One stamp per thing shown is accepted as a clarification of ADR-0010 rule 3, with no new record; data-model.md section 6.3 is clarified; non-idempotent cart additions are accepted for Stage A, consistent with ADR-0008, with the no-automatic-retry rule stated in api.md section 3.
+
+### Q-029: Points from the cross-document architecture review
+
+- **Kind:** Question
+- **Raised:** 2026-12-14 by `software-architect`, `database-architect` and
+  `security-architect`; logged by the main session
+- **Blocks:** AS-9 and AS-10 block the foundations task becoming `Ready`; AS-11 blocks the
+  first slice's task plan; AS-12 blocks nothing.
+
+The review found no conflict that reopens an accepted ADR or an approved decision. Its
+corrections are in [architecture.md](architecture.md) (still Draft; change log,
+2026-12-14). Four points are the owner's, stated in architecture section 13:
+
+| ID | Point | Options | Recommendation |
+|---|---|---|---|
+| AS-9 | ADR-0013 names two local credential files and does not say which holds the **test** roles' passwords | (a) The second (tools) file, read by a tests-only settings object. (b) A third, tests-only file. (c) Fixed values committed to the repository | (a): no new file, and the server's settings never see a migrator-class password |
+| AS-10 | ADR-0013's role table says `app_runtime` is used by "The FastAPI process, and nothing else"; its rule 4 says "Menu and settings commands and the clock run as `app_runtime`", from the terminal. The read-only integrity check is not named | (a) Read the table as "no other program": the founder's menu, settings and clock commands, and the integrity check, connect as `app_runtime` from the application's file. (b) Hold the table literally — a new record | (a), confirmed in the owner's words; no new record |
+| AS-11 | The settable clock arrives with the widening after the first slice (data model section 1.1), so first-slice tests cannot fix a literal time such as 6:00 pm | (a) First-slice tests and acceptance criteria state times relative to the engine's clock; RO-1's literal times are shown from the widening. (b) Move the clock setting into the first slice — a change to the approved slice plan | (a) |
+| AS-12 | `security.md` section 17 rule 3 and ST-14 say a timeout "is answered as a fault"; `api.md` section 3 answers it 503 `unavailable`. Also `security.md` sections 3 and 12 and ST-15 say `.env` in the singular, against ADR-0013's two files | (a) `security-architect` aligns the wording of `security.md` — clarifications, no change of meaning. (b) Leave it, with the architecture's reading on record | (a) |
+
+**Resolution:** resolved by the owner, 2026-12-14, with the approval of `docs/architecture.md`: option (a) on all four, with clarifications recorded in architecture sections 8.2, 8.3, 8.4 and 13 and in the change log of `docs/security.md`. With the same message the owner approved the phone-check procedure (Q-024 AS-2) and confirmed a Mac running macOS (Q-024 AS-3). Docker's installation and terms remain the owner's own action (AS-8).
+
+### Q-030: Authorising pushes and merges during a task
+
+- **Kind:** Question
+- **Raised:** 2026-12-14 by the main session
+- **Blocks:** the first push of TASK-001's branch. Local implementation is not blocked.
+
+The owner, 2026-12-14: "Remote pushes and repository setting changes require my explicit
+authorization." and "Use feature branches and pull requests." The checks run in GitHub
+Actions only once a branch is pushed and a pull request is open, and a task usually
+takes several pushes (review rounds). `docs/workflow.md` says a task that is ready to
+merge "is merged without a separate approval request".
+
+| # | Point | Options | Recommendation |
+|---|---|---|---|
+| 1 | How often authorisation is asked | (a) Once per task: "push TASK-001's branch and open its pull request" covers later pushes to that same branch. (b) Every push | (a): the branch is the unit the owner approved work on; nothing reaches `main` by it |
+| 2 | Who merges the pull request once the task is `Reviewed` and the checks pass | (a) The owner presses merge on GitHub — the authorisation and the action are one. (b) Codex merges after the owner says so in its session | (a) |
+| 3 | The proposed branch protection for `main` (in TASK-001) | Approve, change, or leave unprotected for now | Approve once TASK-001's workflow has reported its check names, since a required check that never reports blocks every merge |
+
+The repository is public (checked 2026-12-14), where standard GitHub-hosted runners are
+normally free of charge; the owner verifies the included usage and spending controls
+before the first remote run, as directed.
+
+**Resolution:** resolved by the owner, 2026-12-14. (1) Pushing a task branch is authorised once per task and covers later pushes to that branch until the task is complete; opening a pull request is authorised separately; no direct push to `main`, no force push, no rewriting of shared history. (2) The owner merges pull requests by hand, after successful checks and independent review. (3) Branch protection is not yet approved: it depends on the repository's visibility — see Q-032. Recorded in `docs/workflow.md` and `AGENTS.md`.
+
+### Q-031: Assumptions in the foundations task files
+
+- **Kind:** Assumption
+- **Raised:** 2026-12-14 by `software-architect`; logged by the main session
+- **Blocks:** TA-1 blocks TASK-002 becoming `Ready`; TA-2 and TA-3 block TASK-004. TASK-001
+  and TASK-003 are not blocked.
+
+| # | Point | As written in the task | Options | Recommendation |
+|---|---|---|---|---|
+| TA-1 | How one migration file names its grantee on both servers. ADR-0013 rule 1 puts each grant "in the migration that creates each table"; rule 7 gives the test server "the same three roles under test names" | Migrations grant to `app_runtime`. On the test server `app_runtime` and `app_migrator` also exist as roles that cannot log in, and the test login roles are members that inherit from them | (a) As written. (b) Another mechanism from `database-architect` or `security-architect` | (a), after one confirmation by `security-architect` that it keeps ADR-0013's guarantees and the guard's `session_user` check |
+| TA-2 | How the phone link answers an address outside its allow-list. No approved document says | 404 `not_found`, since no Stage A reply is 401 or 403 (`docs/api.md` section 3) | (a) 404. (b) 403 | (a) |
+| TA-3 | Whether "answers one client address only" covers loopback | The one-client rule applies to the phone-link listener only; the founder can still use the dashboard on the Mac while the phone uses the diner site | (a) As written. (b) One client in total while the mode runs | (a): the trial procedure has the founder at the dashboard while a participant orders |
+| 4 | "Security checks" in CI (the owner's F-1 list) | The automated security tests as they arrive, the secret-file test, locked installs, a test of the workflow file's own triggers and permissions, and actions pinned to commit SHAs. No dependency audit or secret scanner: `docs/security.md` places those at T2 | (a) As written. (b) Add an audit or scanner now — a change to the approved security design | (a) |
+| 5 | Where Playwright first appears | Declared and pinned in TASK-001; first used, and browsers downloaded, in TASK-003 | (a) As written. (b) Wholly in TASK-003 | (b): it matches "introduce checks incrementally" |
+| 6 | Who runs the Mac-side checks | Codex runs the listening-port checks on the owner's Mac and records them; the owner alone changes Docker, network, hotspot and sharing settings and does everything at the iPhone | Confirm that Codex runs on that Mac | Confirm |
+
+Recorded, not for decision: the populated previous-version migration check
+(`docs/data-model.md` section 9.2) and the API type generator (ADR-0011 rule 7) need the
+first slice's tables and routes and are carried to its tasks; Safari cookie persistence
+likewise (`docs/api.md` section 2 says "the foundations task" — to be clarified there when
+the first slice is planned). The iPhone's real width is recorded by the owner; the
+360-pixel case of NFR-010.1 is an automated browser test.
+
+**Resolution:** resolved by the owner, 2026-12-14. Item 4 accepted as written; dependency vulnerability scanning and further security tooling stay pre-pilot obligations (`docs/security.md`, T2). TA-1, TA-2 and TA-3 accepted; TA-1 was verified by `security-architect` in a focused review on 2026-12-14: it holds, with corrections now in TASK-002 — the one membership and its options stated exactly (`INHERIT TRUE, SET FALSE, ADMIN FALSE`), the test migrator login owning the test databases, no `app_migrator` on the test server, harness-created databases stripped of `PUBLIC`'s defaults, a check that no migration names a test role, and a comparison of the development database's schema dump. Not run against a server: TASK-002's tests prove it. Two follow-ups, neither blocking: a clarifying line for `docs/data-model.md` section 9.5 (the test server also holds the non-login `app_runtime`), and whether `docs/security.md` section 4 should state that `PUBLIC` still gives every role `CONNECT` on the server's built-in databases. Item 5 stays as written. Item 6: the owner intends to run Codex locally on the Mac in this repository; Codex verifies and records its actual environment before relying on Mac-specific checks (`AGENTS.md`).
+
+### Q-032: Repository visibility before any further push
+
+- **Kind:** Question
+- **Raised:** 2026-12-14 by the main session, at the owner's direction
+- **Blocks:** every push, pull request and remote CI run (TASK-001 AC-17). Not local work.
+
+The owner, 2026-12-14: "The repository is currently public, but this is a commercial
+software product. I prefer a private repository."
+
+**What is already public.** The push the owner instructed on 2026-12-13 published 42
+files, among them the product brief, the requirements, the discovery notes (the owner's
+messages verbatim, and the company's name), the customer discovery kit, the open
+questions including the legal ones, and the voice feasibility plan. The repository has
+no forks, stars or watchers (checked 2026-12-14). Making it private stops further
+access; it cannot recall what was already cloned, cached or indexed.
+
+**The unpushed commits** (12 on 2026-12-14) were scanned: no password, key, token,
+e-mail address, telephone number or local file path. They add design documents of the
+same kind — API contract, UI design, security design, task files — and more of the
+owner's messages verbatim.
+
+**Consequences of private, on a personal GitHub Free account** (GitHub's documentation,
+read 2026-12-14; the account's plan was not confirmed):
+
+| | Public | Private on Free |
+|---|---|---|
+| Standard-runner Actions usage | Free | An included monthly amount ($12, about 2,000 Linux minutes at the listed rate); with no payment method, usage is blocked when it runs out |
+| Protected branches | Available | Listed only under GitHub Pro and Team — so the proposed branch protection would not be enforceable |
+| Artifacts | — | 500 MB shared with Packages |
+
+| Option | What it means |
+|---|---|
+| (a) Private on Free | No cost. CI works within the included amount. "No direct push to `main`" rests on the rule in `AGENTS.md` and the owner merging by hand, not on GitHub enforcing it |
+| (b) Private on GitHub Pro | A paid subscription — the owner's own action. Branch protection enforceable |
+| (c) Stay public | Free CI and enforceable protection; every further document is published |
+
+**Recommendation:** (a) now, since the owner prefers private and merges by hand anyway;
+move to (b) before a second person or an external pilot. Under either, before the first
+remote run: confirm no payment method is on file or set a zero Actions budget, and set
+default workflow permissions to read-only.
+
+**Resolution:** partly resolved by the owner, 2026-12-14. Settled: the owner changes visibility and every GitHub setting personally; branch protection rests on the development workflow until the plan supports native enforcement; billing controls and read-only workflow permissions are verified before any remote CI run; no push is authorised. **Visibility resolved by the owner, 2026-12-14: the repository stays public for now**, superseding the earlier preference for private — GitHub Free, standard runners, native branch protection. Branch protection approved in principle: pull requests required for `main`; the `checks` status required once CI is operational; branches up to date; zero required approving reviews; no force push or deletion; the owner merges by hand. Applying it is a repository setting and needs the owner's separate approval.

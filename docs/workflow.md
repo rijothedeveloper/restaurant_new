@@ -5,7 +5,7 @@
 | **Status** | Approved |
 | **Owner** | Claude (main session) |
 | **Approved by / on** | Product owner, 2026-12-12 |
-| **Last changed** | 2026-12-12 |
+| **Last changed** | 2026-12-14 |
 
 How work moves from an idea to accepted software in this project. Both `CLAUDE.md` and
 `AGENTS.md` defer to this document for process details.
@@ -86,7 +86,7 @@ it breaks. Routine choices do not need an essay.
 | 5 | Implementation | Codex | Code, migrations, tests on a task branch; implementation notes | Codex sets the task `In Review` |
 | 6 | Review | Claude (`code-reviewer`, `qa-reviewer`) | `reviews/TASK-###-*.md` | Every required review passes → `Reviewed` |
 | 7 | Resolution | Codex, then Claude | Fixes; a new review round | Repeats until every required review passes |
-| 8 | Merge | Codex | Task branch merged to `main`; task `Done` | Ready-to-merge conditions met |
+| 8 | Merge | Owner merges the pull request; Codex records it | Task branch merged to `main`; task `Done` | Ready-to-merge conditions met |
 | 9 | Slice acceptance | Owner | The working increment, demonstrated | **Owner accepts** the slice |
 
 A **slice** is a small group of tasks that together deliver one capability the owner can
@@ -199,7 +199,7 @@ Draft ──owner approves slice plan──▶ Ready ──▶ In Progress ─�
                                                     └── Changes Requested ◀┤
                                                         (Codex resolves)   │ every required review passes
                                                                            ▼
-                                                                       Reviewed ──Codex merges──▶ Done
+                                                                       Reviewed ──owner merges───▶ Done
 ```
 
 | Status | Set by | Meaning |
@@ -210,7 +210,7 @@ Draft ──owner approves slice plan──▶ Ready ──▶ In Progress ─�
 | `In Review` | Codex | Implementation notes are complete; awaiting review or re-review. |
 | `Changes Requested` | Claude | A review found Blocker or Major issues. Back to Codex. |
 | `Reviewed` | Claude | Ready to merge: the ready-to-merge conditions are met at the recorded commit. |
-| `Done` | Codex | Merged to `main` and the completion conditions are met. |
+| `Done` | Codex | Merged to `main` by the owner, through the pull request, and the completion conditions are met. |
 | `Blocked` | Either | Cannot proceed; the reason and the `Q-###` are stated in the task. |
 
 ### Task file ownership
@@ -281,7 +281,7 @@ commit, when all of these hold:
 
 1. Immediately before merging, Codex confirmed that the implementation has not changed
    since the reviewed commit (see [Review validity](#review-validity)).
-2. The task branch is merged to `main`.
+2. The owner has merged the task branch to `main`, through its pull request.
 3. The automated quality checks pass on `main` after the merge.
 4. The merge commit is recorded in the task's metadata.
 
@@ -310,9 +310,17 @@ How they run:
 - Each check is one command, recorded in the Commands section of `AGENTS.md`. The same
   commands run on a developer machine and in continuous integration, so a result does
   not depend on where it was produced.
-- **When the repository is hosted on GitHub, the checks run in GitHub Actions** on every
-  push to a task branch and on every change to `main`. Until then they are run locally
-  and their results recorded in the implementation notes and in each review.
+- **The checks also run in GitHub Actions**, on standard GitHub-hosted runners: on every
+  pull request that targets `main`, on every push to `main`, and when started by hand.
+  A task branch reaches `main` only through a pull request; nothing is pushed to `main`
+  directly. Remote actions need the product owner's explicit authorisation: pushing a
+  task branch is authorised once per task and then covers later pushes to that same
+  branch until the task is complete; opening a pull request is authorised separately;
+  a repository setting is authorised each time. No force push, and no rewriting of
+  history that has been pushed. **The owner merges each pull request by hand**, after
+  the checks pass and the task is `Reviewed`. The pipeline uses fictional test data and disposable test databases
+  only, never local development credentials, and no paid usage. Checks that need the
+  physical Mac or the iPhone are documented manual checks and are not part of it.
 - The checks are set up in the first implementation slice, as a task specified by
   Claude and implemented by Codex, once the technology stack has been decided. A check
   that does not apply to the chosen stack is recorded as not applicable, with the
@@ -541,3 +549,5 @@ requirement (scope creep).
 | 2026-12-12 | Initial draft | — |
 | 2026-12-12 | Added Roles, shared-repository, Principles, Approvals, definition of done, finding-resolution loop, and documentation-currency sections. Replaced per-task owner approval and acceptance with approval of a slice's task plan and acceptance of the finished slice; tasks meeting the definition of done are merged by Codex without a separate approval. | Methodology approved by the owner, subject to the refinements below |
 | 2026-12-12 | Owner's refinements: definition of done split into ready-to-merge and complete; reviews record task, branch, base and reviewed commit SHAs, test results, and date; verdicts bound to the reviewed commit, with delta reviews for later changes and documentation-only commits exempt; automated quality checks and GitHub Actions; three-part task file with shared metadata header; production and real-world actions require explicit authorisation; Standard, Lightweight, and Focused review levels; practical-process principle; implementation reasoning added to the learning principle. | Product owner, 2026-12-12 |
+| 2026-12-14 | Automated quality checks: GitHub Actions from the first task, triggered by pull requests to `main`, pushes to `main` and by hand (previously "every push to a task branch"); a task reaches `main` only through a pull request; remote pushes, pull requests and repository settings need the owner's explicit authorisation; no paid usage. | Product owner, 2026-12-14 |
+| 2026-12-14 | Remote actions: a task branch's pushes authorised once per task; a pull request authorised separately; no force push or rewriting of pushed history; the owner merges each pull request by hand, and Codex then records the merge and sets `Done` (previously Codex merged). | Product owner, 2026-12-14 |
