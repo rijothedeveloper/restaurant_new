@@ -76,7 +76,7 @@ Milestones A0 to A5 are defined in `docs/requirements.md` and mapped in
    per task and a pull request separately. **TASK-001 is `Ready`** (2026-12-14);
    TASK-002 to TASK-004 are `Draft`, approved in structure, each becoming `Ready` when
    the one before it is `Done`. TASK-002 also waits on the owner installing Docker
-   Desktop. **TASK-001 is authorised for local implementation by Codex** (2026-12-14); no push, pull request or remote operation is authorised, and Q-032 (repository visibility) has one point still open. The owner changes GitHub settings personally.
+   Desktop. **TASK-001 is authorised for local implementation by Codex** (2026-12-14); no push, pull request or remote operation is authorised, the repository stays public (Q-032, resolved); planning commits go to GitHub on the branch `docs/a0-foundations-baseline`, never directly to `main`. The owner changes GitHub settings personally.
 2. **First end-to-end slice:** menu → cart → validation → order submission → restaurant
    dashboard → staff acknowledgement (`docs/architecture.md` section 5).
 3. Later slices follow the milestones; the AI conversation waits for Group 4.

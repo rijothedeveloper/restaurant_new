@@ -2578,6 +2578,64 @@ message accepts "the recommended direction for Q-032", which was a *private* rep
 on the free plan, and accepts workflow-enforced branch protection, which is the
 consequence of private; but it also says "I want the repository to be public now".
 
+### Owner's final decision on repository visibility, and authorisation to push the planning commits (2026-12-14)
+
+The owner's message, in full:
+
+> Clarification for Q-032:
+>
+> My final decision is to keep the GitHub repository PUBLIC
+> for now. This supersedes my earlier preference for a
+> private repository.
+>
+> Use GitHub Free with standard GitHub Actions runners
+> and native branch protection.
+>
+> I approve the following branch protection configuration
+> in principle:
+>
+> - Require pull requests before merging into main.
+> - Require the checks status once CI is operational.
+> - Require branches to be up to date.
+> - Zero mandatory approving reviewers.
+> - Disable force pushes and branch deletion.
+> - I will merge pull requests manually.
+>
+> Record Q-032 as resolved regarding repository visibility.
+>
+> I authorize pushing the pending documentation and
+> planning commits through a dedicated branch named:
+>
+> docs/a0-foundations-baseline
+>
+> Before pushing, verify the remote, review all outgoing
+> commits for sensitive information and confirm the
+> no-paid-usage requirements.
+>
+> If sensitive information is found, stop before publishing
+> and report it.
+>
+> Do not push directly to main or force push.
+> Do not change repository settings without separate approval.
+>
+> After pushing, provide the branch URL and request
+> authorization to create the pull request.
+>
+> TASK-001 remains authorized for local implementation
+> by Codex.
+>
+> Do not begin implementation yourself.
+>
+> Provide the final TASK-001 starting prompt for Codex.
+
+**How this is classified.** OWNER-CONFIRMED: the repository stays public for now, on
+GitHub Free with standard runners and native branch protection; the branch protection
+configuration approved in principle (applying it is a setting change and needs separate
+approval); the pending documentation and planning commits may be pushed on the branch
+`docs/a0-foundations-baseline`, after the stated checks; no push to `main`, no force
+push; a pull request needs separate authorisation; TASK-001 remains authorised for local
+implementation by Codex.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing
