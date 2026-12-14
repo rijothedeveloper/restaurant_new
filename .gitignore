@@ -1,11 +1,8 @@
-# The tech stack is not chosen yet. This file covers secrets, OS and editor noise, and
-# the common outputs of likely stacks. Tighten it once the stack is decided (see
-# docs/decisions/).
-
 # --- Secrets and local configuration: never commit ---
 .env
 .env.*
 !.env.example
+!.env.tools.example
 *.pem
 *.key
 *.p12
@@ -80,3 +77,4 @@ test-results/
 *.db
 *.dump
 *.sql.gz
+.import_linter_cache/

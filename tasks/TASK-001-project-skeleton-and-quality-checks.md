@@ -2,7 +2,7 @@
 
 | Field | Value | Set by |
 |---|---|---|
-| **Status** | Ready | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
+| **Status** | In Progress | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
 | **Slice** | A0 — Foundations | Claude |
 | **Requirements** | No `REQ` — foundations work implements no functional requirement (`tasks/PLAN-A0-foundations.md` section 4). NFR-020 (fictional data only, as it applies to test data). Every other criterion traces to an accepted ADR (ADR-0002, ADR-0003, ADR-0005, ADR-0006), to the workflow's automated quality checks, to an approved document section, or to the owner's decision F-1 of 2026-12-14 (continuous integration from the beginning) | Claude |
 | **Architecture documents** | docs/architecture.md §2 (the one dependency rule), §8.4, §8.5 (development tools, pinned dependencies, compatibility, the two flags); docs/security.md §1 (pinned versions), §8 (T2 row: scanning is not Stage A), §12; docs/workflow.md "Automated quality checks", "Production and real-world actions"; ADR-0002, ADR-0003, ADR-0005 rule 1, ADR-0006 | Claude |
@@ -236,7 +236,12 @@ raise problems with it under "Questions / spec issues"._
 
 ### Summary
 
-What was built.
+Initial environment (2026-12-14) — macOS 27.2 arm64, workspace sandbox with
+restricted DNS and cache writes. Registry reads from npm and PyPI worked with
+expanded permissions. Git 2.50.1, GNU Make 3.81, Node 26.13.0 and npm 11.20.0
+run. Default Python is 3.14.0, Homebrew has 3.14.10. Homebrew uv 0.13.9
+is below the minimum, so use an isolated 0.13.15. Project tools pending install.
+No Docker or browser needed. No remote repository access authorised.
 
 ### Files changed
 

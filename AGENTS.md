@@ -187,17 +187,23 @@ test modes, sandboxes, and synthetic data for all development and testing.
 
 ## Commands
 
-_The stack is decided (ADR-0002 to ADR-0011 in `docs/decisions/`; summary in `HANDOFF.md`).
-The exact commands are fixed by the foundations tasks (`tasks/TASK-001` to `TASK-004`):
-record each here when it is implemented and keep them current._
+From the repository root with GNU Make, uv 0.13.15 and Node 26.13.0 (npm 11.20.0).
+The Python version comes from `.python-version`. Use the Node release in `.node-version`.
 
 | Purpose | Command |
 |---|---|
-| Install dependencies | _tbd_ |
-| Run the app locally | _tbd_ |
-| Unit tests | _tbd_ |
-| Integration tests | _tbd_ |
-| Lint / format | _tbd_ |
-| Type check | _tbd_ |
-| Apply database migrations | _tbd_ |
-| Validate database migrations | _tbd_ |
+| Install dependencies | `make install` |
+| Run the app locally | TASK-003 |
+| Unit tests | `make unit` |
+| Integration tests | `make integration` |
+| Lint | `make lint` |
+| Format | `make format` |
+| Type check | `make typecheck` |
+| Build the screens | `make build` |
+| Apply database migrations | TASK-002 |
+| Validate database migrations | TASK-002 |
+
+### Checks not run in CI
+
+| Check | Why it cannot run on a Linux runner | Who performs it | Where the result is recorded |
+|---|---|---|---|

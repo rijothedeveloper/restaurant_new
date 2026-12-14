@@ -1,0 +1,9 @@
+{
+	"linter": {
+		"rules": {
+			"preset": "recommended",
+			"correctness": { "useHookAtTopLevel": "error" },
+			"a11y": { "useAltText": "error" }
+		}
+	}
+}
