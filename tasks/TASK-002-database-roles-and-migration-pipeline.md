@@ -321,53 +321,125 @@ raise problems with it under "Questions / spec issues"._
 
 Initial environment (2026-12-14) — macOS 27.2 arm64, restricted workspace sandbox. Docker socket, local Git writes and network dependencies require expanded permissions. Engine 29.8.1 and Compose v5.5.1 answered. lsof found no 5432 or 5433 listener, no project volume or credential files existed. Docker Hub lookup worked. Homebrew dbmate 2.37.0 and uv 0.13.9 need project pins.
 
+Both databases reached version 20261215011852. Real sessions demonstrated role restrictions, rollback, concurrent lock waits and recovery after timeouts. All local automated checks passed. The task remains In Progress pending the decisions below, Mac networking follow-up and review. No remote repository operation or deployment was performed for TASK-002.
+
 ### Files changed
 
-- …
+- `compose.yaml`, both credential examples, `config/` and `tools/` define local servers, typed settings, credential generation, Compose validation, dbmate installation and database commands.
+- `db/migrations/20261215011852_public_schema_privileges.sql` and `db/schema.sql` establish public schema access. Only dbmate's version table exists.
+- `engine/commands.py`, `engine/data_access/pool.py` and `engine/transaction.py` expose a safe fault and keep connections and transactions internal.
+- `tests/{database,migrations,settings}.py`, integration fixtures and suites, unit tests and `fixtures/imports/` cover the harness, credentials, permissions, failure paths and tooling.
+- `pyproject.toml`, `uv.lock`, `Makefile`, the Commands section of `AGENTS.md` and `.github/workflows/ci.yml` connect those checks to local and CI commands. This task file records progress and evidence.
 
 ### Implementation decisions and reasoning
 
-The notable choices made where the specification left room, the alternative considered,
-and why this one — written for the product owner to learn from.
+- Development uses a named volume. Test uses tmpfs at the PostgreSQL 18 parent directory to avoid an anonymous volume retaining test data. Compose normalizes short and long port forms before lint checks them. No real credential is needed for lint.
+- Generate distinct 32-byte random passwords with exclusive file creation. Each process loads its own allowed keys. Only CI's test administrator value comes from the run context under D-2. Container clients take passwords over stdin. The setup uses psql's password prompt to send a verifier. Existing roles keep their passwords across setup runs.
+- The test-only non-login group allows unchanged grants on both servers. Runtime login roles carry timeouts directly. Database owners revoke public rights before migrations. Scratch names use a fixed prefix and generated hex suffix. Cleanup checks host, port, database and session identity on the destructive connection. Ordinary DROP DATABASE allows disconnects to finish. A repeat run caught a race where FORCE required permission to signal another role. No privileges were added.
+- Use the server's pg_dump with --schema-only, --no-owner and a fixed --restrict-key on trusted migration-only scratch schemas. Keep grants and normalize the final newline. The file is for comparison. The harness builds from SQL migrations. The validator reads the base via Git objects, checks for edits to prior SQL and drops scratch databases in finally blocks.
+- Both pytest-asyncio default loop scopes are session. Helpers distinguish engine work by application_name and watch sessions under the same login. Cleanup lists transactions from both roles on timeout. Engine connections open lazily. A failed rollback terminates the connection. Explicit exception context removal prevents a reachable driver error through the async context manager, which suppression alone failed to do.
+- CI uses one test service. The setup sets terse logging and reloads the service when necessary before application roles are created. Full checkout history supplies the PR base or previous main commit. Manual runs compare against the selected SHA. No paid runner, development server or repository secret is used.
 
 ### How to run and verify
 
-Exact commands, and what to look for.
+On this Mac select uv 0.13.15 on PATH and start Docker Desktop. From a clean checkout run `make install`, `make credentials`, `make servers`, `make roles`, `make migrate`, `make schema` and `make validate`. Skip generation when both ignored files already exist. Check that the schema has no diff. Run the remaining checks below. After test container replacement use `make roles_test` and `make migrate_test`. The reference restaurant and integrity check arrive in the first slice.
 
 ### Check results
 
-| Check | Command | Result |
-|---|---|---|
-| Unit tests | | |
-| Integration tests | | |
-| Lint | | |
-| Type check | | |
-| Migration validation | | n/a if no migrations |
+Local implementation commit `db77e968842386aa1361b45bccf0fe0388eb2bdf`, 2026-12-14. The final notes commit changes only this task. Commands used the pinned uv on PATH and local Docker access outside the restricted sandbox.
 
-Commit the results refer to: `<full SHA>`
+| Command | Exit | Summary |
+|---|---:|---|
+| `make install` | 0 | uv locked sync checked 33 packages, npm ci added 54 with an fsevents install-script warning, dbmate digest checked |
+| `make credentials` | 0 | Temporary clean directory, six distinct values, mode 600. Second invocation exited 2 with Credential file already exists. Local files generated once with the same Python module |
+| `make servers` | 0 | Both Compose containers running |
+| `make roles` | 0 | Both servers configured, logins checked |
+| `make roles_dev` | 0 | Development setup repeated |
+| `make roles_test` | 0 | Test setup repeated, also exercised via TEST_CONTAINER |
+| `make migrate` | 0 | Both databases at 20261215011852 |
+| `make migrate_test` | 0 | Same version after test container replacement |
+| `make schema` | 0 | Rebuilt from scratch, no diff |
+| `make validate` | 0 | Fresh, schema comparison and upgrade from local main passed |
+| `make format` | 0 | 28 Python and 4 frontend files unchanged |
+| `make lint` | 0 | Ruff, formatting, 4 import contracts, Compose and Biome passed |
+| `make typecheck` | 0 | Strict mypy clean across 28 files, tsc clean |
+| `make unit` | 0 | 8 Python and 1 frontend passed |
+| `make integration` | 0 | 133 passed in 19.19 seconds |
+| `make build` | 0 | 15 modules transformed, dist/index.html present |
+| GitHub Actions | Not run | No push authorised. Workflow structure and mutations exercised locally |
+
+#### Manual checks on the Mac, 2026-12-14
+
+| Check and command | Observed output |
+|---|---|
+| ST-3 `lsof -nP -iTCP:5432 -iTCP:5433 -sTCP:LISTEN` | com.docke PID 28650 IPv4 127.0.0.1:5432 (LISTEN) and 127.0.0.1:5433 (LISTEN) only, also after recreation |
+| `ifconfig` then Python socket.connect on each non-loopback numeric address for each port, preserving IPv6 scope and using 3 s timeout | Per port, 1 IPv4 and 2 IPv6 refused with errno 61, 13 IPv6 timed out, zero connected. Explicit refusal unconfirmed for timeouts |
+| `docker version --format '{{.Server.Version}}'` | 29.8.1 |
+| `docker run --rm -d -p 5432 <pinned-image> sleep 45`, `docker port "$id"`, `lsof -nP -iTCP:61870 -sTCP:LISTEN`, `docker stop "$id"` | 0.0.0.0:61870 and [::]:61870, listener *:61870. Inert container removed. Default failed, owner notified |
+| As postgres on restaurant_dev after checking no comment existed, `COMMENT ON DATABASE restaurant_dev IS 'task002-marker'`, `docker compose --env-file .env.tools up -d --force-recreate --no-deps dev`, `SELECT shobj_description(oid,'pg_database') FROM pg_database WHERE datname=current_database()`, then `COMMENT ON DATABASE restaurant_dev IS NULL` | New container ID, task002-marker read back and cleared. Volume retained |
+| `tools.database.psql` on dev before and after setup, selecting pg_roles, pg_auth_members, pg_database and pg_tables, SHOW log_error_verbosity and SHOW server_encoding | Identical snapshots. terse, UTF8. app_migrator owns database and schema_migrations. app_runtime CONNECT only, no PUBLIC entry. Both login roles have superuser, createdb, createrole, replication and bypassrls false, no memberships. No test roles |
+| Fresh sessions on both servers with `SHOW lock_timeout`, `SHOW statement_timeout`, `SHOW idle_in_transaction_session_timeout` and `dump(db.migrator) == Path("db/schema.sql").read_bytes()` | Both runtimes 5s, 10s, 15s. Both migrators 0, 0, 0. Both comparisons True |
+
+#### Verification obligations
+
+| ID | Finding |
+|---|---|
+| VO-1 | dbmate 2.39.0 from the amacneil/dbmate GitHub release, SHA-256 pins for macOS arm64 and Linux amd64. Migration applied and container pg_dump succeeded on postgres:18.7-trixie, digest in Compose and CI |
+| VO-2 | Fresh login values above. A runtime session raised lock_timeout to 20s. ALTER ROLE app_runtime SET work_mem to 7MB on test left the member at 4MB in a new session. Reset the group setting afterwards |
+| VO-3 | test_seen_waiting observed Lock as the same runtime role. The migrator saw NULL for that session's wait event |
+| VO-4 | test_denied and test_identity_trigger show owner CREATE in public, identity INSERT without sequence access, a firing migrator trigger and refusal of trigger disabling and replication override |
+| VO-5 | test_app_migrator is table owner and grantor. Inherited group grants work, SET ROLE fails, role settings do not transfer. Dump names app_runtime and no test role. See AC-4 issue below |
+| VO-6 | mypy 2.4.1 with asyncpg and asyncpg-stubs 0.32.0 covers pool, proxy, transaction, connection and exception attributes. SQL result shapes remain dynamic. No missing stubs encountered, no type ignores or skipped imports |
+| VO-7 | docker inspect HostConfig.Tmpfs showed /var/lib/postgresql. Recreating only test left postgres, template0 and template1. Both named databases accepted and UTF8 |
+| VO-8 | A conflicting unique insert reached 55P03 at a shortened 200 ms lock timeout. The separate demonstration uses a SHARE table lock |
+| VO-9 | Two ordinary pg_dump invocations produced different restrict keys. Fixed key and identical server clients gave byte-identical dumps twice and across servers |
+| VO-10 | Installed Docker Desktop UI resources name Port binding behavior and Localhost by default under Settings → Resources → Network. Current effective default is wildcard. No setting changed |
 
 ### Acceptance criteria → tests
 
-| Criterion | Test(s) |
+Test names refer to `tests/integration/` unless marked unit. No remote execution is claimed.
+
+| Criterion | Local outcome and evidence |
 |---|---|
-| AC-1 | `path/to/test_file::test_name` |
+| AC-1 | Met. tools.compose.image in make lint, test_setup, dev checks above |
+| AC-2 | Met. test_unsafe_compose exercises four failing make lint fixtures, test_template_string passes with real Compose |
+| AC-3 | Not met in stated order. Fresh setup worked credentials first. See issue 1 |
+| AC-4 | Partly met. test_setup, test_database_acl, test_identity_trigger and dev snapshots. Literal catalogue expectations conflict with PostgreSQL, issue 2 |
+| AC-5 | Met. test_setup and fresh dev sessions |
+| AC-6 | Met. ST-13 test_credentials in test_settings.py and four privileged settings cases in test_imports |
+| AC-7 | Met. ST-15 test_no_tracked_passwords, test_missing, test_credentials and test_ci_credentials |
+| AC-8 | Met. test_dump, test_validation and make schema |
+| AC-9 | Met. test_database_acl in run and scratch databases |
+| AC-10 | Met. test_failure covers six failures and verifies cleanup. test_validation and make validate cover success |
+| AC-11 | Met. ST-4 test_guard and test_validation exercise actual identities and refused harness operations |
+| AC-12 | Met. ST-13 test_denied and test_identity_trigger |
+| AC-13 | Met. test_identity_trigger |
+| AC-14 | Met for fault classification, sanitization and recovery. Unit test_safe_fault, test_commit_and_rollback, test_failed_rollback, test_lost_connection, test_timeouts. See issue 3 for unavailable SQLSTATE |
+| AC-15 | Met for ST-14 outcomes. test_timeouts, test_pool_limit, test_unreachable. Idle disconnect lacks a code, issue 3 |
+| AC-16 | Met. test_commit_and_rollback, test_seen_waiting, test_ten_sessions, run_database fixture |
+| AC-17 | Met. test_clean with both runtime and migrator blockers |
+| AC-18 | Met. make typecheck and VO-6 |
+| AC-19 | Workflow configured, remote execution pending. test_workflow, test_reject_mutation, test_setup, local TEST_CONTAINER run |
+| AC-20 | Local checks met, remote execution pending. ST-15 test_ci_credentials, test_no_tracked_passwords, test_workflow and test_reject_mutation |
+| AC-21 | Local wiring met, remote execution pending. test_workflow compares commands with AGENTS.md, validation and integration passed locally |
+| AC-22 | All checks performed and listed. Outstanding default binding and inconclusive IPv6 refusals in manual results above |
 
 ### Deviations from spec
 
-Each deviation and the reason, or "None".
+Setup uses credentials before server startup. The tests distinguish project memberships and runtime grants from PostgreSQL's own catalogue entries. Idle disconnection preserves a missing SQLSTATE. These points await resolution below. TASK-001's empty interface test now expects DatabaseFault alone, and its import checks require four contracts. D-2 permits the specified service and exact run expression. No other test exemption was introduced.
 
 ### Questions / spec issues
 
-Ambiguities, contradictions, or problems found in the specification, or "None".
+1. AC-3 puts server startup ahead of credentials. Behaviour 1 requires refusal without passwords. `docker compose --env-file /dev/null config -q` exited 1 naming both missing administrator variables. Please confirm credentials first in AC-3.
+2. AC-4 and TA-1 (Q-031). Before setup PostgreSQL 18 already has pg_monitor memberships in pg_read_all_settings, pg_read_all_stats and pg_stat_scan_tables. The required database REVOKE and GRANT produce `{test_app_migrator=CTc/test_app_migrator,app_runtime=c/test_app_migrator}`. The owner appears as grantee and grantor. Please scope the count to project memberships and restrict non-owner grantees to app_runtime, allowing the owner as grantor. No built-ins were removed or additional runtime privileges given.
+3. The error table requires a code for an idle timeout. In test_timeouts the server ends the idle connection, then asyncpg 0.32.0 reports a closed interface without SQLSTATE. A lost connection can look the same. Please allow an absent code when the driver supplies none. A supplied 25P03 is retained. No synthetic code is inferred.
 
 ### Follow-ups suggested
 
-Things noticed but deliberately not done, or "None".
+- Owner to change Docker Desktop's default binding and have the unqualified publish check repeated. Recheck inconclusive IPv6 addresses. Explicit loopback bindings stay in Compose.
+- Confirm the three spec points before review. Standard independent code and QA reviews and focused migration and authorisation reviews remain pending. Record CI at the reviewed commit once authorised.
+- First slice adds fixture loading before upgrade and integrity checks afterwards in tests/migrations.py, and restaurant reload after cleanup in tests/database.py. TASK-003 handles HTTP fault mapping.
 
 ### Review responses
 
-_Added after each review round._
-
-| Finding | Evaluation | Action taken |
-|---|---|---|
-| CR-1 | Agreed \| Disputed — reason | … |
+No TASK-002 review received.
