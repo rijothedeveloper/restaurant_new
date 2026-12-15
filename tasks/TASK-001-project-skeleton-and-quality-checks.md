@@ -2,7 +2,7 @@
 
 | Field | Value | Set by |
 |---|---|---|
-| **Status** | Reviewed (2026-12-14) — no criterion outstanding; see "Run evidence verified by Claude" | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
+| **Status** | Done | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
 | **Slice** | A0 — Foundations | Claude |
 | **Requirements** | No `REQ` — foundations work implements no functional requirement (`tasks/PLAN-A0-foundations.md` section 4). NFR-020 (fictional data only, as it applies to test data). Every other criterion traces to an accepted ADR (ADR-0002, ADR-0003, ADR-0005, ADR-0006), to the workflow's automated quality checks, to an approved document section, or to the owner's decision F-1 of 2026-12-14 (continuous integration from the beginning) | Claude |
 | **Architecture documents** | docs/architecture.md §2 (the one dependency rule), §8.4, §8.5 (development tools, pinned dependencies, compatibility, the two flags); docs/security.md §1 (pinned versions), §8 (T2 row: scanning is not Stage A), §12; docs/workflow.md "Automated quality checks", "Production and real-world actions"; ADR-0002, ADR-0003, ADR-0005 rule 1, ADR-0006 | Claude |
@@ -323,7 +323,7 @@ No browser or Docker needed. No repository remote accessed.
 Built the empty packages, a React root that renders nothing, locked installs,
 local checks and a single read-only CI job. All seven commands passed from a
 fresh local clone. Remote results for AC-11, AC-13 and AC-17 are recorded below.
-Status remains In Progress pending Claude’s verification of the run evidence.
+Claude verified the run evidence. Both after-merge checks passed.
 
 ### Files changed
 
@@ -481,12 +481,12 @@ it before merge. The original PR SHA was unchanged and both hits were observed.
 
 ### Questions / spec issues
 
-The owner confirmed the first-run split. Claude’s confirmation of the remote
-evidence and the Reviewed metadata are still outstanding under QA S-4.
+The owner confirmed the first-run split. Claude confirmed the remote
+evidence and recorded Reviewed under QA S-4.
 
 ### Follow-ups suggested
 
-Complete the TASK-001 status transition after verification. TASK-002 remains Draft.
+None for TASK-001.
 
 ### Review responses
 
