@@ -212,9 +212,8 @@ or is reachable from outside the runner.
 
 ### Specification changes after the first reviews
 
-_C-1 to C-6 were approved by the owner on 2026-12-14 ("Yes, approve all"). **C-7 was
-not among the six put to the owner and awaits approval**; it records behaviour already
-built and reviewed. C-1 to C-3 answer Codex's questions 1 to 3; the rest come from the
+_C-1 to C-6 were approved by the owner on 2026-12-14 ("Yes, approve all"). C-7, which records behaviour already built
+and reviewed, was approved by the owner on 2026-12-15 ("approve c-7"). C-1 to C-3 answer Codex's questions 1 to 3; the rest come from the
 reviews at commit `d518116`. Each is marked where it applies, above and below._
 
 | # | Change | Source |
@@ -225,7 +224,7 @@ reviews at commit `d518116`. Each is marked where it applies, above and below._
 | C-4 | AC-3: what counts as evidence | QA review, QA-S5 |
 | C-5 | Behaviour item 4, AC-4, AC-9: `PUBLIC`'s privileges are also removed on `postgres` and `template1` | Code review S-4; focused authorisation S-1; QA-S4 |
 | C-6 | Behaviour item 6, AC-10: migrations are applied in strict order | Focused migration FR-1, S-1 |
-| C-7 | Behaviour item 8: a commit answered with a rollback is a *defect* | Code review CR-3, S-5 — already implemented at `a3a6aee`. **Awaiting the owner's approval** |
+| C-7 | Behaviour item 8: a commit answered with a rollback is a *defect* | Code review CR-3, S-5 — already implemented at `a3a6aee` |
 
 *Why C-5.* The exposure is small — the maintenance databases hold no application data
 — but the runtime role could connect there and create temporary tables, which ADR-0013
