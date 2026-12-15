@@ -2,7 +2,7 @@
 
 | Field | Value | Set by |
 |---|---|---|
-| **Status** | In Progress | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
+| **Status** | In Review | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
 | **Slice** | A0 — Foundations | Claude |
 | **Requirements** | No `REQ` — foundations work implements no functional requirement (`tasks/PLAN-A0-foundations.md` section 4). NFR-012 (in part: a failed transaction leaves nothing behind), NFR-033 (in part: the database is reachable from the Mac only). Every other criterion traces to ADR-0004, ADR-0005, ADR-0013, the workflow's automated quality checks, an approved document section, or the owner's decision F-1 of 2026-12-14 | Claude |
 | **Architecture documents** | docs/architecture.md §2, §8.1 (rules 1–4), §8.2 (items 1, 5, 6), §8.3 (process-to-role map; secrets), §8.4, §8.5; docs/data-model.md §6.11, §6.12, §9.1, §9.2, §9.5, §9.6, §10.4 (D-3), §10.5; docs/security.md §3, §4, §10 (L-2, L-3), §12, §17, §18 (ST-3, ST-4, ST-13, ST-14, ST-15); ADR-0004, ADR-0005, ADR-0013 | Claude |
@@ -321,7 +321,7 @@ raise problems with it under "Questions / spec issues"._
 
 Initial environment (2026-12-14) — macOS 27.2 arm64, restricted workspace sandbox. Docker socket, local Git writes and network dependencies require expanded permissions. Engine 29.8.1 and Compose v5.5.1 answered. lsof found no 5432 or 5433 listener, no project volume or credential files existed. Docker Hub lookup worked. Homebrew dbmate 2.37.0 and uv 0.13.9 need project pins.
 
-Both databases reached version 20261215011852. Real sessions demonstrated role restrictions, rollback, concurrent lock waits and recovery after timeouts. All local automated checks passed. The task remains In Progress pending the decisions below, Mac networking follow-up and review. No remote repository operation or deployment was performed for TASK-002.
+Both databases reached version 20261215011852. Real sessions demonstrated role restrictions, rollback, concurrent lock waits and recovery after timeouts. All local automated checks passed. Round 1 fixes are In Review. The decisions below, Mac networking follow-up and remaining reviews are outstanding. No remote repository operation or deployment was performed for TASK-002.
 
 ### Files changed
 
@@ -367,6 +367,32 @@ Local implementation commit `db77e968842386aa1361b45bccf0fe0388eb2bdf`, 2026-12-
 | `make integration` | 0 | 133 passed in 19.19 seconds |
 | `make build` | 0 | 15 modules transformed, dist/index.html present |
 | GitHub Actions | Not run | No push authorised. Workflow structure and mutations exercised locally |
+
+#### Code review round 1 rerun on 2026-12-14
+
+Implementation commit `a3a6aee7854bfa2fc540d8a31cc7343a23d92840`. Same Mac and pinned PATH. Only the implementation notes and review status changed after this run.
+
+| Command | Exit | Summary |
+|---|---:|---|
+| `make install` | 0 | 33 Python packages checked, 54 npm packages installed, same install-script warning, dbmate verified |
+| `make credentials` | 0 | Generated in an empty temporary checkout of the command inputs. Local credentials preserved |
+| `make servers` | 0 | Both services healthy |
+| `make roles` | 0 | Both setups succeeded |
+| `make roles_dev` | 0 | Development setup repeated |
+| `make roles_test` | 0 | Test setup repeated |
+| `make migrate` | 0 | Both databases current |
+| `make migrate_test` | 0 | Test database current |
+| `make schema` | 0 | No diff |
+| `make validate` | 0 | Fresh and upgrade paths and dump comparison passed |
+| `make format` | 0 | No changes |
+| `make lint` | 0 | Ruff, formatting, Compose and Biome passed, 4 contracts kept |
+| `make typecheck` | 0 | Strict mypy clean on 28 files and tsc passed |
+| `make unit` | 0 | 8 Python and 1 frontend passed |
+| `make integration` | 0 | 142 passed in 20.04 s, zero scratch databases left |
+| `make build` | 0 | Frontend built and entry file verified |
+| GitHub Actions | Not run | Local only, no push |
+
+Repeated the manual commands below on 2026-12-14. Docker 29.8.1, both project listeners exclusively on 127.0.0.1, per port three explicit refusals and thirteen IPv6 timeouts, no successful non-loopback connections. The inert default publication used port 49507 this time and showed `*:49507` with IPv4 and IPv6 wildcard mappings. Removed the probe. The development marker `task002-r1-marker` survived recreation and was cleared. Development role snapshots, privileges, UTF8, terse logging, fresh timeouts and schema comparison matched the original results.
 
 #### Manual checks on the Mac, 2026-12-14
 
@@ -426,6 +452,8 @@ Test names refer to `tests/integration/` unless marked unit. No remote execution
 
 ### Deviations from spec
 
+Round 1 introduces no additional deviation. The owner requested the CR-3 defect outcome for an aborted commit (S-5). The rollback-failure fixture now intercepts the driver's ROLLBACK statement because the transaction helper reads the actual COMMIT command tag. The assertion that the next transaction uses a different backend remains in place.
+
 Setup uses credentials before server startup. The tests distinguish project memberships and runtime grants from PostgreSQL's own catalogue entries. Idle disconnection preserves a missing SQLSTATE. These points await resolution below. TASK-001's empty interface test now expects DatabaseFault alone, and its import checks require four contracts. D-2 permits the specified service and exact run expression. No other test exemption was introduced.
 
 ### Questions / spec issues
@@ -434,12 +462,29 @@ Setup uses credentials before server startup. The tests distinguish project memb
 2. AC-4 and TA-1 (Q-031). Before setup PostgreSQL 18 already has pg_monitor memberships in pg_read_all_settings, pg_read_all_stats and pg_stat_scan_tables. The required database REVOKE and GRANT produce `{test_app_migrator=CTc/test_app_migrator,app_runtime=c/test_app_migrator}`. The owner appears as grantee and grantor. Please scope the count to project memberships and restrict non-owner grantees to app_runtime, allowing the owner as grantor. No built-ins were removed or additional runtime privileges given.
 3. The error table requires a code for an idle timeout. In test_timeouts the server ends the idle connection, then asyncpg 0.32.0 reports a closed interface without SQLSTATE. A lost connection can look the same. Please allow an absent code when the driver supplies none. A supplied 25P03 is retained. No synthetic code is inferred.
 
+4. S-4 from code review reports PUBLIC rights on the maintenance database postgres. Security design needs to decide whether the application database policy should extend to maintenance databases. No grants or maintenance databases changed.
+5. S-5 is addressed by the owner's explicit CR-3 instruction. An aborted commit raises a defect. S-6 remains outstanding in the rerun above.
+
 ### Follow-ups suggested
 
 - Owner to change Docker Desktop's default binding and have the unqualified publish check repeated. Recheck inconclusive IPv6 addresses. Explicit loopback bindings stay in Compose.
-- Confirm the three spec points before review. Standard independent code and QA reviews and focused migration and authorisation reviews remain pending. Record CI at the reviewed commit once authorised.
+- Resolve S-1 through S-4 with the specification owner. Code delta review, QA and focused migration and authorisation reviews remain pending. Record CI at the reviewed commit once authorised.
 - First slice adds fixture loading before upgrade and integrity checks afterwards in tests/migrations.py, and restaurant reload after cleanup in tests/database.py. TASK-003 handles HTTP fault mapping.
 
 ### Review responses
 
-No TASK-002 review received.
+#### Code review round 1 — Changes Requested, reviewed at `612f410`
+
+| Finding | Evaluation and action |
+|---|---|
+| CR-1 | Agreed. Restrict OS error handling to driver operations. Roll back and propagate caller errors unchanged. AC-14 test_caller_error checks object identity and zero rows for both FileNotFoundError and TimeoutError. Pool and connection limit tests still pass. |
+| CR-2 | Agreed. AC-4 test_database_acl now reads restaurant_test itself, checking database and migration table ownership and the exact non-owner ACL. DDL probes stay on disposable databases. |
+| CR-3 | Agreed. asyncpg's high-level commit discards PostgreSQL's command tag. Data access now checks it explicitly. AC-14 test_aborted_commit catches a duplicate inside the block, observes a defect on exit and verifies zero rows. |
+| CR-4 | Agreed. Guard the SQLSTATE prefix check. test_driver_error_without_code verifies a code-less PostgresError yields a defect with no chained exception or marker. |
+| CR-5 | Agreed. Check connection state before rollback. Detached proxies raise InterfaceError even on is_closed after backend loss. test_lost_connection and test_timeouts cover disconnections. test_driver_error_without_code also verifies that the word closed on a live connection does not imply unavailability. |
+| CR-6 | Agreed. AC-11 test_drop_guard refuses teardown, verifies survival and removes the generated database under the real guard. AC-10 test_failure with base_edit changes only a comment, preserving schema equality, and requires the specific base migration changed cause. |
+| CR-7 | Agreed. Probed dbmate 2.39.0 with invalid SQL and a refused loopback connection. Both exited 2. Neither stream contained the URL or password. stderr reported 42601 and connection refused respectively. Show stderr for dbmate, psql and pg_dump after removing PostgreSQL URLs and raw or encoded passwords. test_diagnostics and test_failure verify diagnostics and redaction. |
+| CR-8 | Deferred. A shared Compose project name would also let a second checkout recreate the first checkout's services with different credential files. Decide shared checkout behavior separately. |
+| CR-9 | Deferred. Keep the specified defect fallback for 53300 pending an explicit overload policy. |
+| CR-10 | Deferred. The two supported environments have pinned binaries. Add a platform diagnostic when expanding installer support. |
+| CR-11 | Deferred. A private name alone cannot prevent file access. Keep the existing import restriction and server settings tests. Consider a separate boundary for reading credentials with the security design. |
