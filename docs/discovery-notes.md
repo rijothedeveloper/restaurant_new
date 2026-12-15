@@ -5085,3 +5085,23 @@ cannot rank two services that differ by a few points, and it cannot show that G-
 **What it leaves untouched.** Real callers; a restaurant's own line; real kitchen noise;
 the real share of non-order calls; several calls at once; Q-003. A good result is not
 demand evidence and is on no rung of the ladder.
+
+### Owner asks for a second focused re-review of TASK-002 (2026-12-15)
+
+The owner sent the same re-review request as on 2026-12-14 ("Codex has completed the
+requested corrections. Perform a focused re-review of the current task. …"), quoted in
+full above. Result: `reviews/TASK-002-code-review-r3.md`.
+
+### Owner authorises pushing the TASK-002 branch (2026-12-15)
+
+Asked "Do you approve C-7, authorise pushing the task branch, and accept my check in
+place of the three subagent rounds?", and after two clarifying questions, the owner
+answered:
+
+> ok push to github
+
+**How this is classified.** OWNER-CONFIRMED: pushing
+`task/TASK-002-database-roles-and-migration-pipeline`, which under Q-030 covers later
+pushes to that branch until the task is complete. Not covered: opening a pull request,
+C-7, and whether the main-session round stands as the delta for the QA and focused
+reviews — none of these was answered.
