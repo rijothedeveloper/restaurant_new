@@ -227,16 +227,15 @@ async def test_failed_rollback(
 ) -> None:
     """AC-14 — fail rollback while the connection is still live."""
 
-    async def broken_rollback(self: object) -> None:
+    async def broken_rollback(self: object, sql: str) -> str:
+        assert sql == "ROLLBACK"
         raise asyncpg.InterfaceError("synthetic-marker")
 
     async with opened(replace(database.runtime, size=1)) as pool:
         with pytest.raises(DatabaseFault) as error:
             async with transaction(pool) as conn:
                 pid = conn.get_server_pid()
-                monkeypatch.setattr(
-                    type(conn.transaction()), "rollback", broken_rollback
-                )
+                monkeypatch.setattr(type(conn), "execute", broken_rollback)
                 raise asyncpg.PostgresError.new(
                     {
                         "C": "40P01",
@@ -245,8 +244,58 @@ async def test_failed_rollback(
                         "H": "synthetic-marker",
                     }
                 )
+        monkeypatch.undo()
         assert error.value.kind == "defect" and error.value.sqlstate == "40P01"
         assert "synthetic-marker" not in repr((error.value, vars(error.value)))
         assert error.value.__context__ is error.value.__cause__ is None
         async with transaction(pool) as conn:
             assert conn.get_server_pid() != pid
+
+
+@pytest.mark.parametrize(
+    "original", [FileNotFoundError("menu.json"), TimeoutError("http call")]
+)
+async def test_caller_error(sandbox: Database, original: OSError) -> None:
+    """AC-14 CR-1"""
+    await table(sandbox)
+    async with opened(sandbox.runtime) as pool:
+        with pytest.raises(type(original)) as caught:
+            async with transaction(pool) as conn:
+                await conn.execute("INSERT INTO probe VALUES ($1)", 1)
+                raise original
+        assert caught.value is original
+        async with transaction(pool) as conn:
+            assert await conn.fetchval("SELECT count(*) FROM probe") == 0
+
+
+async def test_aborted_commit(sandbox: Database) -> None:
+    """AC-14 CR-3"""
+    await table(sandbox)
+    async with opened(sandbox.runtime) as pool:
+        with pytest.raises(DatabaseFault) as error:
+            async with transaction(pool) as conn:
+                await conn.execute("INSERT INTO probe VALUES ($1)", 1)
+                with pytest.raises(asyncpg.UniqueViolationError):
+                    await conn.execute("INSERT INTO probe VALUES ($1)", 1)
+        assert error.value.kind == "defect"
+        async with transaction(pool) as conn:
+            assert await conn.fetchval("SELECT count(*) FROM probe") == 0
+
+
+@pytest.mark.parametrize(
+    "original",
+    [
+        asyncpg.PostgresError("synthetic-marker"),
+        asyncpg.InterfaceError("closed synthetic-marker"),
+    ],
+)
+async def test_driver_error_without_code(pool: Pool, original: Exception) -> None:
+    """AC-14 CR-4 CR-5 — the connection is open regardless of the message."""
+    with pytest.raises(DatabaseFault) as error:
+        async with transaction(pool) as conn:
+            assert not conn.is_closed()
+            raise original
+    assert error.value.kind == "defect"
+    assert error.value.sqlstate is None
+    assert error.value.__context__ is error.value.__cause__ is None
+    assert "synthetic-marker" not in repr((error.value, vars(error.value)))

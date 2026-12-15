@@ -58,10 +58,14 @@ async def test_setup(server: Database) -> None:
     assert psql(server.runtime, "SET lock_timeout='20s'; SHOW lock_timeout") == "20s"
 
 
-@pytest.mark.parametrize("target", ["database", "sandbox"])
-async def test_database_acl(target: str, database: Database, sandbox: Database) -> None:
+@pytest.mark.parametrize("target", ["server", "database", "sandbox"])
+async def test_database_acl(
+    target: str, server: Database, database: Database, sandbox: Database
+) -> None:
     """AC-4 AC-9"""
-    db = database if target == "database" else sandbox
+    db = {"server": server, "database": database, "sandbox": sandbox}[target]
+    if target == "server":
+        assert db.migrator.database == db.runtime.database == "restaurant_test"
     async with connect(db.migrator) as conn:
         assert (
             await conn.fetchval(
@@ -81,6 +85,8 @@ async def test_database_acl(target: str, database: Database, sandbox: Database) 
         assert [tuple(g) for g in grants] == [
             ("app_runtime", "CONNECT", "test_app_migrator")
         ]
+    if target == "server":
+        return  # Only disposable run and scratch databases get DDL probes.
     async with connect(db.runtime) as conn:
         assert await conn.fetchval(
             "SELECT to_regclass('public.schema_migrations') IS NOT NULL"

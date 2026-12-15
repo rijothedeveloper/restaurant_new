@@ -4,20 +4,36 @@ from asyncpg.pool import PoolConnectionProxy
 from config import Connection
 from engine.commands import DatabaseFault
 
-__all__ = ["Errors", "Pool", "PoolConnectionProxy", "fault"]
+__all__ = [
+    "Errors",
+    "Pool",
+    "PoolConnectionProxy",
+    "begin",
+    "commit",
+    "fault",
+    "is_closed",
+    "rollback",
+]
 
 Errors = (
     asyncpg.PostgresError,
     asyncpg.InterfaceError,
     asyncpg.InternalClientError,
-    OSError,
 )
 
 
-def fault(error: Exception) -> DatabaseFault:
+def is_closed(conn: PoolConnectionProxy) -> bool:
+    try:
+        return conn.is_closed()
+    except asyncpg.InterfaceError:
+        # A disconnected backend detaches its proxy. Even is_closed then fails.
+        return True
+
+
+def fault(error: Exception, *, closed: bool = False) -> DatabaseFault:
     if isinstance(error, asyncpg.PostgresError):
         code = error.sqlstate
-        unavailable = code.startswith("08") or code in {
+        unavailable = (code is not None and code.startswith("08")) or code in {
             "55P03",
             "57014",
             "25P03",
@@ -32,10 +48,25 @@ def fault(error: Exception) -> DatabaseFault:
             error.table_name,
         )
     if isinstance(error, OSError) or (
-        isinstance(error, asyncpg.InterfaceError) and "closed" in str(error)
+        isinstance(error, asyncpg.InterfaceError) and closed
     ):
         return DatabaseFault("unavailable")
     return DatabaseFault("defect")
+
+
+async def begin(conn: PoolConnectionProxy) -> None:
+    await conn.execute("BEGIN")
+
+
+async def rollback(conn: PoolConnectionProxy) -> None:
+    await conn.execute("ROLLBACK")
+
+
+async def commit(conn: PoolConnectionProxy) -> None:
+    # asyncpg.Transaction.commit discards the command tag. PostgreSQL can
+    # acknowledge COMMIT with ROLLBACK after a swallowed statement error.
+    if await conn.execute("COMMIT") != "COMMIT":
+        raise DatabaseFault("defect")
 
 
 class Pool:

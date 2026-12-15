@@ -1,6 +1,7 @@
 """Fixed server setup and container-local PostgreSQL clients."""
 
 import os
+import re
 import subprocess
 import sys
 import time
@@ -10,6 +11,17 @@ from urllib.parse import quote
 from config import Connection
 from tools.dbmate import BIN
 from tools.settings import Database, ToolsSettings, test_database
+
+
+def diagnostic(stderr: bytes, *passwords: str) -> str:
+    message = stderr.decode(errors="replace").strip()
+    message = re.sub(r"(?i)postgres(?:ql)?://\S+", "[redacted URL]", message)
+    for password in passwords:
+        if password:
+            message = message.replace(quote(password, safe=""), "[redacted]").replace(
+                password, "[redacted]"
+            )
+    return message
 
 
 def client(c: Connection, *args: str, sql: str = "") -> bytes:
@@ -49,7 +61,15 @@ def client(c: Connection, *args: str, sql: str = "") -> bytes:
         timeout=30,
     )
     if result.returncode:
-        raise RuntimeError(f"{args[0]} failed for {c.database} as {c.user}")
+        # The two lines after each psql password prompt are secrets too.
+        lines = sql.splitlines()
+        secrets = [
+            lines[i + 1]
+            for i, line in enumerate(lines[:-1])
+            if line.startswith("\\password ")
+        ]
+        detail = diagnostic(result.stderr, c.password, *secrets)
+        raise RuntimeError(f"{args[0]} failed for {c.database} as {c.user}: {detail}")
     return result.stdout
 
 
@@ -133,7 +153,8 @@ def migrate(c: Connection, directory: Path = Path("db/migrations")) -> None:
         timeout=60,
     )
     if result.returncode:
-        raise RuntimeError(f"dbmate failed on {c.database}")
+        detail = diagnostic(result.stderr, c.password)
+        raise RuntimeError(f"dbmate failed on {c.database}: {detail}")
 
 
 def dump(c: Connection) -> bytes:
