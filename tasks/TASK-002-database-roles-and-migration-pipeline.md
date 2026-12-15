@@ -2,7 +2,7 @@
 
 | Field | Value | Set by |
 |---|---|---|
-| **Status** | In Review | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
+| **Status** | Reviewed (2026-12-15) | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
 | **Slice** | A0 — Foundations | Claude |
 | **Requirements** | No `REQ` — foundations work implements no functional requirement (`tasks/PLAN-A0-foundations.md` section 4). NFR-012 (in part: a failed transaction leaves nothing behind), NFR-033 (in part: the database is reachable from the Mac only). Every other criterion traces to ADR-0004, ADR-0005, ADR-0013, the workflow's automated quality checks, an approved document section, or the owner's decision F-1 of 2026-12-14 | Claude |
 | **Architecture documents** | docs/architecture.md §2, §8.1 (rules 1–4), §8.2 (items 1, 5, 6), §8.3 (process-to-role map; secrets), §8.4, §8.5; docs/data-model.md §6.11, §6.12, §9.1, §9.2, §9.5, §9.6, §10.4 (D-3), §10.5; docs/security.md §3, §4, §10 (L-2, L-3), §12, §17, §18 (ST-3, ST-4, ST-13, ST-14, ST-15); ADR-0004, ADR-0005, ADR-0013 | Claude |
@@ -12,7 +12,7 @@
 | **Created** | 2026-12-14 | Claude |
 | **Ready on** | 2026-12-14 — at the owner's instruction, after TASK-001's run evidence was verified. Codex records `Done` on TASK-001 before starting this task | Claude |
 | **Branch** | `task/TASK-002-database-roles-and-migration-pipeline` | Codex |
-| **Reviewed commit** | — (full SHA, when set to Reviewed) | Claude |
+| **Reviewed commit** | `7a7b744b15ed2605e6dbcf57d183d586fd374f5a` (last implementation commit `89c0e2738db931adac50c8dcbab36becedcf8d4b`) | Claude |
 | **Merge commit** | — (full SHA, when set to Done) | Codex |
 
 _The header is shared: each system updates the fields in its "Set by" column. Below it,
@@ -313,6 +313,28 @@ The [definition of done](../docs/workflow.md#definition-of-done) applies in full
 - Every verification obligation and every manual check has a recorded finding.
 - The acceptance-criteria table in the implementation notes names the test for each of ST-4, ST-13, ST-14 and ST-15, so that the slice's security test record (`docs/security.md` SD-4) can point at them.
 - Check results are recorded from the local run and, once pushing is authorised, from the GitHub Actions run of the reviewed commit.
+
+**Run evidence verified by Claude on 2026-12-15.** Read from GitHub directly, not from
+the implementation notes.
+
+| Run | Event | Commit | Result |
+|---|---|---|---|
+| [49638946843](https://github.com/rijothedeveloper/restaurant_new/actions/runs/49638946843), attempt 1 | `pull_request` (pull request 4) | `b5beea135369195617f42b3f86bd1defef66def6`, merged with `main` by GitHub | Success on `ubuntu-24.04`, 1 min 7 s |
+
+- **AC-19:** the service container was pulled as `postgres:18.7-trixie` at the digest
+  the Compose file pins, published as `127.0.0.1:5433`; its log shows
+  `log_error_verbosity` changed to `terse` by the set-up step; it was stopped with the job.
+- **AC-20, AC-21:** the steps "Generate credentials once", "Set up test roles", "Apply
+  test migrations" and "Validate database migrations" each ran and passed, followed by
+  lint, type check, unit tests (8 and 1), integration tests (151 passed) and the build.
+- **AC-3 (C-4):** the test half was built from an empty server in that run.
+- **Review validity:** `git diff --name-only 89c0e27..b5beea1` lists only `docs/`,
+  `reviews/` and `tasks/`. Code review round 3 approves at `7a7b744`; by the owner's
+  decision of 2026-12-15 it stands as the delta round for the QA review and both
+  focused reviews.
+- **Left with the owner, outside this task:** Docker Desktop's default port binding is
+  still the wildcard address (VO-10). The project's own ports are bound to `127.0.0.1`
+  explicitly.
 
 **Production and real-world actions.** This task must not: install Docker Desktop, accept its terms or change its settings (the owner's own actions — the task is blocked until the first two are done); deploy anything; start or upgrade any paid service; push a branch, open a pull request or change a repository setting without the owner's explicit authorisation for that action; push to `main` directly. It uses fictional data only, and no credential of the owner's development database ever leaves the Mac.
 
