@@ -26,9 +26,10 @@ def run(*args: str, cwd: Path = ROOT, fails: bool = False) -> str:
 @pytest.fixture
 def project(tmp_path: Path) -> Path:
     """Use the real check recipes and settings without touching the working tree."""
+    shutil.copy(ROOT / "compose.yaml", tmp_path)
     for name in ("Makefile", "pyproject.toml", ".venv"):
         (tmp_path / name).symlink_to(ROOT / name)
-    for name in ("engine", "web", "tests", "frontend"):
+    for name in ("engine", "web", "tests", "frontend", "tools", "config"):
         shutil.copytree(
             ROOT / name,
             tmp_path / name,
@@ -141,13 +142,19 @@ HTTP = "Engine independent of HTTP"
         ("engine/data_access", "asyncpg", None),  # h
         ("tests", "asyncpg", None),  # i
         ("web", "engine", COMMANDS),
+        # TASK-002 AC-6
+        *[
+            (source, module, "Privileged settings stay outside the application")
+            for source in ("web", "engine")
+            for module in ("tools.settings", "tests.settings")
+        ],
     ],
 )
 def test_imports(project: Path, package: str, module: str, broken: str | None) -> None:
     """AC-5"""
     shutil.copy(ROOT / f"fixtures/imports/{module}.py", project / package / "probe.py")
     output = run("make", "lint", cwd=project, fails=broken is not None)
-    assert (f"{broken} BROKEN" if broken else "3 kept, 0 broken") in output
+    assert (f"{broken} BROKEN" if broken else "4 kept, 0 broken") in output
 
 
 @pytest.mark.parametrize("file", [".env", ".env.tools"])
@@ -157,10 +164,11 @@ def test_credentials(file: str) -> None:
     assert run("git", "check-ignore", "--no-index", file).strip() == file
     assert run("git", "check-ignore", "--no-index", example, fails=True) == ""
     run("git", "ls-files", "--error-unmatch", example)
-    assert (ROOT / example).read_text() in {
-        "# Application credentials placeholder\n",
-        "# Tools credentials placeholder\n",
-    }
+    lines = (ROOT / example).read_text().splitlines()
+    assert lines and all(
+        line.endswith("=<generated>") and line.split("=")[0].endswith("_PASSWORD")
+        for line in lines
+    )
 
 
 @pytest.fixture
@@ -237,4 +245,23 @@ def test_locked_recipes() -> None:
         "uv run --no-project python tests/check_locks.py",
         "uv sync --locked",
         "cd frontend && npm ci",
+        ".venv/bin/python -m tools.dbmate",
     ]
+
+
+@pytest.mark.parametrize(
+    "replacement",
+    [
+        'ports: ["5432:5432"]',
+        'ports: ["0.0.0.0:5432:5432"]',
+        'ports: [{target: 5432, published: "5432"}]',
+        "network_mode: host",
+    ],
+)
+def test_unsafe_compose(project: Path, replacement: str) -> None:
+    """TASK-002 AC-2"""
+    path = project / "compose.yaml"
+    path.write_text(
+        path.read_text().replace('ports: ["127.0.0.1:5432:5432"]', replacement)
+    )
+    assert "Unsafe Compose" in run("make", "lint", cwd=project, fails=True)

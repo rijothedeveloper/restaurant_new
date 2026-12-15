@@ -3,6 +3,8 @@ from pathlib import Path
 
 import pytest
 
+from tools.compose import image
+
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/ci.yml"
 COMMANDS = (ROOT / "AGENTS.md").read_text().split("## Commands\n")[1]
@@ -27,16 +29,21 @@ def sections(text: str, indent: int) -> dict[str, str]:
     return blocks
 
 
+PASSWORD = "POSTGRES_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}"
+CONTAINER = "          TEST_CONTAINER: ${{ job.services.postgres.id }}"
+BASE = "          MIGRATION_BASE: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}"
+
+
 def check_workflow(text: str) -> None:
     """AC-9 to AC-16. Check each policy before the step allow-list."""
     assert not re.search(r"(?i)\bsecrets\b", text), "secrets"
     assert "pull_request_target" not in text, "target"
     assert not re.search(
-        r"(?i)(password|passwd|database_url|connection_string|dsn)\s*[:=]"
+        r"(?i)(password[a-z0-9_]*|passwd|database_url|connection_string|dsn)\s*[:=]"
         r"|[a-z][a-z0-9+.\-]*://[^:/@\s]+:[^/@\s]+@[^/\s]+",
-        text,
+        "\n".join(line for line in text.splitlines() if line.strip() != PASSWORD),
     ), "credentials"
-    assert not re.search(r"(?m)^ +services:", text), "services"
+    assert len(re.findall(r"(?m)^ +services:", text)) == 1, "services"
     workflow = sections(text, 0)
     assert workflow.keys() == {"name", "on", "permissions", "concurrency", "jobs"}, (
         "workflow"
@@ -69,13 +76,22 @@ def check_workflow(text: str) -> None:
     )
     timeout = job.get("timeout-minutes", "")
     assert timeout.isdecimal() and 1 <= int(timeout) <= 15, "timeout"
-    assert job.keys() == {"name", "runs-on", "timeout-minutes", "steps"}, "job keys"
+    services = sections(job["services"], 6)
+    assert list(services) == ["postgres"], "services"
+    postgres = sections(services["postgres"], 8)
+    assert postgres.keys() == {"image", "ports", "env"}, "services"
+    assert postgres["image"] == image(), "image"
+    assert postgres["ports"] == '\n          - "127.0.0.1:5433:5432"', "ports"
+    assert postgres["env"] == "\n          " + PASSWORD, "credentials"
+    assert job.keys() == {"name", "runs-on", "timeout-minutes", "services", "steps"}, (
+        "job keys"
+    )
     check_steps(job["steps"])
 
 
 def check_steps(text: str) -> None:
     first, *steps = text.split("\n      - ")
-    assert not first and len(steps) == 10, "steps"
+    assert not first and len(steps) == 14, "steps"
     for action in re.findall(r"(?m)^ +(?:- )?uses: (.*)$", text):
         assert action.startswith(("actions/", "astral-sh/")), "publisher"
         assert re.fullmatch(r"[\w/-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+", action), "pin"
@@ -90,6 +106,7 @@ def check_steps(text: str) -> None:
     assert checkout.splitlines()[1:] == [
         "        with:",
         "          persist-credentials: false",
+        "          fetch-depth: 0",
     ], "checkout"
     assert python == "name: Install Python\n        run: uv python install", "python"
     assert uv.splitlines()[1:] == [
@@ -109,6 +126,10 @@ def check_steps(text: str) -> None:
     )
     names = [
         "Install dependencies",
+        "Generate credentials once",
+        "Set up test roles",
+        "Apply test migrations",
+        "Validate database migrations",
         "Lint",
         "Type check",
         "Unit tests",
@@ -120,11 +141,13 @@ def check_steps(text: str) -> None:
         assert (
             title == f"name: {name}" and command == f"        run: {commands[name]}"
         ), "commands"
-        expected = (
-            []
-            if name == "Install dependencies"
-            else ["        if: ${{ !cancelled() }}"]
-        )
+        expected = [] if name in names[:4] else ["        if: ${{ !cancelled() }}"]
+        if name == "Generate credentials once":
+            expected.extend(["        env:", "          " + PASSWORD])
+        if name == "Set up test roles":
+            expected.extend(["        env:", CONTAINER])
+        if name in {"Validate database migrations", "Integration tests"}:
+            expected.extend(["        env:", CONTAINER, BASE])
         assert conditions == expected, "continuation"
 
 
@@ -182,6 +205,16 @@ def test_valid_timeout(minutes: int) -> None:
         ("secrets", "make build", "echo ${{ secrets['VALUE'] }}"),
         ("credentials", "make integration", "DB=postgres://u:p@h/db make integration"),
         ("steps", "make build", "make build\n      - run: deploy"),
+        ("credentials", PASSWORD, "POSTGRES_PASSWORD: dummy"),
+        ("credentials", PASSWORD, PASSWORD + "extra"),
+        (
+            "credentials",
+            "make integration",
+            "DB=postgres://$USER:$PASS@h/db make integration",
+        ),
+        ("services", "      postgres:", "      extra: {}\n      postgres:"),
+        ("image", "image: postgres:", "image: other:"),
+        ("ports", "127.0.0.1:5433", "0.0.0.0:5433"),
         ("services", "    steps:", "    services: {db: {image: postgres}}\n    steps:"),
     ],
 )

@@ -1,0 +1,17 @@
+services:
+  dev:
+    image: postgres:18.7-trixie@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    ports: ["127.0.0.1:5432:5432"]
+    command: ["postgres", "-c", "log_error_verbosity=terse"]
+    environment:
+      POSTGRES_PASSWORD: ${DEV_POSTGRES_PASSWORD:?missing DEV_POSTGRES_PASSWORD}
+    volumes: ["dev-data:/var/lib/postgresql"]
+  test:
+    image: postgres:18.7-trixie@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    ports: ["127.0.0.1:5433:5432"]
+    command: ["postgres", "-c", "log_error_verbosity=terse"]
+    environment:
+      POSTGRES_PASSWORD: ${TEST_POSTGRES_PASSWORD:?missing TEST_POSTGRES_PASSWORD}
+    tmpfs: ["/var/lib/postgresql"]
+volumes:
+  dev-data:

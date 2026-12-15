@@ -93,7 +93,7 @@ requirement, NFR-032, which is checked by reading the design documents.
 | NFR-006 | Prototype load | Should | A4 | G-3 | — | — | — | Not started |
 | NFR-010 | Supported browsers for the Stage A demonstration | Must | A1 | G-1, G-3 | — | — | — | Not started |
 | NFR-011 | The cart survives | Must | A1 | G-1 | — | — | — | Not started |
-| NFR-012 | No confirmed order is lost or duplicated by an interruption | Must | A2 | G-10 | TASK-002 (foundations only, in part) | — | — | Not started |
+| NFR-012 | No confirmed order is lost or duplicated by an interruption | Must | A2 | G-10 | TASK-002 (foundations only, in part) | — | TASK-002: code review r3 Approve; QA, focused migration and focused authorisation r1 Approve with notes, covered by r3 | In progress — TASK-002 reviewed |
 | NFR-015 | Accessibility basics | Should | A1 | G-1 | TASK-003 (foundations only, in part) | — | — | Not started |
 | NFR-020 | No real customer data, and plainly a demonstration | Must | A1 | G-1 | TASK-001, TASK-003 (foundations only, in part) | — | TASK-001: code review r3 Approve, QA review r2 Approve | In progress — TASK-001 reviewed and merged |
 | NFR-021 | No outbound messages | Must | A2 | G-1 | — | — | — | Not started |
@@ -102,7 +102,7 @@ requirement, NFR-032, which is checked by reading the design documents.
 | NFR-030 | Records for evaluation, integrity and timing | Must | A2 | G-10 | — | — | — | Not started |
 | NFR-031 | Test conditions can be produced on demand | Must | A1 | G-10 | — | — | — | Not started |
 | NFR-032 | Later capabilities are not designed out, and nothing is built for them (checked by reading the design) | Must | A0 | G-2, G-3 | — | — | — | Not started |
-| NFR-033 | Stage A runs only as an isolated demonstration | Must | A1 | G-3, G-10 | TASK-002, TASK-003, TASK-004 (foundations only, in part) | — | — | Not started |
+| NFR-033 | Stage A runs only as an isolated demonstration | Must | A1 | G-3, G-10 | TASK-002, TASK-003, TASK-004 (foundations only, in part) | — | TASK-002: code review r3 Approve; QA, focused migration and focused authorisation r1 Approve with notes, covered by r3 | In progress — TASK-002 reviewed |
 
 **Stage A totals:** 65 functional requirements (62 Must, 3 Should) and 17 non-functional
 (12 Must, 5 Should). By milestone, functional + non-functional: A0 0 + 1; A1 10 + 7;

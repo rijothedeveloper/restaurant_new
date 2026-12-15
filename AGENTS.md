@@ -209,10 +209,29 @@ The Python version comes from `.python-version`. Use the Node release in `.node-
 | Format | `make format` |
 | Type check | `make typecheck` |
 | Build the screens | `make build` |
-| Apply database migrations | TASK-002 |
-| Validate database migrations | TASK-002 |
+| Generate credentials once | `make credentials` |
+| Start database servers | `make servers` |
+| Set up roles on both | `make roles` |
+| Set up development roles | `make roles_dev` |
+| Set up test roles | `make roles_test` |
+| Apply database migrations | `make migrate` |
+| Apply test migrations | `make migrate_test` |
+| Write schema from scratch | `make schema` |
+| Validate database migrations | `make validate` |
+| Load reference restaurant | First slice |
+
+After install, generate credentials before starting Compose. Start the servers,
+set up both sets of roles, then migrate. Write the schema after authoring a new
+migration. Validate against local main before integration tests. After removing
+the test container, repeat test role setup and test migrations. Keep the ignored
+credential files private. Docker Desktop must be running for database checks.
+Install fetches dbmate 2.39.0 from the upstream release, checking its SHA-256.
 
 ### Checks not run in CI
 
 | Check | Why it cannot run on a Linux runner | Who performs it | Where the result is recorded |
 |---|---|---|---|
+| ST-3 listeners and non-loopback attempts on 5432/5433 | Docker Desktop networking on the Mac | Codex | TASK-002 manual checks |
+| Docker Engine version and default publication | Owner's Mac settings | Codex | TASK-002 manual checks |
+| Development persistence | Local named volume | Codex | TASK-002 manual checks |
+| Development configuration, roles, timeouts and dump | CI has only the test service | Codex | TASK-002 manual checks |
