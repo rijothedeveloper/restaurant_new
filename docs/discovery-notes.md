@@ -2811,6 +2811,217 @@ because `Done` is Codex's to set under the workflow; and the asyncpg decision is
 as a library choice within the approved stack, recorded in TASK-002 as D-1 with D-2
 (the workflow test's password rule) beside it.
 
+### Owner opens the documentation pull request from the app (2026-12-14)
+
+The owner used the app's "Create PR" action for `task/TASK-001-project-skeleton-and-quality-checks`
+into `main`. **How this is classified.** OWNER-CONFIRMED: push of that branch and pull
+request 3, which the owner then merged.
+
+### Owner asks for an independent code review of the current Codex task (2026-12-14)
+
+> Perform an independent code review of the current
+> Codex implementation task.
+>
+> ROLE
+>
+> Act as a senior software engineer, software architect
+> and independent code reviewer.
+>
+> Claude owns design and independent review.
+> Codex owns implementation and corrections.
+> I own final approval and merging.
+>
+> IDENTIFY THE TASK
+>
+> Automatically identify:
+>
+> - Current Git branch.
+> - Task ID and corresponding task file.
+> - Latest commit SHA.
+> - Base branch and implementation diff.
+> - Working tree status.
+>
+> Read AGENTS.md, docs/workflow.md, the applicable task
+> file and relevant sections of approved design documents.
+>
+> Avoid rereading unrelated documentation.
+>
+> REVIEW SCOPE
+>
+> Review the complete implementation diff against the
+> approved task specification.
+>
+> Evaluate the following where applicable:
+>
+> 1. Correctness and business logic.
+> 2. Acceptance criteria compliance.
+> 3. Architecture and ADR compliance.
+> 4. Code quality and readability.
+> 5. Separation of responsibilities.
+> 6. Security and data protection.
+> 7. Database integrity and transactions.
+> 8. Concurrency and idempotency.
+> 9. Error handling and recovery.
+> 10. Performance and resource efficiency.
+> 11. Type safety and validation.
+> 12. Automated test quality and coverage.
+> 13. Dependency management.
+> 14. CI/CD configuration.
+> 15. Maintainability and unnecessary complexity.
+> 16. Regressions and unintended scope changes.
+>
+> VERIFICATION
+>
+> Independently verify the implementation.
+>
+> Run relevant safe local checks where practical.
+>
+> Do not assume Codex's reported results are correct.
+> Distinguish independently verified results from
+> reported results.
+>
+> Check whether the tests actually detect failures.
+>
+> Verify every acceptance criterion and classify it as:
+>
+> - Verified
+> - Failed
+> - Pending remote verification
+> - Pending manual verification
+> - Unverified
+>
+> Never mark unexecuted tests as passed.
+>
+> REVIEW FINDINGS
+>
+> Classify findings by severity:
+>
+> BLOCKING — Prevents safe progression.
+> MAJOR — Significant correctness, security or
+> maintainability issue.
+> MINOR — Limited impact improvement.
+> SUGGESTION — Optional enhancement.
+>
+> For every material finding provide:
+>
+> - Finding ID.
+> - Severity.
+> - File and line reference.
+> - Description.
+> - Why it matters.
+> - Realistic failure scenario.
+> - Recommended correction.
+> - Regression test recommendation.
+>
+> Distinguish actual defects from personal preferences.
+>
+> Do not invent findings to justify the review.
+>
+> LEARNING OBJECTIVES
+>
+> Explain significant engineering findings in practical
+> terms so I understand the underlying concepts.
+>
+> Focus on software engineering, AI engineering,
+> database engineering, cloud, platform engineering
+> and SRE where relevant.
+>
+> RESTRICTIONS
+>
+> - Do not modify implementation code.
+> - Do not rewrite approved requirements.
+> - Do not expand task scope.
+> - Do not commit, push, merge or deploy.
+> - Do not change repository settings.
+> - Do not change task status.
+> - Do not invoke subagents without authorization.
+> - Do not perform unrelated comprehensive reviews.
+>
+> FINAL REPORT
+>
+> Provide:
+>
+> 1. Executive summary.
+> 2. Acceptance criteria verification.
+> 3. Findings ordered by severity.
+> 4. Independently executed test results.
+> 5. Outstanding verification requirements.
+> 6. Important engineering lessons.
+> 7. Readiness for remote CI.
+> 8. Readiness for merge.
+> 9. Readiness to mark the task Done.
+>
+> Conclude with one of:
+>
+> - APPROVED
+> - APPROVED WITH MINOR FINDINGS
+> - CHANGES REQUESTED
+> - BLOCKED
+>
+> If corrections are required, generate a concise,
+> ready-to-use prompt for Codex containing the
+> specific findings and required fixes.
+>
+> Keep the review focused and proportional to the task.
+
+Told that the review needed High reasoning effort and offered the reviewer subagent, the owner answered:
+
+> Start in main session
+
+**How this is classified.** OWNER-CONFIRMED: a code review of TASK-002 by the main
+session, without a subagent. Result: `reviews/TASK-002-code-review-r1.md`.
+
+### Owner asks for a focused re-review (2026-12-14)
+
+> Codex has completed the requested corrections.
+>
+> Perform a focused re-review of the current task.
+>
+> Compare the latest commit against the previously
+> reviewed commit.
+>
+> Verify each previous finding by its ID.
+>
+> Classify each finding as:
+>
+> - Resolved
+> - Partially resolved
+> - Unresolved
+> - Unverified
+>
+> Check for regressions introduced by the corrections.
+>
+> Run relevant verification checks.
+>
+> Avoid repeating the entire original review unless
+> the changes materially affect other components.
+>
+> Do not modify code, commit, push or merge.
+>
+> Provide the updated review verdict and generate
+> a Codex correction prompt only if additional
+> changes are necessary.
+
+**How this is classified.** OWNER-CONFIRMED. Result: `reviews/TASK-002-code-review-r2.md`.
+
+### Owner authorises the QA and focused reviews of TASK-002 (2026-12-14)
+
+Asked "Do you authorise the qa-reviewer subagent and the code-reviewer subagent (for the two focused reviews) to run on TASK-002 at commit d518116?", the owner answered:
+
+> Yes, run them
+
+**How this is classified.** OWNER-CONFIRMED: those three subagent runs, for that commit.
+
+### Owner approves six changes to the TASK-002 specification (2026-12-14)
+
+Asked "Do you approve the six specification changes above as recommended, for me to write into TASK-002?", the owner answered:
+
+> Yes, approve all
+
+**How this is classified.** OWNER-CONFIRMED: changes C-1 to C-6 in TASK-002
+("Specification changes after the first reviews"). Not covered: C-7, which was not one
+of the six.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing
