@@ -95,7 +95,7 @@ requirement, NFR-032, which is checked by reading the design documents.
 | NFR-011 | The cart survives | Must | A1 | G-1 | — | — | — | Not started |
 | NFR-012 | No confirmed order is lost or duplicated by an interruption | Must | A2 | G-10 | TASK-002 (foundations only, in part) | — | — | Not started |
 | NFR-015 | Accessibility basics | Should | A1 | G-1 | TASK-003 (foundations only, in part) | — | — | Not started |
-| NFR-020 | No real customer data, and plainly a demonstration | Must | A1 | G-1 | TASK-001, TASK-003 (foundations only, in part) | — | — | Not started |
+| NFR-020 | No real customer data, and plainly a demonstration | Must | A1 | G-1 | TASK-001, TASK-003 (foundations only, in part) | — | TASK-001: code review r3 Approve, QA review r2 Approve | In progress — TASK-001 reviewed and merged |
 | NFR-021 | No outbound messages | Must | A2 | G-1 | — | — | — | Not started |
 | NFR-022 | Test data kept, and removable | Must | A3 | G-1 | — | — | — | Not started |
 | NFR-023 | Bounded AI spend | Should | A3 | G-8 | — | — | — | Not started |

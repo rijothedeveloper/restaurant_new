@@ -2,7 +2,7 @@
 
 | Field | Value | Set by |
 |---|---|---|
-| **Status** | In Progress | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
+| **Status** | Reviewed (2026-12-14) — no criterion outstanding; see "Run evidence verified by Claude" | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
 | **Slice** | A0 — Foundations | Claude |
 | **Requirements** | No `REQ` — foundations work implements no functional requirement (`tasks/PLAN-A0-foundations.md` section 4). NFR-020 (fictional data only, as it applies to test data). Every other criterion traces to an accepted ADR (ADR-0002, ADR-0003, ADR-0005, ADR-0006), to the workflow's automated quality checks, to an approved document section, or to the owner's decision F-1 of 2026-12-14 (continuous integration from the beginning) | Claude |
 | **Architecture documents** | docs/architecture.md §2 (the one dependency rule), §8.4, §8.5 (development tools, pinned dependencies, compatibility, the two flags); docs/security.md §1 (pinned versions), §8 (T2 row: scanning is not Stage A), §12; docs/workflow.md "Automated quality checks", "Production and real-world actions"; ADR-0002, ADR-0003, ADR-0005 rule 1, ADR-0006 | Claude |
@@ -12,8 +12,8 @@
 | **Created** | 2026-12-14 | Claude |
 | **Ready on** | 2026-12-14 | Claude |
 | **Branch** | `task/TASK-001-project-skeleton-and-quality-checks` | Codex |
-| **Reviewed commit** | — (full SHA, when set to Reviewed) | Claude |
-| **Merge commit** | — (full SHA, when set to Done) | Codex |
+| **Reviewed commit** | `ecdecb6d3d2fbdab0e8e7661f5f4aa933d68bbe3` | Claude |
+| **Merge commit** | `b7eaebdcb98d20f1f5875947a6b785df60400c8a` | Codex |
 
 _The header is shared: each system updates the fields in its "Set by" column. Below it,
 the specification belongs to Claude and the implementation notes belong to Codex._
@@ -279,6 +279,33 @@ merge-to-`main` run therefore cannot exist before the first merge. Raised by Cod
 was `In Progress`, at the owner's explicit request of 2026-12-14, because `In Review`
 waits on AC-17. The QA review the Standard level requires has not been run.
 
+**Run evidence verified by Claude on 2026-12-14 (QA S-4).** Read from GitHub directly,
+not from the implementation notes.
+
+| Run | Event | Commit | Result |
+|---|---|---|---|
+| [49383735484, attempt 1](https://github.com/rijothedeveloper/restaurant_new/actions/runs/49383735484/attempts/1) | `pull_request` | `53555c3a41c831ccecd1a3764251b0805931c2fe` | `checks` succeeded on `ubuntu-24.04` |
+| [49383735484, attempt 2](https://github.com/rijothedeveloper/restaurant_new/actions/runs/49383735484/attempts/2) | re-run of the same commit | `53555c3a41c831ccecd1a3764251b0805931c2fe` | Succeeded; the log shows "Cache hit" and "Cache restored successfully" for uv and for npm; 78 integration tests passed |
+| [49384506494](https://github.com/rijothedeveloper/restaurant_new/actions/runs/49384506494) | `push` to `main` | `b7eaebdcb98d20f1f5875947a6b785df60400c8a` | Succeeded |
+| [49434482588](https://github.com/rijothedeveloper/restaurant_new/actions/runs/49434482588) | `workflow_dispatch` on `main` | `b7eaebdcb98d20f1f5875947a6b785df60400c8a` | Succeeded; 78 integration tests passed |
+
+- The repository has three workflow runs in all: one for the pull request, one for the
+  merge, one started by hand. AC-11 is met in both halves, AC-13 is met, AC-17 is met in
+  both halves. The status check GitHub displays is named `checks` (workflow `CI`).
+- `git diff --name-only ecdecb6..b7eaebd` lists only files under `docs/`, `reviews/` and
+  `tasks/`. The merged implementation is the one both final reviews approved, so their
+  verdicts stand (workflow, "Review validity").
+- **Two departures from the sequence above, recorded as they happened.** The pull
+  request was merged (2026-12-14T20:25Z) before this task was set to `Reviewed`, and
+  the cache re-run was made after the merge (2026-12-15T01:01Z), not before it. Every
+  criterion has since been observed and none failed, so nothing needs undoing. From
+  TASK-002 on, `Reviewed` comes before the merge, as the workflow requires.
+- **Spec issues closed.** S-5 (code review): the lock preflight's stricter reading of
+  AC-1 is intended. S-6: Specification item 10 and AC-16 are read as "no reference to
+  the `secrets` context in any form", which is what the test enforces. S-2 and QA S-5
+  are answered in TASK-002, "Decisions carried from TASK-001's reviews".
+- `Done` is Codex's to set. All four completion conditions are observed above.
+
 ## Implementation notes (Codex)
 
 _Everything below this line is written by Codex. Do not edit the specification above;
@@ -295,8 +322,8 @@ No browser or Docker needed. No repository remote accessed.
 
 Built the empty packages, a React root that renders nothing, locked installs,
 local checks and a single read-only CI job. All seven commands passed from a
-fresh local clone. AC-11, AC-13 and AC-17 await remote evidence. Status stays
-In Progress.
+fresh local clone. Remote results for AC-11, AC-13 and AC-17 are recorded below.
+Status remains In Progress pending Claude’s verification of the run evidence.
 
 ### Files changed
 
@@ -338,7 +365,7 @@ In Progress.
 
 Checked installed metadata, imports and execution on this Mac. uv checked Python
 requirements and npm used strict engine checks. Transitive and platform-specific
-versions are in the two locks. Linux execution awaits AC-17.
+versions are in the two locks. The CI job also passed on Ubuntu 24.04.
 
 | Dependency | Pin | Evidence |
 |---|---|---|
@@ -393,7 +420,24 @@ exited 0 and `uv --version` exited 0 (0.13.15).
 | `make integration` | 0 | 78 passed in 8.00s |
 | `make build` | 0 | Vite transformed 15 modules, emitted nonempty index.html and 218.94 kB JS |
 | Migration validation | n/a | No migrations in TASK-001 |
-| GitHub Actions | Not run | No authorisation. No run addresses, remote SHA, cache hits or displayed name available |
+| GitHub Actions | Passed | The Ubuntu job named `checks` succeeded on all four attempts below. |
+
+#### GitHub Actions evidence for PR #2
+
+| Event | GitHub head SHA | Result for `checks` |
+|---|---|---|
+| [Pull request, attempt 1](https://github.com/rijothedeveloper/restaurant_new/actions/runs/49383735484/attempts/1) | `53555c3a41c831ccecd1a3764251b0805931c2fe` | Passed |
+| [Merge push to main](https://github.com/rijothedeveloper/restaurant_new/actions/runs/49384506494) | `b7eaebdcb98d20f1f5875947a6b785df60400c8a` | Passed |
+| [Pull request, attempt 2](https://github.com/rijothedeveloper/restaurant_new/actions/runs/49383735484/attempts/2) | `53555c3a41c831ccecd1a3764251b0805931c2fe` | Passed, 78 integration tests, uv and npm cache hits |
+| [Manual dispatch on main](https://github.com/rijothedeveloper/restaurant_new/actions/runs/49434482588) | `b7eaebdcb98d20f1f5875947a6b785df60400c8a` | Passed, 78 integration tests, uv and npm cache hits |
+
+The run list showed one automatic pull-request run and one push run on main.
+The rerun kept the same run ID. The manual dispatch has its own ID.
+Both authorised runs reported successful cache restoration with key prefixes
+`setup-uv-2-x86_64-unknown-linux-gnu-ubuntu-24.04` and `node-cache-Linux-x64-npm`.
+Only docs, reviews and the task file differ between approved implementation
+`ecdecb6d3d2fbdab0e8e7661f5f4aa933d68bbe3` and the merged tree.
+All seven local commands also exited 0 on the merge commit, including 78 integration tests.
 
 ### Acceptance criteria → tests
 
@@ -412,13 +456,13 @@ C denotes `tests/integration/test_checks.py` and W denotes
 | AC-8 | Met | C `test_credentials` checks both pairs with Git including --no-index and tracked placeholder contents |
 | AC-9 | Met | W `test_workflow` and `test_reject_mutation` for job, runner and timeout plus `test_valid_timeout` |
 | AC-10 | Met | W same tests for exact events, branches and filters |
-| AC-11 | Waiting on remote run | W verifies trigger shape. Need actual PR and main run counts |
+| AC-11 | Met | One automatic run per event, as recorded above |
 | AC-12 | Met | W checks event plus PR number or run ID and conditional cancellation, rejects altered expressions |
-| AC-13 | Waiting on remote run | W checks both cache inputs. Need repeat-run hits on unchanged commit |
+| AC-13 | Met | Both caches restored on PR attempt 2 at the original SHA. See timing deviation below |
 | AC-14 | Met | W checks permissions, publishers, SHA format and forbidden event |
 | AC-15 | Met | W compares named steps with AGENTS.md and requires the failure-independent condition |
 | AC-16 | Met | W enforces the complete step list and rejects 31 mutations for their named reasons across the workflow conditions. Fixture inspection found only synthetic values |
-| AC-17 | Waiting on remote run | No remote operations authorised. See sequencing issue below |
+| AC-17 | Met | PR and manual main runs both passed under the confirmed first-run sequence |
 | AC-18 | Met | W `test_manual_table` checks the heading and four columns |
 
 ### Verification obligations
@@ -428,24 +472,21 @@ C denotes `tests/integration/test_checks.py` and W denotes
 | VO-1 | Ruff lint and format check both accepted the Python 3.14 t-string in fixtures/template.py with target py314 |
 | VO-2 | npm reported typescript-eslint 8.76.0 requires TypeScript >=4.8.4 and <6.1.0. Newest 6.0 was 6.0.3. React declarations compiled under 7.0.2. Biome rejected conditional useState (useHookAtTopLevel) and missing image text (useAltText). Option (a) selected |
 | VO-3 | Pinned table above. All selected packages installed on their target runtimes. asyncpg has no py.typed marker, so check the first actual typed use when database code arrives |
-| VO-4 | Waiting for an authorised run. The job ID and name are checks. GitHub's displayed status name is unverified |
+| VO-4 | GitHub displayed the job name `checks` on the PR and main |
 
 ### Deviations from spec
 
-None. The owner explicitly reserved the remote evidence and requested In Progress.
+The cache rerun occurred after the merge. The agreed sequence called for
+it before merge. The original PR SHA was unchanged and both hits were observed.
 
 ### Questions / spec issues
 
-The owner confirmed the first-run sequence above. AC-11 and AC-17 each
-require evidence on the pull request and after merge. AC-13 requires both
-cache hits on the repeat run. These observations are still outstanding.
+The owner confirmed the first-run split. Claude’s confirmation of the remote
+evidence and the Reviewed metadata are still outstanding under QA S-4.
 
 ### Follow-ups suggested
 
-Obtain delta reviews for the QA fixes. Account checks,
-push and PR authorisations remain with the owner. Record run URLs, SHA,
-displayed name, counts and cache results when available. Branch protection
-remains the owner's action.
+Complete the TASK-001 status transition after verification. TASK-002 remains Draft.
 
 ### Review responses
 
@@ -472,7 +513,7 @@ returns to In Progress while AC-17 is outstanding. QA round 1 subsequently revie
 #### QA round 1
 
 The QA verdict was Approve with notes on `bd7cbe426fbfd6166da6a5fb627e9a2afc218678`.
-Both fixes are in `ecdecb6d3d2fbdab0e8e7661f5f4aa933d68bbe3` and await delta review.
+Both fixes are in `ecdecb6d3d2fbdab0e8e7661f5f4aa933d68bbe3` and were approved in code round 3 and QA round 2.
 The workflow and both committed locks are unchanged.
 
 | Finding | Evaluation and action |
@@ -481,4 +522,4 @@ The workflow and both committed locks are unchanged.
 | QA-2 Minor | Agreed. Added an offline Make install case that changes only the transitive Starlette version from 1.10.0 to 1.9.0 in a temporary uv.lock. The direct checks pass. uv sync --locked rejects the inconsistent wheel version. The test requires uv’s parse diagnostic, unchanged edited lock, no installed distributions and no node_modules. |
 | QA-3 Note | No change requested. The reviewer verified front-end formatting failure and repair manually. |
 | QA-4 Note | No change requested. Future top-level packages need explicit coverage. Static contracts have limits for indirect and dynamic imports. |
-| QA-5 Note | No remote evidence collected. Linux execution, run counts, cache hits and the displayed check name remain unverified. |
+| QA-5 Note | Remote evidence received after QA review is recorded under Check results. |

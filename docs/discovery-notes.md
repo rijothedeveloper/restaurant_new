@@ -2792,6 +2792,25 @@ Asked "Do you authorise pushing the task branch task/TASK-001-project-skeleton-a
 which under the workflow covers later pushes to that same branch until the task is
 complete. Not authorised by this: opening the pull request, any repository setting, any merge.
 
+### Owner authorises the TASK-001 pull request (2026-12-14)
+
+Asked "Do you authorise opening the pull request from task/TASK-001-project-skeleton-and-quality-checks into main?", the owner answered, in full:
+
+> Yes, open it
+
+**How this is classified.** OWNER-CONFIRMED: opening pull request 2. The owner merged it
+by hand the same day.
+
+### Owner asks for TASK-001's evidence check, its status, the asyncpg decision and TASK-002 `Ready` (2026-12-14)
+
+> needs to verify the recorded evidence, complete TASK-001's formal status transition, resolve the asyncpg typing decision and mark TASK-002 Ready.
+
+**How this is classified.** OWNER-CONFIRMED: TASK-002 is to become `Ready`. Claude's
+reading, not the owner's words: "formal status transition" is taken as `Reviewed`,
+because `Done` is Codex's to set under the workflow; and the asyncpg decision is taken
+as a library choice within the approved stack, recorded in TASK-002 as D-1 with D-2
+(the workflow test's password rule) beside it.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing
