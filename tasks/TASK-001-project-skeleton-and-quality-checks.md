@@ -2,7 +2,7 @@
 
 | Field | Value | Set by |
 |---|---|---|
-| **Status** | In Progress | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
+| **Status** | Reviewed (2026-12-14) — no criterion outstanding; see "Run evidence verified by Claude" | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
 | **Slice** | A0 — Foundations | Claude |
 | **Requirements** | No `REQ` — foundations work implements no functional requirement (`tasks/PLAN-A0-foundations.md` section 4). NFR-020 (fictional data only, as it applies to test data). Every other criterion traces to an accepted ADR (ADR-0002, ADR-0003, ADR-0005, ADR-0006), to the workflow's automated quality checks, to an approved document section, or to the owner's decision F-1 of 2026-12-14 (continuous integration from the beginning) | Claude |
 | **Architecture documents** | docs/architecture.md §2 (the one dependency rule), §8.4, §8.5 (development tools, pinned dependencies, compatibility, the two flags); docs/security.md §1 (pinned versions), §8 (T2 row: scanning is not Stage A), §12; docs/workflow.md "Automated quality checks", "Production and real-world actions"; ADR-0002, ADR-0003, ADR-0005 rule 1, ADR-0006 | Claude |
@@ -12,7 +12,7 @@
 | **Created** | 2026-12-14 | Claude |
 | **Ready on** | 2026-12-14 | Claude |
 | **Branch** | `task/TASK-001-project-skeleton-and-quality-checks` | Codex |
-| **Reviewed commit** | — (full SHA, when set to Reviewed) | Claude |
+| **Reviewed commit** | `ecdecb6d3d2fbdab0e8e7661f5f4aa933d68bbe3` | Claude |
 | **Merge commit** | `b7eaebdcb98d20f1f5875947a6b785df60400c8a` | Codex |
 
 _The header is shared: each system updates the fields in its "Set by" column. Below it,
@@ -278,6 +278,33 @@ merge-to-`main` run therefore cannot exist before the first merge. Raised by Cod
 **Review of an `In Progress` task (S-3).** The round-1 code review ran while the status
 was `In Progress`, at the owner's explicit request of 2026-12-14, because `In Review`
 waits on AC-17. The QA review the Standard level requires has not been run.
+
+**Run evidence verified by Claude on 2026-12-14 (QA S-4).** Read from GitHub directly,
+not from the implementation notes.
+
+| Run | Event | Commit | Result |
+|---|---|---|---|
+| [49383735484, attempt 1](https://github.com/rijothedeveloper/restaurant_new/actions/runs/49383735484/attempts/1) | `pull_request` | `53555c3a41c831ccecd1a3764251b0805931c2fe` | `checks` succeeded on `ubuntu-24.04` |
+| [49383735484, attempt 2](https://github.com/rijothedeveloper/restaurant_new/actions/runs/49383735484/attempts/2) | re-run of the same commit | `53555c3a41c831ccecd1a3764251b0805931c2fe` | Succeeded; the log shows "Cache hit" and "Cache restored successfully" for uv and for npm; 78 integration tests passed |
+| [49384506494](https://github.com/rijothedeveloper/restaurant_new/actions/runs/49384506494) | `push` to `main` | `b7eaebdcb98d20f1f5875947a6b785df60400c8a` | Succeeded |
+| [49434482588](https://github.com/rijothedeveloper/restaurant_new/actions/runs/49434482588) | `workflow_dispatch` on `main` | `b7eaebdcb98d20f1f5875947a6b785df60400c8a` | Succeeded; 78 integration tests passed |
+
+- The repository has three workflow runs in all: one for the pull request, one for the
+  merge, one started by hand. AC-11 is met in both halves, AC-13 is met, AC-17 is met in
+  both halves. The status check GitHub displays is named `checks` (workflow `CI`).
+- `git diff --name-only ecdecb6..b7eaebd` lists only files under `docs/`, `reviews/` and
+  `tasks/`. The merged implementation is the one both final reviews approved, so their
+  verdicts stand (workflow, "Review validity").
+- **Two departures from the sequence above, recorded as they happened.** The pull
+  request was merged (2026-12-14T20:25Z) before this task was set to `Reviewed`, and
+  the cache re-run was made after the merge (2026-12-15T01:01Z), not before it. Every
+  criterion has since been observed and none failed, so nothing needs undoing. From
+  TASK-002 on, `Reviewed` comes before the merge, as the workflow requires.
+- **Spec issues closed.** S-5 (code review): the lock preflight's stricter reading of
+  AC-1 is intended. S-6: Specification item 10 and AC-16 are read as "no reference to
+  the `secrets` context in any form", which is what the test enforces. S-2 and QA S-5
+  are answered in TASK-002, "Decisions carried from TASK-001's reviews".
+- `Done` is Codex's to set. All four completion conditions are observed above.
 
 ## Implementation notes (Codex)
 
