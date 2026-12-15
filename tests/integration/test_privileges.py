@@ -180,3 +180,44 @@ async def test_dump(database: Database) -> None:
     assert b"pg_dump version 18." in data and b"TO app_runtime" in data
     assert b"test_app_" not in data
     assert data == Path("db/schema.sql").read_bytes()
+
+
+@pytest.mark.parametrize("name", ["postgres", "template1"])
+async def test_maintenance(server: Database, name: str) -> None:
+    """AC-4 AC-9 C-5 — include default ACLs when no explicit entries exist."""
+    async with connect(server.admin) as admin:
+        entries = await admin.fetch(
+            """
+            SELECT grantee=datdba AS owner,privilege_type FROM pg_database,
+            LATERAL aclexplode(coalesce(datacl,acldefault('d',datdba)))
+            WHERE datname=$1""",
+            name,
+        )
+        assert entries and all(row["owner"] for row in entries)
+    for role in (server.runtime, server.migrator):
+        with pytest.raises(asyncpg.InsufficientPrivilegeError):
+            async with connect(replace(role, database=name)):
+                pytest.fail("maintenance database allowed project login")
+
+
+async def test_setup_password(server: Database) -> None:
+    """AC-4 authorisation FR-1 — the last psql probe must require the login secret."""
+    wrong = replace(server.runtime, password=server.migrator.password)
+    with pytest.raises(RuntimeError, match="password authentication failed"):
+        setup(replace(server, runtime=wrong))
+
+
+async def test_setup_repairs_attributes(server: Database) -> None:
+    """AC-4 authorisation FR-2 — temporarily narrow the migrator's rights."""
+    try:
+        psql(server.admin, "ALTER ROLE test_app_migrator NOCREATEDB")
+        setup(server)
+        assert (
+            psql(
+                server.admin,
+                "SELECT rolcreatedb FROM pg_roles WHERE rolname='test_app_migrator'",
+            )
+            == "t"
+        )
+    finally:
+        psql(server.admin, "ALTER ROLE test_app_migrator CREATEDB")

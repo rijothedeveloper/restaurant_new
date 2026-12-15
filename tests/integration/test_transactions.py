@@ -299,3 +299,29 @@ async def test_driver_error_without_code(pool: Pool, original: Exception) -> Non
     assert error.value.sqlstate is None
     assert error.value.__context__ is error.value.__cause__ is None
     assert "synthetic-marker" not in repr((error.value, vars(error.value)))
+
+
+async def test_silent_server(database: Database) -> None:
+    """AC-15 ST-14 QA-1 — complete TCP setup but never answer PostgreSQL startup."""
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        listener.setblocking(False)
+        limit = 0.25
+        setting = replace(
+            database.runtime,
+            port=listener.getsockname()[1],
+            connect_timeout=limit,
+            wait_timeout=5,
+        )
+        async with opened(setting) as pool, asyncio.timeout(1):
+            loop = asyncio.get_running_loop()
+            start = loop.time()
+            with pytest.raises(DatabaseFault) as error:
+                async with transaction(pool):
+                    pytest.fail("silent server completed startup")
+            elapsed = loop.time() - start
+            assert error.value.kind == "unavailable"
+            assert limit * 0.8 <= elapsed < limit + 0.4
+            peer, _ = listener.accept()
+            peer.close()

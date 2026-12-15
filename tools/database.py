@@ -38,17 +38,17 @@ def client(c: Connection, *args: str, sql: str = "") -> bytes:
             "-T",
             "test" if c.port == 5433 else "dev",
         ]
+    # The container's hostname resolves to its network interface, where the
+    # image requires SCRAM. Loopback and local sockets would trust any password.
     # Pass credentials on stdin, never as docker arguments.
     result = subprocess.run(
         [
             *docker,
             "sh",
             "-ec",
-            'IFS= read -r PGPASSWORD; export PGPASSWORD; exec "$@"',
+            'IFS= read -r PGPASSWORD; export PGPASSWORD; exec "$@" -h "$(hostname)"',
             "sh",
             args[0],
-            "-h",
-            "127.0.0.1",
             "-U",
             c.user,
             "-d",
@@ -108,18 +108,30 @@ def setup(db: Database) -> None:
     if test and "app_runtime" not in roles:
         psql(admin, "CREATE ROLE app_runtime NOLOGIN;")
     for role, credential in [(owner, db.migrator), (runtime, db.runtime)]:
+        create = "CREATEDB" if test and role == owner else "NOCREATEDB"
         if role not in roles:
-            create = "CREATEDB" if test and role == owner else "NOCREATEDB"
             # psql's password command sends a verifier instead of the clear text.
             psql(
                 admin,
                 f"BEGIN;\nCREATE ROLE {role} LOGIN {create};\n\\password {role}\n{credential.password}\n{credential.password}\nCOMMIT;",
             )
+        psql(
+            admin,
+            f"ALTER ROLE {role} LOGIN NOSUPERUSER NOCREATEROLE "
+            f"{create} "
+            "NOREPLICATION NOBYPASSRLS INHERIT;",
+        )
     if test:
+        psql(
+            admin,
+            "ALTER ROLE app_runtime NOLOGIN PASSWORD NULL NOSUPERUSER "
+            "NOCREATEROLE NOCREATEDB NOREPLICATION NOBYPASSRLS INHERIT;",
+        )
         psql(
             admin,
             "GRANT app_runtime TO test_app_runtime WITH INHERIT TRUE, SET FALSE, ADMIN FALSE;",
         )
+    psql(admin, "REVOKE ALL ON DATABASE postgres, template1 FROM PUBLIC;")
     for key, value in db.timeouts.items():
         psql(admin, f"ALTER ROLE {runtime} SET {key} = '{value}';")
     if name not in psql(admin, "SELECT datname FROM pg_database;").splitlines():
@@ -146,6 +158,7 @@ def migrate(c: Connection, directory: Path = Path("db/migrations")) -> None:
             "--migrations-dir",
             str(directory),
             "migrate",
+            "--strict",
         ],
         env={"MIGRATION_URL": url},
         capture_output=True,
