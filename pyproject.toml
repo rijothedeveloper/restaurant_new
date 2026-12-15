@@ -11,6 +11,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "asyncpg-stubs==0.32.0",
     "import-linter==2.17",
     "mypy==2.4.1",
     "pytest==9.2.0",
@@ -34,7 +35,7 @@ asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 
 [tool.importlinter]
-root_packages = ["engine", "web", "tests"]
+root_packages = ["engine", "web", "tests", "tools", "config"]
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
@@ -46,7 +47,7 @@ forbidden_modules = ["web", "fastapi", "starlette", "uvicorn"]
 [[tool.importlinter.contracts]]
 name = "Driver restricted to data access"
 type = "forbidden"
-source_modules = ["web", "engine"]
+source_modules = ["web", "engine", "tools", "config"]
 forbidden_modules = ["asyncpg"]
 allow_indirect_imports = true
 ignore_imports = ["engine.data_access -> asyncpg", "engine.data_access.** -> asyncpg"]
@@ -60,3 +61,9 @@ forbidden_modules = ["engine"]
 allow_indirect_imports = true
 ignore_imports = ["web -> engine.commands", "web.** -> engine.commands"]
 unmatched_ignore_imports_alerting = "none"
+
+[[tool.importlinter.contracts]]
+name = "Privileged settings stay outside the application"
+type = "forbidden"
+source_modules = ["engine", "web", "config"]
+forbidden_modules = ["tools.settings", "tests.settings"]

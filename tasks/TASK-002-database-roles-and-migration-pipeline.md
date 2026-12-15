@@ -2,7 +2,7 @@
 
 | Field | Value | Set by |
 |---|---|---|
-| **Status** | Ready (2026-12-14) | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
+| **Status** | In Progress | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
 | **Slice** | A0 — Foundations | Claude |
 | **Requirements** | No `REQ` — foundations work implements no functional requirement (`tasks/PLAN-A0-foundations.md` section 4). NFR-012 (in part: a failed transaction leaves nothing behind), NFR-033 (in part: the database is reachable from the Mac only). Every other criterion traces to ADR-0004, ADR-0005, ADR-0013, the workflow's automated quality checks, an approved document section, or the owner's decision F-1 of 2026-12-14 | Claude |
 | **Architecture documents** | docs/architecture.md §2, §8.1 (rules 1–4), §8.2 (items 1, 5, 6), §8.3 (process-to-role map; secrets), §8.4, §8.5; docs/data-model.md §6.11, §6.12, §9.1, §9.2, §9.5, §9.6, §10.4 (D-3), §10.5; docs/security.md §3, §4, §10 (L-2, L-3), §12, §17, §18 (ST-3, ST-4, ST-13, ST-14, ST-15); ADR-0004, ADR-0005, ADR-0013 | Claude |
@@ -319,7 +319,7 @@ raise problems with it under "Questions / spec issues"._
 
 ### Summary
 
-What was built.
+Initial environment (2026-12-14) — macOS 27.2 arm64, restricted workspace sandbox. Docker socket, local Git writes and network dependencies require expanded permissions. Engine 29.8.1 and Compose v5.5.1 answered. lsof found no 5432 or 5433 listener, no project volume or credential files existed. Docker Hub lookup worked. Homebrew dbmate 2.37.0 and uv 0.13.9 need project pins.
 
 ### Files changed
 
