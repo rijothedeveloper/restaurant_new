@@ -3430,6 +3430,24 @@ Sent after pull request 4 (TASK-002) was merged. Verbatim:
 - Not a decision yet: where the POS sits among Stages A to D and whether the rule that production investment follows customer evidence applies to it; the sub-phase contents, which the owner asked to have adjusted; the client, hardware, offline and payment designs, which the owner asked to have evaluated.
 - The request conflicts with the approved brief and with the workflow's stage order: Q-033 and Q-034 in [open-questions.md](open-questions.md). No approved document was changed on account of it.
 
+### Owner accepts the three recommendations for the POS direction (2026-12-18)
+
+Told that the POS documents had not been written, and given three recommendations —
+(1) add the POS to the brief as a new "Stage E" after the first live restaurant, planned
+now and built only when customer evidence supports it; (2) one Draft document,
+`docs/pos-plan.md`, covering all fifteen deliverables at planning depth, with a drafted
+change to the brief and proposed decision records for anything worth changing in the MVP
+now, other approved documents untouched until each change is approved; (3) written in
+the main session at High effort — and asked "Shall I go ahead as recommended, once you
+have switched the effort setting to High?", the owner answered:
+
+> Yes, go ahead
+
+**How this is classified.** OWNER-CONFIRMED: Q-033 option 1 and Q-034 option 2, and the
+work in the main session. Not covered: the wording of the change to the brief, any
+change to another approved document, any decision record, any POS requirement, task or
+code, and any purchase — each still needs the owner's approval when it is put forward.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

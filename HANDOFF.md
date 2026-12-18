@@ -13,7 +13,7 @@ them. Where it differs from a document under `docs/`, the document decides.
 - **Accepted decisions:** ADR-0001 to ADR-0013 in `docs/decisions/` (index in its
   `README.md`). Each accepted record ends with an "Acceptance" section holding the
   owner's directions — read it with the record.
-- **Draft, not authoritative:** `docs/voice-feasibility-plan.md`; none of the foundations documents.
+- **Draft, not authoritative:** `docs/voice-feasibility-plan.md`; `docs/pos-plan.md` (a plan for a native POS as a later stage — it authorises nothing and changes nothing in Stage A); none of the foundations documents.
 - **Not written yet:** `docs/ai-design.md`, any task.
 - The repository has one remote, `origin` on GitHub, added and first pushed at the owner's
   instruction on 2026-12-13. Each later push still needs the owner's instruction.
@@ -42,7 +42,7 @@ proposed in `docs/architecture.md` section 8.5 and fixed in the foundations task
   iPhone phone-check procedure; AS-7 the five-second alert in a hidden tab — to be
   validated, not assumed; AS-8 installing Docker and accepting its terms, which are the
   owner's own actions.
-- **Q-033, Q-034** (2026-12-18): the owner's direction to add a native POS as the next major phase conflicts with the approved brief's exclusions and with the stage order. Nothing about Stage A changes; no POS document exists yet.
+- **Native POS (Q-033, Q-034 — resolved 2026-12-18):** planned as Stage E in the Draft `docs/pos-plan.md`. Awaiting the owner: the five proposed changes to approved documents in its section 19.1 (PC-1 to PC-5). Until then the brief's exclusions stand, and nothing about Stage A changes.
 - **Q-025**: whether a frozen or discarded dashboard tab counts as "Operational"; a
   wording difference to settle before Stage C.
 - **Q-022, Q-023**: the voice experiment's consent gate and plan. Separate from Stage A.
