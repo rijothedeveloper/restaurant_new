@@ -7,7 +7,7 @@
 | **Approved by / on** | — |
 | **Last changed** | 2026-12-18 |
 
-The plan the owner asked for on 2026-12-18: how the product could grow from a pickup-ordering platform into a restaurant management platform with its own point of sale, and what that means for the work in hand ([discovery-notes.md](discovery-notes.md) §2). It is written under two decisions the owner made that day: the POS is planned now as **Stage E**, after Stage C, and built only when customer evidence supports it (Q-033); and it is planned in this one document, at planning depth (Q-034). The owner's payment-processor decisions of the same day — Square and Helcim — are in section 9. The owner's review of this plan, also of that day, is in section 19.5.
+The plan the owner asked for on 2026-12-18: how the product could grow from a pickup-ordering platform into a restaurant management platform with its own point of sale, and what that means for the work in hand ([discovery-notes.md](discovery-notes.md) §2). It is written under two decisions the owner made that day: the POS is planned now as **Stage E**, after Stage C, and built only when customer evidence supports it (Q-033); and it is planned in this one document, at planning depth (Q-034). The owner's payment-processor decisions of the same day — Square and Helcim — are in section 9. The owner's review of this plan and final clarifications, also of that day, are in sections 19.5 and 19.6.
 
 **This plan authorises nothing.** It adds no requirement, task, code, purchase, account or supplier, and changes no approved document. Section 19 lists the changes to approved documents it *proposes*; none is in force until the owner approves it. When a sub-phase is taken up, its requirements, specifications, decision records and tasks are written in the workflow's order, and they — not this plan — say what is built.
 
@@ -42,10 +42,10 @@ The plan the owner asked for on 2026-12-18: how the product could grow from a pi
 4. **Printers fetch their own work.** Current Epson and Star receipt printers can ask a web address for print jobs and open a cash drawer as part of a job. One print queue in the application replaces drivers, USB, Bluetooth and device discovery. How fast paper and drawer must move is stated as targets, and measured before any screen is built (section 7.7).
 5. **Cards go through a provider's terminal: Square first, then Helcim** (OC, 2026-12-18). Both are driven from the server behind one payment boundary, with a simulated provider built before either. The restaurant uses its own account with its processor, and can change processor without losing history. Card numbers never reach the product. Helcim's terminal API is thinner than Square's — no cancel from the till, no same-day partial refund — and the design says so (section 9.3).
 6. **Orders stay unchangeable.** A *check* groups one or more orders and carries the payments. A correction is a new record — a further order, a void, a refund — never an edit. This keeps G-10 (an order is exactly what was confirmed, created once) and gives the audit trail a till needs.
-7. **The first till needs the internet.** It is protected by a second internet path and a written outage procedure, and it is not a restaurant's only till until E3 is finished (brief M-10).
-8. **Offline means a store hub** (OC, 2026-12-18). The same application and PostgreSQL run on a small computer in the restaurant. SQLite on devices would mean a second copy of the rules. While it is in charge, the hub is the only writer of in-store records. Its records reach the cloud in strict order, each once, safely through any crash. A failed hub is replaced by a deliberate, recorded handover, never by an automatic switch (sections 8.7 and 8.8). A decision record fixes the design at the start of E3, after a short trial.
+7. **The first till needs the internet.** It is protected by a second internet path and a written outage procedure, and it is not a restaurant's only till until the part of E3 that its deployment needs is finished (brief M-10).
+8. **Two supported deployments** (OC, 2026-12-18): *cloud-only*, and *cloud plus a store hub*. Which one a restaurant gets is decided by its requirements and by the outage procedure it accepts (section 8.3). The hub is the same application and PostgreSQL on a small computer in the restaurant; SQLite on devices would mean a second copy of the rules. While it is in charge, the hub is the only writer of in-store records. Its records reach the cloud in strict order, each once, safely through any crash. A failed hub is replaced by a deliberate, recorded handover, never by an automatic switch (sections 8.7 and 8.8). A decision record fixes the design at the start of the hub work, after a short trial.
 9. **The MVP changes almost nothing now.** No table, endpoint or line of code. Two documentation changes are proposed: four more "not designed out" capabilities in NFR-032, and one constraint on the future hosting decision (section 5).
-10. **Size.** E1 to E4 with both processors is roughly 1,245 to 1,950 founder hours (ESTIMATE): about fourteen months to two and a half years at 15–20 hours a week, after Stage A and after the parts of Stage C the till depends on. The owner's payment decisions account for about 150–245 of those hours, most of it the second processor. E5 is a second product and is not estimated.
+10. **Size.** E1 to E4 with both processors is roughly 1,255 to 1,965 founder hours (ESTIMATE): about fourteen months to two and a half years at 15–20 hours a week, after Stage A and after the parts of Stage C the till depends on. The owner's payment decisions account for about 150–245 of those hours, most of it the second processor. E5 is a second product and is not estimated.
 
 ## 2. The request, evaluated
 
@@ -112,7 +112,7 @@ The plan the owner asked for on 2026-12-18: how the product could grow from a pi
 | A — POS Foundation | **E1** | Staff sign-in, hosting and enforced separation between restaurants are *prerequisites* from Stage C, not part of E1. A simulated payment provider and a simulated printer are added, so that E1 can be finished and tested with no hardware. The payment boundary and Square in its sandbox are here (the owner's "POS Phase 1") |
 | B — Counter Service POS | **E2** | Menu editing by staff and item availability from the till are added. "KDS integration" becomes a basic kitchen screen. Multiple registers arrive here for free, because the server is the single record |
 | — (the owner's "POS Phase 2", 2026-12-18) | **EH** | Helcim as the second processor, after the Square till has passed E2 |
-| C — Reliability and Offline | **E3** | Split in two: monitoring, backups, updates and a second internet path first; the store hub second (retained by the owner, 2026-12-18), its design fixed by a decision record |
+| C — Reliability and Offline | **E3** | Split in two: monitoring, backups, updates and a second internet path first; the store hub second — a supported deployment option beside cloud-only (OC, 2026-12-18) — its design fixed by a decision record |
 | D — Full-Service Restaurant POS | **E4** | Table QR ordering moves here, because it needs open checks. "Advanced employee management" is narrowed to sections, server reports and tips |
 | E — Advanced Restaurant Management | **E5** | Listed, not planned. Kiosks and multi-location are the two nearest; inventory and purchasing are a separate decision |
 
@@ -269,7 +269,7 @@ flowchart LR
 | Tauri desktop shell | A Rust-based native wrapper, an installer per operating system, code signing, an update channel | Direct USB and serial devices on Windows, macOS, Linux | High: a new language and toolchain, and installations to support | Not now. Only if a required device cannot be reached any other way |
 | Native Android application | A second front end in Kotlin, or a wrapped web view; store distribution | Android all-in-one terminals with built-in printers | High: a second UI codebase (ADR-0006 chose one) | Not now. Reconsider if the reference kit becomes an Android terminal |
 | Local hardware bridge | A small program on one machine in the restaurant that relays to USB or serial devices | Legacy printers and scales | Medium: an installed program to update and support per site | Not built. Kept open by the owner, in Rust if it is ever needed (OC, 2026-12-18). Evaluated only by the rule of section 7.7 |
-| Local restaurant server (store hub) | The application and PostgreSQL on a small computer on site | Working without the internet | High in operations: updates, backups, certificates, hardware faults | **Retained by the owner** (OC, 2026-12-18). Built in E3 (section 8) |
+| Local restaurant server (store hub) | The application and PostgreSQL on a small computer on site | Working without the internet | High in operations: updates, backups, certificates, hardware faults | **A supported deployment option** (OC, 2026-12-18), chosen for each restaurant (section 8.3). Built in E3 |
 
 **Why the browser is enough.** The three devices a counter needs are reachable without device code: printers fetch their jobs over the network; the card terminal is driven from the server; a barcode scanner types like a keyboard. The simpler rejected alternative — the browser calling a printer directly on the local network — works, but Chrome now asks each user for permission before a public page may reach a local device [SNIPPET, S-9], which is one more thing to go wrong on a Friday.
 
@@ -308,14 +308,16 @@ Added after the owner's review of 2026-12-18 (section 19.5).
 
 | Action | Target, 95% of the time (p) | Hard limit, 99% of the time (p) | And always |
 |---|---|---|---|
-| Cash drawer opens after a cash tender or a permitted no-sale | 1.5 seconds | 3 seconds | No drawer opens without a recorded reason |
+| Cash drawer opens after a cash tender or a permitted no-sale | **1 second** — the owner's provisional threshold. Production goal: **500 milliseconds** | 3 seconds | No drawer opens without a recorded reason |
 | Customer receipt starts printing after the check closes | 3 seconds | 6 seconds | At most one unmarked receipt for a check |
 | Kitchen ticket starts printing after the order is sent | 5 seconds | 10 seconds | No ticket lost: each is printed, or shown as failed on the till within 30 seconds |
 | Kitchen screen shows a new or changed item | 2 seconds | 5 seconds | After a reconnection the screen is complete within 5 seconds, and says so while it is not |
 | A bump on one kitchen screen shows on the others and on the till | 2 seconds | 5 seconds | — |
 | A printer or screen that has stopped is shown as offline | 30 seconds | 60 seconds | — |
 
-**What is already known.** Star printers ask for work every 5 seconds by default; the interval is a setting, and a change of printer status makes the printer ask at once [F-28]. At 5 seconds the drawer target cannot be met, so the trial starts at the shortest interval the printer accepts (PA-20). Epson's manual was not read.
+**The drawer goal, and what it implies** (OC, 2026-12-18). The production goal is 500 milliseconds. The provisional acceptance threshold is one second for 95% of openings. Both are subject to testing on physical hardware. A printer that asks for work at fixed intervals makes this hard: Star's interval is set in seconds [F-28], so if one second is the shortest (PA-20), the wait before the printer even asks averages half a second — before the request, the reply and the drawer itself. The trial still measures that simplest path first, and records by how much it misses. Meeting the goal is likely to need a path where the server does not wait to be asked: remedies 2 to 4 below. In a cloud-only restaurant remedy 2 does not exist, because there is no hub. The trial also records the time from the cashier's press to the server's commit, so the delay a cashier feels is known.
+
+**What is already known.** Star printers ask for work every 5 seconds by default; the interval is a setting, and a change of printer status makes the printer ask at once [F-28]. **Epson:** the owner states that Epson's Server Direct Print manual documents communication retries when the printer reports print results (2026-12-18). The manual was not read for this plan. The exact behaviour of the chosen model and firmware — how many retries, how far apart, what the printer does when all of them fail, and whether a job can then print twice — is verified in the hardware trial (E1-12, PA-20). The same is done for a Star printer, whose retries are quoted below.
 
 **A printer can print and then fail to say so.** After a job, a Star printer sends a confirmation and repeats it three to five times if it gets no answer. Star's own guide says a server "may not always receive" it. The server can also infer completion: the printer's regular report says whether printing is in progress and carries the job's token until the job is done. A paper-out or an open cover is reported with no confirmation at all [F-28]. So **exactly once on paper cannot be promised by any design.** The plan chooses, for each physical action, which mistake is cheaper.
 
@@ -351,13 +353,13 @@ stateDiagram-v2
 4. **The browser fallback** of section 7.4.
 5. **A hardware bridge:** a small program on a machine in the restaurant that holds a connection to the server and passes bytes to devices.
 
-**A bridge is evaluated only when** steps 1 to 4 have been measured and a hard limit still fails, **or** a restaurant requires a device with no network interface — a scale, a USB-only printer, a wired customer display. It then needs a decision record, with the measurements in it.
+**A bridge is evaluated only when** steps 1 to 4 have been measured and an acceptance threshold or a hard limit still fails, **or** a restaurant requires a device with no network interface — a scale, a USB-only printer, a wired customer display. It then needs a decision record, with the measurements in it.
 
 **What a bridge would be, if ever built.** It carries bytes. It holds no menu, price, tax, order or rule, and has no database. The print queue stays on the server; the bridge reports each job by its identifier. Where a hub exists, the bridge is first a part of the hub's own application.
 
 ### 7.8 One system: the rule for anything new, and where Rust could fit
 
-**Decided by the owner, 2026-12-18:** the Python, PostgreSQL and React architecture is retained. The till stays in the browser, with network printers. The store hub runs the same application and PostgreSQL. Rust is kept as a future option, "when justified by actual requirements or measured performance limitations".
+**Decided by the owner, 2026-12-18:** the Python, PostgreSQL and React architecture is retained. The till stays in the browser, with network printers. The store hub runs the same application and PostgreSQL, and is a supported deployment option beside cloud-only. Rust is kept as a future option, "when justified by actual requirements or measured performance limitations".
 
 **What exists, and what Stage E adds.**
 
@@ -365,7 +367,7 @@ stateDiagram-v2
 |---|---|---|
 | Languages | Python, TypeScript, SQL | No more |
 | Databases | PostgreSQL | No more |
-| Deployed programs | One application | The same application, also installed on a hub. Timed jobs, by decision record |
+| Deployed programs | One application | The same application, also installed on a hub where a restaurant has one. Timed jobs, by decision record |
 | Brokers, caches, queues | None | None |
 
 **The rules.**
@@ -379,7 +381,7 @@ stateDiagram-v2
 
 | Possible use | The first answer, with nothing new | What would justify Rust |
 |---|---|---|
-| Hardware bridge; device communication | Printers that fetch their work; a hub that sends directly (section 7.7) | A hard limit still failed after steps 1 to 4, or a required device with no network interface |
+| Hardware bridge; device communication | Printers that fetch their work; a hub that sends directly (section 7.7) | An acceptance threshold still failed after steps 1 to 4, or a required device with no network interface |
 | Service supervision on a hub | The operating system's own service manager, with health checks | A drill of section 8.8 that it cannot be made to pass |
 | Automatic updates of hubs | Operating-system packages or images, with a health check and a return to the previous version (E3-10) | E3-10's acceptance failing after a serious attempt with those tools |
 | Performance-critical parts | Measure first; then the query, the index, the database | A measured hot path that fails a numeric requirement after that, and small enough to sit behind an unchanged interface |
@@ -411,12 +413,35 @@ The owner's request treats these as one. They have different likelihoods and dif
 ### 8.3 Recommendation
 
 1. **E2 runs on O1.** The till needs the internet, is protected by a second path, tolerates short blips (section 8.5), and is installed *alongside* an existing way to sell, which the brief already requires (M-10).
-2. **E3 builds O3, the store hub** (OC, 2026-12-18: the owner has retained it, on the same application and PostgreSQL). It starts with a trial of at most 30 hours that runs the product on a small computer and pulls the network cable. The trial no longer chooses. It tests the hardest rules of sections 8.7 and 8.8 before the rest is built, and a decision record then fixes the design. O1's second internet path is still installed: a hub does not protect against its own failure, or the router's.
+2. **E3 makes two deployments supported** (OC, 2026-12-18): cloud-only (O1), and cloud plus a store hub (O3) on the same application and PostgreSQL. The hub work starts with a trial of at most 30 hours that runs the product on a small computer and pulls the network cable. The trial does not choose. It tests the hardest rules of sections 8.7 and 8.8 before the rest is built, and a decision record then fixes the design. O1's second internet path is installed in both deployments: a hub does not protect against its own failure, or the router's.
 3. **O2 and O4 are not recommended.** O2 breaks the one rule the whole architecture is built on. If a later requirement forces device-side offline — a food truck with one tablet and no place for a hub — it should be limited to *capturing* a sale for later pricing by the engine, never pricing on the device.
+
+**Two supported deployments, chosen for each restaurant.**
+
+| | Cloud-only | Cloud plus a store hub |
+|---|---|---|
+| What is installed | Tills, printers, a second internet path | The same, and a hub with its spare |
+| When the internet is down | The written outage procedure: paper and cash, entered afterwards | The restaurant keeps working. Cards still need the internet (section 8.6) |
+| Who writes in-store records | The cloud (*cloud mode*) | The hub (*hub mode*); the cloud after a recorded takeover (section 8.8) |
+| What it needs from E3 | E3-01 to E3-04 | All of E3 |
+| Extra cost | The second path | The hub, its upkeep, and the founder's support for a box on site |
+
+**What decides it:** the restaurant's requirements, and the outage procedure it accepts.
+
+| Question for the restaurant | Points to cloud-only | Points to a hub |
+|---|---|---|
+| Is this its only till? | No: another way to sell stays in place | Yes |
+| How long will it sell on paper and cash? | For as long as its outages usually last | Not at all, or not through a whole service |
+| How often does its internet fail, and is a second path possible there? | Rarely, and a second path covers it | Often or for long; or no usable second path |
+| How much of its sales is cash? | Little: cards stop without the internet either way | Much: a hub keeps those sales going |
+| Must the kitchen keep its screens and printers? | It can cook from paper | Yes |
+| Will it keep a box on site, on the founder's support terms (D-11)? | — | Yes |
+
+The choice, and the outage procedure the restaurant accepted, are recorded for each restaurant. A restaurant can move from one deployment to the other by the planned handover of section 8.8. One build runs both (section 7.8).
 
 **Why SQLite is not the answer here.** SQLite is a fine database. The obstacle is that the engine's data access is native PostgreSQL statements (ADR-0005), and its integrity rests on PostgreSQL's locks, constraints and triggers (data model §6). Running the engine on SQLite means writing and proving all of that a second time. A hub running PostgreSQL reuses it unchanged. That is the "strong technical justification" the owner asked for before changing the stack — and it points to *not* changing it.
 
-**What O3 costs, honestly.** A hub is a server the founder operates in someone else's building: two mirrored, encrypted disks, automatic updates that cannot fail half-way, records that leave the building as they are made, a way to reach it for support without opening the restaurant's network, a certificate so browsers on the local network trust it, and a spare. Hardware is about $190 [SNIPPET, S-14], and perhaps $100–$180 more for the second disk and a small battery backup [NOT VERIFIED]. The larger cost is the operations, and proving the rules of sections 8.7 and 8.8.
+**What O3 costs, honestly.** A hub is a server the founder operates in someone else's building: two mirrored, encrypted disks, an independent encrypted backup, automatic updates that cannot fail half-way, records that leave the building as they are made, a way to reach it for support without opening the restaurant's network, a certificate so browsers on the local network trust it, and a spare. Hardware is about $190 [SNIPPET, S-14], and perhaps $120–$220 more for the second disk, the backup storage and a small battery backup [NOT VERIFIED]. The larger cost is the operations, and proving the rules of sections 8.7 and 8.8.
 
 ### 8.4 The hub: who writes what
 
@@ -467,7 +492,7 @@ sequenceDiagram
 | The hub fails | — | Nothing switches by itself. The outage procedure at once; then a recorded takeover in the cloud if the internet is up, or a spare hub installed as a new origin (section 8.8) |
 | Hub and cloud are both told to write | — | Prevented by one writer per mode and a rising epoch. A skipped step is caught and listed, never merged (section 8.8, drill D3) |
 | A hub comes back from an old copy of itself | — | The stream halts and nothing is applied (SY-10, drill D4) |
-| The hub's disk is lost while offline | — | Cash sales since the last acknowledgement are re-entered from paper under a gap declaration. Card payments are not affected (section 8.8, drill D6) |
+| The hub's disks are lost while offline | — | Unsent records are recovered from the independent backup (drill D7). If that is lost too, cash sales since the last acknowledgement are re-entered from paper under a gap declaration (drill D6). Card payments are not affected (section 8.8) |
 | A printer prints, and its confirmation is lost | The job is "unknown". It is settled from the printer's later reports, then by the rule for that action (section 7.7) | The same |
 
 ### 8.6 Offline is not the same as offline card payments
@@ -488,7 +513,7 @@ Added after the owner's review of 2026-12-18 (section 19.5). An **origin** is on
 |---|---|---|
 | SY-1 | **Written with the change.** A record goes into the origin's outbox in the same database transaction as the change it describes | Both exist or neither does. There is no moment when a sale is saved and its record is not |
 | SY-2 | **A durable identifier.** Each record gets a unique identifier once, at the origin, in that transaction. It never changes when the record is sent again. The receiver's database refuses a second record with the same identifier, and a second record with the same origin and number. Orders, tenders and drawer movements also keep the identifiers their origin gave them, and those are unique at the receiver too | Deduplication is a rule of the database, not a promise of the code. A defect in the delivery code still cannot create a second tender |
-| SY-3 | **Numbers with no holes, in the order of commit.** PostgreSQL's ordinary sequences skip a number when a transaction fails, and can commit out of order. They are not used here. Each origin keeps one counter row per restaurant. A transaction takes the next number from it as its last step and holds the row until it commits | A missing number then always means a record not yet received — never a number that was never issued. Cost: one restaurant's writes at one origin queue behind each other for a few milliseconds, which is nothing at a restaurant's volume. Measured in E3 |
+| SY-3 | **Numbers with no holes, from a transactional counter per origin.** A standard PostgreSQL sequence cannot guarantee numbering without holes: a number taken by a transaction that rolls back is never given out again, and numbers can commit out of order. Sequences are therefore not used for record numbers. Each origin keeps its counter in an ordinary table row — one for a hub; in the cloud, one for each restaurant's stream, because a hub receives only its own restaurant's records. A transaction that writes a record raises the counter as its last step, inside the same transaction, and so holds that row until it commits. If it rolls back, the counter rolls back with it | A missing number then always means a record not yet received — never a number that was never issued. Cost: one stream's writes queue behind each other for a few milliseconds, which is nothing at a restaurant's volume. Measured in E3 |
 | SY-4 | **The receiver's position is the truth.** The sender asks "what is the last number you have applied from me?" and sends from the next one, in order, in batches. The sender keeps no marker of its own that matters | A sender that crashes forgets nothing |
 | SY-5 | **Applied strictly in order.** The receiver applies record n+1 only after record n. For each record, one transaction does three things: stores it under its identifier, applies its effect, and moves the position to n+1 | The effect and the position can never disagree |
 | SY-6 | **Only unbroken progress is acknowledged.** The acknowledgement is the receiver's committed position: the highest number such that every number up to it is applied. A record that arrives ahead of its turn is not applied, not kept and not acknowledged. The receiver answers with its position and the sender resumes from there | Out-of-order delivery and a missing number are handled by one simple behaviour. Holding early records aside would be more code for a link where sending again is cheap |
@@ -536,7 +561,7 @@ stateDiagram-v2
 | HB-2 | **The mode is a record with a number that only rises: the *epoch*.** It is held in the cloud, signed by it, and copied to the hub and to every paired device, so no device can invent one. Changing it is one recorded command by the founder, or by a manager with that permission. No device and no timer changes it |
 | HB-3 | **Fencing: four barriers.** *Fencing* means making sure a place that has lost the right to write cannot go on doing so. **(a) Devices.** A till remembers the highest epoch it has seen and where that epoch says to write. It refuses a server that shows a lower one, and its header says "Hub" or "Cloud". **(b) The old writer.** A hub that sees a higher epoch — from the cloud, or from any device that connects to it — stops accepting writes at once, and stays stopped until it is installed afresh. It still answers reads and still delivers its outbox. **(c) The cloud.** Every in-store record carries the epoch it was written under. Records from an earlier epoch that arrive late are kept and marked *late* (HB-6). They are never dropped and never merged silently. **(d) By hand.** Before work is taken from a hub that cannot be reached, a person on site switches the hub off, and the command asks them to confirm it |
 | HB-4 | **Planned handovers happen at a quiet moment:** the business day closed, no open check, no open drawer session, and the hub's records fully acknowledged. The command refuses otherwise |
-| HB-5 | **A replacement hub is a new origin.** It has a new identity, numbers from 1 and a higher epoch, and is installed from the cloud. A hub is never restored from a copy of itself, and never continues an old hub's numbering |
+| HB-5 | **A replacement hub is a new origin.** It has a new identity, numbers from 1 and a higher epoch, and is installed from the cloud. A hub is never restarted from a copy of itself, and never continues an old hub's numbering. Its backup is used only to recover unsent records |
 | HB-6 | **Late records are settled by rule where that is safe, and by a person where it is not** (table below) |
 
 **Why no time-limited permission.** A common tool is a *lease*: the hub may write only while it keeps renewing permission from the cloud, so a silent hub stops by itself. It is not used, because the hub exists to work when it cannot reach the cloud. The price is barrier (d).
@@ -554,7 +579,22 @@ stateDiagram-v2
 - **If it was connected when it failed,** the cloud has everything up to the last few seconds (section 8.7).
 - **If it was offline,** everything since the line dropped is on its disk only. So: two mirrored disks in every hub (R), an encrypted disk whose key the founder also holds, and a *recovery mode* in which the old disk — in the repaired hub or in another machine — delivers its remaining records and does nothing else. The records keep their identifiers and numbers, so none is applied twice (SY-2). They arrive as late records and are settled under HB-6.
 - **Card payments are never among the missing.** They pass through the cloud and the provider, which both hold them. A card sale whose hub record was lost appears in reconciliation as an approved payment with no closed check, and is settled under HB-6.
-- **If the disk is destroyed,** what is lost is cash sales, voids, discounts and kitchen state since the last acknowledgement. The exposure is known: the cloud holds the number and time of the last record it received. A manager enters a *gap declaration* — the period, the cash counted, and the sales re-entered from paper copies, marked "recovered by hand". The day's report is flagged incomplete.
+- **If both disks are destroyed,** the unsent records are recovered from the independent backup described below, less at most its last minute (p).
+- **If the backup is gone too,** what is lost is cash sales, voids, discounts and kitchen state since the last acknowledgement. The exposure is known: the cloud holds the number and time of the last record it received. A manager enters a *gap declaration* — the period, the cash counted, and the sales re-entered from paper copies, marked "recovered by hand". The day's report is flagged incomplete.
+
+**Three protections for a hub's records, each for a different failure** (the third added at the owner's request, 2026-12-18).
+
+| Protection | Protects against | Does not protect against |
+|---|---|---|
+| Delivery to the cloud as records are made | Anything, while the hub is connected | An outage: that is when records pile up on the hub |
+| Two mirrored disks | One disk failing | A fault that reaches both disks: a failed update, corruption, deletion, a power surge, theft of the box |
+| **An independent, encrypted backup** on separate storage, outside the hub's own disks, refreshed at least every minute (p) while records are unsent | The hub or both of its disks being lost; corruption copied to both mirrors | Fire or theft that takes the hub and the backup together while offline. That case is the gap declaration |
+
+- **A mirror is not a backup.** A mirror copies a mistake to both disks at once. The backup is a separate copy, a minute or less behind.
+- **Encrypted, with a key of its own.** The founder holds the key, apart from the hub. A stolen backup is unreadable.
+- **What a restore means for a hub.** The backup is never used to start a hub again as the same origin; SY-10 would refuse that, and rightly. A restore reads the unsent records from the backup in recovery mode and delivers them to the cloud as late records. The replacement hub is installed from the cloud as a new origin (HB-5).
+- **The cloud's own database** has the host's automatic backups with point-in-time recovery, and an independent encrypted copy held outside the hosting account, with a key the host does not hold (section 12).
+- **Restores are tested, not assumed.** Before any pilot, after every change to the backup or the hub image, and every three months (p): a timed restore of the cloud database into an empty system, from the independent copy as well as the host's (E3-02); and a recovery of a hub's unsent records from its backup alone (drill D7). Each test is written up, with its time and what was lost.
 
 **Late records (HB-6).**
 
@@ -590,7 +630,8 @@ If step 4 or 6 fails, the restaurant stays in cloud mode: nothing changed before
 | D3 | Split-brain attempt: the mode is changed while the hub still runs and one till still uses it | That till is refused as soon as the hub or the till learns the new epoch. Anything written in between arrives as late and appears on the manager's list. Nothing is merged silently |
 | D4 | A hub is brought back from yesterday's copy and connected | The stream halts (SY-10). Nothing is applied. The founder is alerted |
 | D5 | Planned failback at day close | Complete in under 30 minutes (p) |
-| D6 | The hub's disk is destroyed while offline | The gap declaration produces a day report flagged incomplete, with the exposure stated |
+| D6 | The hub's disks and its backup are destroyed while offline | The gap declaration produces a day report flagged incomplete, with the exposure stated |
+| D7 | The hub's disks are destroyed while offline; the independent backup survives | Every record up to the last backup is recovered from the backup alone, each once. The loss is no more than the stated interval and is covered by a gap declaration. The restore is timed |
 
 ## 9. Payments
 
@@ -896,7 +937,7 @@ erDiagram
 | Customer | Name, keyed fingerprint of phone, consent facts | Privacy rules first (section 12) | E2 (Should) |
 | Dining table; seat; floor section | Layout and status | — | E4 |
 | Origin | One database that creates records: the cloud, or one hub installation, with its identity and state (active, retired) | A replacement hub is a new origin (HB-5) | E3 |
-| Outbox record; origin counter | A record of a change, with its durable identifier and its number; the counter that issues the numbers | Written in the change's own transaction, numbered without holes (SY-1, SY-3). Never deleted | E3 |
+| Outbox record; origin counter | A record of a change, with its durable identifier and its number; the counter that issues the numbers, a table row and not a database sequence | Written in the change's own transaction, numbered without holes (SY-1, SY-3). Never deleted | E3 |
 | Applied record; stream position | Each record received, by identifier and by origin and number; the last unbroken number applied | Unique on both. The position moves only with the record's effect (SY-5) | E3 |
 | Write mode | Hub mode or cloud mode for a restaurant, with its epoch, who changed it and why | The epoch only rises (HB-2). Every in-store record names the epoch it was written under | E3 |
 | Late record; set-aside record; gap declaration | A record from an earlier epoch; a record that could not be applied; a manager's statement of a lost period | Never deleted. Each stays on the integrity report until settled | E3 |
@@ -980,8 +1021,8 @@ Rules: a type's payload only ever gains optional fields within a version; a rece
 | Provider credentials | Square: the seller's own sign-in, the fewest permissions, tokens renewed by a timed job. Helcim: a long-lived API token. Both encrypted with a key kept outside the database, readable only by the payment adapters, never logged, never sent to a hub, never shown after entry; a restaurant can revoke at the provider at any time (section 9.6) | They can move money. A Helcim token does not expire by itself, so a leak stays useful until someone revokes it |
 | Provider notifications | Signature checked against that provider's — and for Helcim that restaurant's — secret; old timestamps refused; repeated identifiers ignored; the amount never taken from the message | Anyone can post to a public address |
 | Encryption | HTTPS everywhere (the owner's rule for production). Database and backups encrypted at rest by the host. A hub's disk encrypted | — |
-| Backups | Automatic, daily at least, with point-in-time recovery where the host offers it; kept off the main system; **a restore practised before any pilot and on a schedule** | A backup that has never been restored is a hope |
-| Hub storage | Two mirrored, encrypted disks; the founder also holds the key. A hub is never restored from a copy of itself: the cloud is its backup, and a replacement is a new origin (section 8.8) | One disk failing while offline would otherwise lose a day's cash sales |
+| Backups | Automatic, daily at least, with point-in-time recovery where the host offers it. **An independent, encrypted copy** is kept outside the hosting account, with a key the host does not hold. **A restore is practised before any pilot and on a schedule**, timed and written up (section 8.8) | A backup that has never been restored is a hope. A backup held only by the host is lost with the account |
+| Hub storage | Two mirrored, encrypted disks, **and an independent encrypted backup of unsent records on separate storage**. The founder holds both keys, apart from the hub. A hub is never restarted from a copy of itself: a restore recovers its unsent records into the cloud, and the replacement is a new origin (section 8.8) | Mirroring covers one failed disk. It does not cover a fault that reaches both |
 | Updates | The cloud updates with schema changes that the old and the new version can both run against. A hub updates itself only outside service hours, keeps the previous version, and returns to it if a health check fails | A till that updates itself at 7 pm on a Friday is a lost service |
 | Monitoring | Is the service up; is each restaurant's till, printer and terminal heard from; payments stuck in "unknown"; failed print jobs; failed backups. Alerts to the founder | G-5: the restaurant runs without continuous founder help, which needs the founder to know first |
 | Customer data | A customer record needs a stated purpose, retention and deletion; marketing use waits for Q-002 and Q-004 | The brief's standing rule on consent |
@@ -1035,7 +1076,7 @@ Retail listings seen in search summaries on 2026-12-18. They move; none is a quo
 | **B — Counter with kitchen** | Kit A plus a kitchen printer, or a second tablet as a kitchen screen | $1,300–$1,950 | Card fees only |
 | **C — Resilient** (required before a sole-till pilot) | Kit B plus a router with cellular backup and a battery backup | $1,500–$2,950 | $10–$35 |
 | **D — Full service** (E4) | One fixed till, two carried tablets, two card terminals, one receipt printer, two kitchen printers, drawer | $2,700–$3,650, plus Kit C's resilience items | $10–$35 |
-| Hub (E3) | One mini PC with two mirrored disks and a small battery backup, and a spare | about $190 each [SNIPPET, S-14], plus perhaps $100–$180 for the second disk and the battery [NOT VERIFIED] | — |
+| Hub (cloud-plus-hub deployments only) | One mini PC with two mirrored disks, separate backup storage and a small battery backup, and a spare | about $190 each [SNIPPET, S-14], plus perhaps $120–$220 for the second disk, the backup storage and the battery [NOT VERIFIED] | — |
 | **Founder's development kit** | One receipt printer, one drawer, one Square Terminal; a kitchen printer when E2 starts; a Helcim Smart Terminal for EH, bought or lent by Helcim for three months [F-17] | $800–$1,000; $1,250–$1,500 with the kitchen printer; $349 more if the Helcim terminal is bought; $199 more if a Helcim Card Reader is bought for the checks of section 13.5 | — |
 
 Who buys a restaurant's kit — the restaurant, or the product as part of a price — is a pricing decision (D-7). **Every purchase, and opening any provider account, is a paid commitment or an acceptance of terms and needs the owner's authorisation at the time** (workflow, production and real-world actions). Nothing here authorises one.
@@ -1112,9 +1153,9 @@ Added after the owner's review of 2026-12-18. The reader costs $199 against $349
 | Hardware performance | The targets of section 7.7 | 200 timed actions of each kind from the devices' own reports, 20 of each checked by video; 1,000 jobs with replies dropped, power cut, paper out and cable pulled |
 | Failure drills | Every row of section 8.5 and every drill of section 8.8 | Performed on the kit, written up, repeated before each pilot |
 | A simulated service | Stability over hours | 500 checks over four hours on the kit (provisional), then the integrity check |
-| Recovery | A backup restores | A timed restore into an empty system |
+| Recovery | A backup restores | A timed restore of the cloud database into an empty system, from the independent copy as well as the host's. A hub's unsent records recovered from its backup alone (drill D7). Before any pilot, and every three months (p) |
 | Hub: synchronisation | The rules of section 8.7 | A harness between hub and cloud that drops, repeats, reorders, delays and cuts batches, and stops either side at every point of the crash table. After each of 10,000 generated runs (p): the same records, each once; equal positions; no hole in any numbering; integrity check zero |
-| Hub: ownership and recovery | The rules of section 8.8 | Drills D1 to D6. Tests that a device refuses a lower epoch, that a hub stops on a higher one, and that a late record is listed and never merged |
+| Hub: ownership and recovery | The rules of section 8.8 | Drills D1 to D7. Tests that a device refuses a lower epoch, that a hub stops on a higher one, and that a late record is listed and never merged |
 | Both modes | One set of rules | The whole suite run in cloud mode and in hub mode on every change (section 7.8) |
 
 Rules carried over unchanged: tests use fictional data and the provider's test mode; a real-money test is a live payment and needs the owner's authorisation for that test; no check is weakened to pass.
@@ -1165,7 +1206,7 @@ If the signals are not met, the alternatives stay open: integration with the res
 | E1-09 | Print queue and simulated printer | M | A job is handed to a printer once. With its confirmation dropped, the job is settled from the printer's later reports. If it stays unknown, the rule of section 7.7 for its kind applies: a kitchen ticket is sent again once, marked as a copy; a receipt and a drawer are not. A drawer never opens twice for one tender. A reprint is a new job marked as a reprint, and never opens a drawer |
 | E1-10 | Module switches | M | With the till module off, the till API refuses with a typed outcome and website ordering is unaffected |
 | E1-11 | Financial integrity check | M | Reports each rule of section 10.3. Zero on the test data. Each rule detects its own deliberately broken fixture |
-| E1-12 | Hardware trial on the development kit | M | Receipt, kitchen ticket and drawer measured against the targets of section 7.7: 200 timed actions of each kind, 20 of each checked by video. 1,000 jobs with faults injected: no kitchen ticket lost, no unmarked duplicate, no drawer opened without a reason. If a target fails, the remedies of section 7.7 are tried in order and each result recorded. The print path is decided and written down. *Needs the kit's purchase authorised* |
+| E1-12 | Hardware trial on the development kit | M | Receipt, kitchen ticket and drawer measured against the targets of section 7.7, including the owner's drawer goal of 500 milliseconds and threshold of one second for 95% of openings: 200 timed actions of each kind, 20 of each checked by video. For the printer chosen, the exact retry behaviour when it reports a print result is verified on that model and firmware and written down. 1,000 jobs with faults injected: no kitchen ticket lost, no unmarked duplicate, no drawer opened without a reason. If a target fails, the remedies of section 7.7 are tried in order and each result recorded. The print path is decided and written down. *Needs the kit's purchase authorised* |
 | E1-13 | Square adapter, in Square's sandbox | M | The suite that passes against the simulator passes against the sandbox's test terminals, for the outcomes the sandbox can produce. A seller connects by Square's own sign-in; the token is renewed by the timed job |
 | E1-14 | Provider accounts and credentials | M | Two restaurants in one test run, each on its own account: neither's payments reach the other's (PY-2). A planted marked credential appears in no log, error or export (PY-10). An expired or revoked credential suspends the account and raises an alert |
 
@@ -1231,25 +1272,25 @@ If the signals are not met, the alternatives stay open: integration with the res
 | ID | Item | P | Acceptance criteria (planning depth) |
 |---|---|---|---|
 | E3-01 | Monitoring and alerts | M | The founder is alerted within five minutes (p) when: the service is down; a restaurant's till, printer or terminal has not been heard from during its opening hours; a payment is unknown for over ten minutes; a print job failed; a backup failed |
-| E3-02 | Recovery targets, and a restore drill | M | The owner sets how much may be lost and how long a restore may take (R: five minutes; two hours). A timed restore meets both |
+| E3-02 | Recovery targets, and a restore drill | M | The owner sets how much may be lost and how long a restore may take (R: five minutes; two hours). A timed restore meets both, from the host's backup and again from the independent encrypted copy. The drill is repeated every three months (p) |
 | E3-03 | Safe updates | M | An update is applied during a simulated service with no failed command. The previous version is restored in under ten minutes (p) |
 | E3-04 | Second internet path in the reference installation | M | The main line is unplugged during a sale: the sale completes, or is retried safely, within 60 seconds (p) |
-| E3-05 | Hub trial and decision record | M | A trial of at most 30 hours runs the product on a small computer with the cable pulled. It tries the two hardest rules first: numbering without holes under load (SY-3), and a handover with one till left behind (drill D3). A decision record then fixes the hub's design. The owner retained the hub on 2026-12-18 |
+| E3-05 | Hub trial and decision record | M | A trial of at most 30 hours runs the product on a small computer with the cable pulled. It tries the two hardest rules first: numbering without holes under load (SY-3), and a handover with one till left behind (drill D3). A decision record then fixes the hub's design. The owner keeps the hub as a supported deployment option (2026-12-18) |
 | E3-06 | Hub: installation image and local trust | M | A hub is installed from nothing in under one hour (p). Tills reach it over a connection the browser trusts |
 | E3-07 | Hub: reference data from the cloud | M | A menu change in the cloud reaches the hub within one minute (p) when connected. An older version never replaces a newer one |
-| E3-08 | Hub: synchronisation by the rules of section 8.7 | M | The harness of section 14 passes. After dropped, repeated, reordered and cut batches, and a stop at every point of the crash table, cloud and hub hold the same records, each once, with equal positions and no hole in any numbering. A record ahead of its turn is never acknowledged. A record that cannot be applied stops its stream and alerts within five minutes (p), and the till keeps working |
+| E3-08 | Hub: synchronisation by the rules of section 8.7 | M | The harness of section 14 passes. After dropped, repeated, reordered and cut batches, and a stop at every point of the crash table, cloud and hub hold the same records, each once, with equal positions and no hole in any numbering. A transaction that rolls back leaves no hole. A record ahead of its turn is never acknowledged. A record that cannot be applied stops its stream and alerts within five minutes (p), and the till keeps working |
 | E3-09 | Hub: order numbers per origin | M | Numbers issued offline never collide with numbers issued in the cloud |
 | E3-10 | Hub: updates and replacement | M | An update outside service hours that fails its health check returns to the previous version by itself. A failed hub is replaced from the cloud, as a new origin (HB-5), in under one hour (p) |
 | E3-11 | Website pauses when the store is unreachable | M | When the hub has not been heard from for three minutes (p), the website stops taking orders and says so; it resumes by itself |
-| E3-12 | Offline drills | M | Every row of section 8.5 and drills D1 to D6 of section 8.8 performed on the kit and written up |
+| E3-12 | Offline drills | M | Every row of section 8.5 and drills D1 to D7 of section 8.8 performed on the kit and written up |
 | E3-13 | Write mode, epoch and fencing | M | A till refuses a server that shows a lower epoch. A hub that sees a higher epoch, from the cloud or from a device, accepts no further write. A planned handover is refused while a check or a drawer session is open, or while records are unacknowledged. Every change of mode names who made it |
 | E3-14 | Failover and failback | M | Drill D1: selling in cloud mode within 15 minutes (p). Drill D5: back in hub mode at day close within 30 minutes (p). The runbook is followed by someone who did not write it |
-| E3-15 | Hub replacement and unsent records | M | Drill D2: a dead hub's disk delivers its remaining records in recovery mode, each applied once. Drill D4: a hub from an old copy is refused. Drill D6: a gap declaration produces a day report flagged incomplete. A late record that touches a changed check is listed for a manager and never merged |
+| E3-15 | Hub replacement and unsent records | M | Drill D2: a dead hub's disk delivers its remaining records in recovery mode, each applied once. Drill D4: a hub from an old copy is refused. Drill D7: with both disks gone, the unsent records are recovered from the independent backup alone. Drill D6: a gap declaration produces a day report flagged incomplete. A late record that touches a changed check is listed for a manager and never merged |
 | E3-16 | Synchronisation health | M | Lag, a stopped stream, a set-aside record and a late record each raise their alert and appear on the integrity report. Setting a record aside names a person and a reason |
 
-The hub items (E3-06 to E3-16) are Must: the owner retained the hub on 2026-12-18. A restaurant that accepts the online-only risk can still run in cloud mode, on E3-01 to E3-04 alone.
+**Two deployments, two exits** (OC, 2026-12-18). E3-01 to E3-04 complete the *cloud-only* deployment. E3-05 to E3-16 complete the *cloud-plus-hub* deployment, and are Must for it. Both are supported; which one a restaurant gets is decided by section 8.3.
 
-**Exit:** section 18's second list met.
+**Exit:** section 18's second list met, for the deployment being installed.
 
 ### 15.7 E4 — Full-service
 
@@ -1278,18 +1319,18 @@ Founder hours with AI assistance, in the manner of requirements §10.4, which pu
 | **E1** Foundation | **205–320** | 10–21 | Checks and tenders 40–60 · pricing 30–50 · staff, roles, devices 35–55 · payment boundary and simulator 40–60 · provider accounts, credentials, Square in its sandbox 15–25 · print queue, lost confirmations and the timed hardware trial 25–40 · audit, overrides, integrity check 20–30 |
 | **E2** Counter service | **275–430** | 14–29 | Register screens 70–110 · cash and drawer sessions 30–45 · real Square Terminal and reconciliation 45–70 · fees, effective rate, terminal replacement 10–20 · voids and refunds 20–30 · kitchen and real printing 40–65 · reports and day close 35–50 · runbooks, outage procedure, training mode 25–40 |
 | **EH** Helcim | **125–200** | 6–13 | Account, pairing, ping 15–25 · payment and settling unknown outcomes on hardware 30–50 · notifications per merchant 10–15 · refunds, including those that wait for settlement 15–25 · tips and changed amounts 5–10 · onboarding by token 10–15 · reconciliation and fees 10–15 · changing-processor drill 10–20 · hardware drills and runbooks 20–25 |
-| **E3** Reliability and offline | **340–550** | 17–37 | Monitoring, restore, safe updates, second line 60–90 · trial and decision record 20–30 · hub 260–430, made up of: image, local trust and updates 60–100 · menu down, order numbers, website pause 30–50 · synchronisation and its test harness 70–110 · write mode and fencing 30–50 · failover, failback, replacement and late records 45–75 · drills and runbooks 25–45 |
+| **E3** Reliability and offline | **350–565** | 18–38 | Monitoring, restore, safe updates, second line 60–90 · trial and decision record 20–30 · hub 270–445, made up of: image, local trust and updates 60–100 · menu down, order numbers, website pause 30–50 · synchronisation and its test harness 70–110 · write mode and fencing 30–50 · failover, failback, replacement, the independent backup and late records 55–90 · drills and runbooks 25–45. The cloud-only deployment alone: 80–120 |
 | **E4** Full service | **300–450** | 15–30 | Tables 40–60 · open checks, rounds, seats 60–90 · split, merge, transfer 50–75 · courses and stations 70–105 · tips, service charges, server reports 40–60 · table QR 40–60 |
-| **E1–E4 and EH** | **1,245–1,950** | 62–130 | Without EH: 1,120–1,750 |
+| **E1–E4 and EH** | **1,255–1,965** | 63–131 | Without EH: 1,130–1,765 |
 | E5 | Not estimated | — | A separate product |
 
 **What the figures leave out:** the Stage C prerequisites of section 15.1; legal advice; selling, installing and supporting at a restaurant; waiting for hardware; and anything a first installation teaches.
 
 **How far to trust them.** Stage A's own estimate has not yet been tested against a finished slice. When it has, these should be scaled by the same factor. Work on real hardware and the hub are the least certain; a doubling there would not be surprising. Without AI assistance, at Stage A's ratio, the whole would be about 2,400–3,700 hours. The hub is the least certain part of the plan: making its rules exact makes it more work to prove, not less. EH is the estimate most likely to move: it rests on five answers Helcim has not yet given (PA-12 to PA-15, PA-18), and it leaves out referral onboarding (EH-10), online payment (EH-11) and the Card Reader checks (EH-12, about 10–20 hours).
 
-**In calendar terms:** E1 and E2 together are five and a half to twelve months of part-time work *after* their prerequisites. A sole-till pilot needs E1 to E3: roughly nine to twenty months from the day E1 starts — plus the thirty days of section 18.2. A restaurant on Helcim adds EH: one and a half to three months, plus the wait for Helcim's test account and terminal.
+**In calendar terms:** E1 and E2 together are five and a half to twelve months of part-time work *after* their prerequisites. A sole-till pilot on a hub needs E1 to E3: roughly ten to twenty months from the day E1 starts. A cloud-only one needs E1, E2 and the first four items of E3: roughly six and a half to thirteen and a half months. Each, plus the thirty days of section 18.2. A restaurant on Helcim adds EH: one and a half to three months, plus the wait for Helcim's test account and terminal.
 
-**Money, beyond hours:** the development kit, $800–$1,500 once, and $349 more if the Helcim terminal is bought and not lent; a development hub, about $290–$370 with its second disk and battery [NOT VERIFIED]; card fees on any real-card test; hosting (a Stage C decision); a restaurant's kit (section 13.3). A Square developer account, a Helcim test account and any partner agreement are accounts and terms. All need the owner's authorisation when they arise.
+**Money, beyond hours:** the development kit, $800–$1,500 once, and $349 more if the Helcim terminal is bought and not lent; a development hub, about $310–$410 with its second disk, backup storage and battery [NOT VERIFIED]; card fees on any real-card test; hosting (a Stage C decision); a restaurant's kit (section 13.3). A Square developer account, a Helcim test account and any partner agreement are accounts and terms. All need the owner's authorisation when they arise.
 
 ## 17. Risks and mitigations
 
@@ -1302,9 +1343,9 @@ Founder hours with AI assistance, in the manner of requirements §10.4, which pu
 | 5 | **A customer charged twice, or not at all** | The unknown state; one attempt per terminal; the provider's idempotency key where it has one (Square) and look-never-repeat where it has none (Helcim); the timed settling job |
 | 6 | **Failing during service as the only till** | Alongside first (M-10); sole till only after E3; monitoring; a practised outage procedure; agreed support hours (D-11) |
 | 7 | **Dependence on a payment provider**, each of which also sells a till | Two processors behind one boundary (OC); a restaurant can change processor and keep its history (section 9.6). Each provider's written confirmation that a third-party till may drive its terminal is still to be obtained (PA-3) |
-| 8 | **Printer delay or drawer delay** from the fetch model | Targets stated, and measured in E1-12 before any screen is built; remedies tried in a fixed order; a bridge only if a hard limit still fails (section 7.7) |
+| 8 | **Printer delay or drawer delay** from the fetch model. The owner's drawer goal of 500 milliseconds is unlikely to be met by a printer that asks at fixed intervals | Measured in E1-12 before any screen is built; remedies tried in a fixed order; a bridge only if an acceptance threshold still fails after them (section 7.7) |
 | 9 | **Hardware variety** | One reference kit; screens free; other models only when a paying restaurant needs one |
-| 10 | **A hub in every restaurant** becomes the founder's second job | The owner has retained the hub (OC, 2026-12-18). It is built only in E3, after a trial of its hardest rules. A restaurant that accepts the online-only risk runs in cloud mode without one. The hub is the same build, never a second product (section 7.8) |
+| 10 | **Hubs in restaurants** become the founder's second job | A hub is a supported option, not the default (OC, 2026-12-18): it is installed only where the restaurant's requirements call for one (section 8.3). It is built in E3, after a trial of its hardest rules, and is the same build, never a second product (section 7.8) |
 | 11 | **Law**: payments, sales tax, tips, receipts, surcharges, the product's own PCI position | Q-006 answered before any real payment; nothing here is legal advice |
 | 12 | **Theft by insiders** | Appended audit records; permissions in the engine; overrides; blind drawer counts; reports of voids, refunds and no-sales by person |
 | 13 | **Lost data** | Backups kept elsewhere; a restore practised and timed; no state on any device |
@@ -1320,7 +1361,7 @@ Founder hours with AI assistance, in the manner of requirements §10.4, which pu
 | 23 | **Set-up done by hand in the provider's account** — webhooks on, pairing mode on, surcharge off, one receipt not two | The founder sets up (M-11); a connection check that proves each setting with a ping and a test payment before the restaurant opens; a runbook |
 | 24 | **Provider APIs change.** Square's is versioned by date; a Helcim changelog entry reports a tip field removed from some endpoints [SNIPPET, S-21] | The version is pinned; changelogs are read at each sub-phase; the adapter suite is re-run on a real terminal before each release |
 | 25 | **Hub and cloud both write** (split-brain) | One writer per mode; no automatic failover; a rising epoch checked by devices, hub and cloud; the hub switched off by hand before a takeover; late records listed, never merged (section 8.8, drill D3) |
-| 26 | **A hub dies with unsent sales on it** | Continuous delivery while connected; two mirrored disks; a recovery mode; a gap declaration when the disk is gone. Card payments are never among the missing (section 8.8) |
+| 26 | **A hub dies with unsent sales on it** | Continuous delivery while connected; two mirrored disks; an independent encrypted backup with tested restores; a recovery mode; a gap declaration when all of those are gone. Card payments are never among the missing (section 8.8) |
 | 27 | **A printer prints and does not say so** | Jobs handed over once; unknown outcomes settled from the printer's reports, then by a rule for each action; a drawer and a receipt are never repeated by themselves (section 7.7) |
 | 28 | **A second language arrives by small steps** — a bridge, then a supervisor, then an updater | Nothing new without a failed measurement and a decision record; nothing new ever holds a business rule (section 7.8) |
 | 29 | **A battery card reader on a fixed counter** sleeps, or drops out of pairing mode during service | The reader is not the reference device until checks RD-1 to RD-7 pass (section 13.5) |
@@ -1336,7 +1377,7 @@ Two levels, because the brief's own rule is that the product is never the only w
 3. The integrity check reports zero over the simulated service of section 14, and over ten days (p) of the founder ringing test sales daily.
 4. Every E2 drill of section 8.5 has been performed on the reference kit and written up. The hardware targets of section 7.7 are met on the kit to be installed.
 5. Reconciliation with the restaurant's own processor is empty for five consecutive days (p) in test mode, on that processor's terminal. Passing on Square says nothing about Helcim, and the reverse.
-6. A restore has been performed within the agreed time.
+6. A restore has been performed within the agreed time, from the independent encrypted copy as well as the host's.
 7. Alerts reach the founder; each was triggered once on purpose.
 8. The outage procedure is printed at the till, and staff have practised it. The existing till stays switched on.
 9. Staff ring the standard orders unaided after one training session.
@@ -1350,7 +1391,7 @@ All of 18.1, and:
 
 1. Thirty consecutive service days (p) beside the existing till with: integrity check zero; reconciliation empty or every difference explained; no payment left unknown for more than 24 hours.
 2. The second internet path is installed, and failover has been tested in that building.
-3. Every drill of section 8.8 passed in that building. The hub has two mirrored disks. A spare hub is on hand, and someone on site has practised switching the old one off.
+3. The deployment chosen for this restaurant is recorded, with the outage procedure the restaurant has accepted in writing (section 8.3). **Cloud-only:** staff have run a whole service on the outage procedure and entered it afterwards. **Cloud plus a hub:** every drill of section 8.8 passed in that building; the hub has two mirrored disks and an independent encrypted backup, and a recovery from that backup has been tested; a spare hub is on hand; someone on site has practised switching the old one off.
 4. Measured availability during the restaurant's opening hours over those thirty days is at or above the level the owner sets (R: 99.9%, about 20 minutes in a month of 12-hour days).
 5. A paper fallback — a receipt book and a cash float — is kept on site and staff know where.
 6. Spare paper, and a second device that can become the till in five minutes.
@@ -1402,7 +1443,7 @@ A decision record fixes a design before it is built on. The workflow allows one 
 | Taking money from payments — a platform fee or a profit share. A business decision first (D-7), then a record | Before EH-10, or before any fee on Square |
 | Embedded payments, where the product boards the merchant | Only if the owner takes that direction (section 9.11) |
 | The printing path | E1, after the hardware trial |
-| The store hub: synchronisation, write mode, fencing and recovery (sections 8.7 and 8.8). The owner has retained the hub; the record fixes its design | E3, after the trial |
+| The store hub: synchronisation, write mode, fencing and recovery (sections 8.7 and 8.8). The owner keeps the hub as a supported deployment option; the record fixes its design, including the transactional counter (SY-3) and the independent backup | E3, after the trial |
 | Any client beyond the browser (desktop shell, native Android) | Only if a requirement forces it |
 | A hardware bridge, a message broker, or a second language such as Rust | Only by the rule of section 7.8, with the measurement that calls for it |
 
@@ -1439,10 +1480,11 @@ A decision record fixes a design before it is built on. The workflow allows one 
 | PA-17 | Whether a Square application that takes a fee needs any review by Square beyond the extra permission | Square's developer support |
 | PA-18 | Helcim: does the duplicate check decline two equal payments on one card at a terminal within five minutes? | A test on the device at EH-01 |
 | PA-19 | When EH is built: straight after E2, or when a restaurant that wants Helcim is known (R: paperwork during E2; build when a restaurant is known) | Owner |
-| PA-20 | The shortest asking interval each printer accepts; how an Epson printer behaves when its result is lost (its manual was not read); whether each model accepts jobs sent directly on the local network | The printers' manuals; then E1-12 |
+| PA-20 | The shortest asking interval each printer accepts; the exact retry behaviour of the chosen printer model and firmware when it reports a print result — the owner states that Epson's Server Direct Print manual documents such retries; whether each model accepts jobs sent directly on the local network | The printers' manuals; then E1-12, on the chosen model and firmware |
 | PA-21 | The Helcim Card Reader driven by API: tips, cancelling, sleep, mobile data and recovery | Helcim's developer support; then checks RD-1 to RD-7 |
 | PA-22 | How tills find and trust a hub on the local network, and how printers are pointed from hub to cloud in an emergency | The E3 trial; the security design |
-| PA-23 | The targets of section 7.7 and the times of section 8.8, all provisional | Owner |
+| PA-23 | The targets of section 7.7 and the times of section 8.8. The drawer's goal (500 milliseconds) and threshold (one second for 95%) are the owner's, of 2026-12-18, subject to hardware testing. The rest are provisional | Owner; E1-12 |
+| PA-24 | Where a hub's independent backup is kept: a removable encrypted drive, or a second small device on the local network | The E3 trial |
 
 ### 19.5 The owner's review of this plan (2026-12-18)
 
@@ -1488,7 +1530,42 @@ Recorded here, word for word, because the owner asked that only this document be
 3. **No time-limited permission (lease) for the hub.** It would stop a hub during a long outage, which is the moment the hub exists for.
 4. **With a hub, the hub can send to printers directly.** That is the same application in the same language, so a bridge in Rust has a narrower use than the request implies: a restaurant without a hub, or a device with no network interface.
 5. **The Card Reader is a battery device that sleeps.** Helcim says it must be awake to receive a payment. That is the first thing to test.
-6. **Cost.** These rules add about 55–95 hours, most of it in the hub. The total is now 1,245–1,950 hours.
+6. **Cost.** These rules add about 55–95 hours, most of it in the hub. The total was then 1,245–1,950 hours.
+
+### 19.6 The owner's final clarifications (2026-12-18)
+
+Recorded here, word for word, as in section 19.5.
+
+> The revised Stage E planning direction is acceptable.
+>
+> Please make the following final clarifications in docs/pos-plan.md:
+>
+> 1. Ensure gapless synchronization record numbering uses a transactional counter per origin. Standard PostgreSQL sequences cannot guarantee gapless numbering after transaction rollback.
+> 2. Keep the store hub as a supported deployment option. Support both cloud-only and cloud-plus-store-hub deployments, with the deployment choice determined by restaurant requirements and accepted outage procedures.
+> 3. Document independent encrypted backups and tested restoration procedures in addition to mirrored storage.
+> 4. Include a production performance goal of 500 milliseconds for cash drawer opening, with a provisional p95 acceptance threshold of one second, subject to physical hardware testing.
+> 5. Epson's Server Direct Print manual documents communication retries when reporting print results. Verify the exact behavior for the selected printer model and firmware during hardware trials.
+>
+> Keep the existing technology stack and Rust decision unchanged.
+>
+> Do not expand the scope further. Do not implement Stage E. Keep all current MVP development priorities unchanged.
+
+**What "acceptable" does and does not mean here.** The owner accepts the direction. This document stays a Draft that authorises nothing, and the proposed changes to approved documents (PC-1 to PC-6) are not approved by that sentence.
+
+| Clarification | Where it is made |
+|---|---|
+| 1. A transactional counter per origin; sequences cannot be gapless after a rollback | SY-3 (section 8.7); section 10.2; E3-08 |
+| 2. Two supported deployments, chosen by the restaurant's requirements and its accepted outage procedure | Section 8.3; section 1 item 8; section 15.6; section 18.2 item 3 |
+| 3. Independent encrypted backups and tested restores, beside mirrored disks | Section 8.8, "Three protections"; drill D7; section 12; E3-02, E3-15; section 18 |
+| 4. Drawer: goal 500 milliseconds; threshold one second for 95%, subject to hardware testing | Section 7.7; E1-12; PA-23 |
+| 5. Epson's retries when reporting print results, verified on the chosen model and firmware | Section 7.7; E1-12; PA-20 |
+| Stack and Rust decision unchanged | Section 7.8, unchanged in substance |
+
+**Three things these clarifications bring with them.**
+
+1. **The drawer goal is hard for a printer that asks at intervals.** If one second is the shortest interval, the average wait alone is half a second. The trial measures it first; meeting the goal will probably need a path where the server does not wait to be asked (section 7.7).
+2. **A hub's backup is never used to restart it.** It is used to recover unsent records into the cloud. A hub restarted from an older copy would issue numbers the cloud has already seen (SY-10).
+3. **Cost.** The independent backup and its tested restore add about 10–15 hours. The total is now 1,255–1,965 hours. The Epson statement is the owner's; the manual was not read for this plan.
 
 ## 20. Sources
 
@@ -1527,7 +1604,7 @@ Two kinds. **F-n** pages were opened and read on 2026-12-18. **S-n** were seen a
 | F-27 | Helcim help, Card Reader (3rd generation): about — <https://learn.helcim.com/docs/about-the-card-reader-gen-3>; set-up and pairing — <https://learn.helcim.com/docs/set-up-the-card-reader-gen-3>; accepting payments — <https://learn.helcim.com/docs/accept-payments-card-reader-gen-3>; troubleshooting — <https://learn.helcim.com/docs/troubleshoot-card-reader-gen-3> |
 | F-28 | Star Micronics, CloudPRNT Protocol Guide 2.7.0, last updated 4 December 2026: client settings — <https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/client.html>; protocol overview — <https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/protocol-guide.html>; polling time — <https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/protocol-reference/http-method-reference/server-polling-post/polling-timing.html>; server response — <https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/protocol-reference/http-method-reference/server-polling-post/json-response.html>; job confirmation — <https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/protocol-reference/http-method-reference/job-confirmation-delete/index.html> |
 
-**Not read, and so not relied on:** Epson's Server Direct Print manual; Helcim's help pages for the Smart Terminal; Square's App Marketplace requirements and its webhook-signature page; Helcim's reference pages for refund, reverse and a single transaction; anything from Finix, CardPointe or Stripe beyond search summaries.
+**Not read, and so not relied on:** Epson's Server Direct Print manual (the owner states that it documents communication retries when reporting print results; to be verified on the chosen model and firmware in E1-12); Helcim's help pages for the Smart Terminal; Square's App Marketplace requirements and its webhook-signature page; Helcim's reference pages for refund, reverse and a single transaction; anything from Finix, CardPointe or Stripe beyond search summaries.
 
 ### 20.2 Search summaries only (S)
 
@@ -1600,3 +1677,4 @@ Two kinds. **F-n** pages were opened and read on 2026-12-18. **S-n** were seen a
 | 2026-12-18 | First draft, under the owner's resolutions of Q-033 (option 1) and Q-034 (option 2) | — |
 | 2026-12-18 | The owner's payment-processor decisions: Square, then Helcim. Section 9 rewritten from both providers' official documentation; a provider boundary with declared capabilities; provider accounts, onboarding, credentials and change of processor; requirements PY-1 to PY-14; sub-phase EH; card-terminal compatibility (13.4); the processor-change drill (18.3); risks 17 to 24; PC-6; open points PA-12 to PA-19; sources split into read (F) and search summaries (S). Estimates rise from 1,040–1,610 to 1,190–1,855 hours. Replaces the first draft's "one real provider and one simulated" | — |
 | 2026-12-18 | The owner's review (section 19.5). Retained: the stack, the browser till, network printers and the store hub. Rust kept as an option under a stated rule. Added: synchronisation rules SY-1 to SY-14 (8.7); write mode, epoch, fencing, failover, failback and hub replacement — rules HB-1 to HB-6, drills D1 to D6 (8.8); hardware targets, lost confirmations and the order of remedies (7.7); the rule for anything new (7.8); the Helcim Card Reader and checks RD-1 to RD-7 (13.5); backlog E3-13 to E3-16 and EH-12; integrity rules 13 to 16; risks 25 to 29; open points PA-20 to PA-23. The hub is no longer "decided at E3": its items are Must. Estimates rise from 1,190–1,855 to 1,245–1,950 hours | — |
+| 2026-12-18 | The owner's final clarifications (section 19.6): the transactional counter per origin made explicit (SY-3); cloud-only and cloud-plus-hub as two supported deployments, chosen for each restaurant (8.3); independent encrypted backups and tested restores beside mirrored disks, with drill D7 (8.8, 12); the cash drawer goal of 500 milliseconds and threshold of one second for 95% (7.7); Epson's retry behaviour to be verified on the chosen model and firmware (7.7, E1-12). Stack and Rust decision unchanged. Estimates rise from 1,245–1,950 to 1,255–1,965 hours | — |
