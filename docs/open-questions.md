@@ -32,6 +32,8 @@ Only the product owner resolves an entry. Resolved entries stay in the log.
 | Q-030 | 2026-12-14 | Question | How the owner's authorisation for remote actions is given during a task, and who merges a pull request. | The first push of TASK-001 — not its local implementation. | Main session |
 | Q-031 | 2026-12-14 | Assumption | Three assumptions and three questions in the foundations task files (TA-1 to TA-3; the meaning of "security checks" in CI; where Playwright first appears; whether Codex runs on the owner's Mac). | TASK-002 (TA-1) and TASK-004 (TA-2, TA-3) becoming `Ready`. TASK-001 is not blocked. | Main session |
 | Q-032 | 2026-12-14 | Question | Repository visibility and configuration before any further push: the owner prefers a private repository; planning documents have been public since 2026-12-13. | Every push, pull request and remote CI run. Local implementation of TASK-001 is not blocked. | Main session |
+| Q-033 | 2026-12-18 | Conflict | The owner's direction of 2026-12-18 — a native POS as the next major phase, inside a twelve-module restaurant management platform — against the approved brief: its exclusions (replacing the POS, delivery, dine-in and table management, QR ordering, loyalty and marketing), its pickup-only vision, the rule that production investment follows customer evidence, and the present order model and decision records. | Every change to an approved document on account of the POS; all POS requirements and design. Does not block Stage A. | Main session |
+| Q-034 | 2026-12-18 | Conflict | The owner's request for POS architecture, schema, API, decision-record and backlog documents now, against the workflow's stage order and the resolution of Q-001 (design and roadmap follow approved requirements). Three ways to proceed; one Draft planning document is recommended. | Which POS documents are written, in what order and with what standing. Does not block Stage A. | Main session |
 
 ## Resolved
 
@@ -1755,3 +1757,90 @@ remote run: confirm no payment method is on file or set a zero Actions budget, a
 default workflow permissions to read-only.
 
 **Resolution:** partly resolved by the owner, 2026-12-14. Settled: the owner changes visibility and every GitHub setting personally; branch protection rests on the development workflow until the plan supports native enforcement; billing controls and read-only workflow permissions are verified before any remote CI run; no push is authorised. **Visibility resolved by the owner, 2026-12-14: the repository stays public for now**, superseding the earlier preference for private — GitHub Free, standard runners, native branch protection. Branch protection approved in principle: pull requests required for `main`; the `checks` status required once CI is operational; branches up to date; zero required approving reviews; no force push or deletion; the owner merges by hand. Applying it is a repository setting and needs the owner's separate approval.
+
+### Q-033: A native POS as the next major phase — against the approved brief
+
+- **Kind:** Conflict
+- **Raised:** 2026-12-18 by the main session
+- **Blocks:** every change to an approved document on account of the POS, and all POS requirements and design. **Does not block Stage A:** TASK-003, TASK-004 and the first slice continue unchanged.
+
+**Statement A** — the owner, 2026-12-18 ([discovery-notes.md](discovery-notes.md) §2, "Owner's direction — a native POS")
+> I would like to expand our existing restaurant automation platform by adding our own native Restaurant Point of Sale (POS) system in the next development phase. … Add the POS system as the next major phase after the current MVP.
+
+**Statement B** — approved documents. Each row cannot stand beside the request as written.
+
+| # | Approved text | Where | What the request asks for |
+|---|---|---|---|
+| 1 | "Replacing the restaurant's POS, or its sales and tax reporting — The product adds an ordering route; it is not a till." (R) | Brief §10 | A native POS; tax, sales and cash reports |
+| 2 | "Delivery, QR-code ordering and dine-in table management remain excluded (OC)." | Brief §2, §10 | Dine-in and delivery orders; table management; QR-code and table-level QR ordering |
+| 3 | "Marketing, loyalty, coupons, gift cards, catering and multi-day advance orders, native mobile apps — None is needed to prove the value proposition." (R) | Brief §10 | Loyalty and rewards; marketing automation; coupons; a native Android application as a candidate |
+| 4 | "An AI-powered ordering platform through which a restaurant receives and manages **pickup** orders"; "with no POS integration to buy or wait for"; G-3 "without POS integration" | Brief §2, §5 | "A comprehensive AI-powered restaurant management platform" |
+| 5 | "Commercial production investment must be supported by customer evidence."; "Nothing is CUSTOMER-VALIDATED."; Stages C and D are decided on "Customer evidence" | Brief §1, §5, §6 | A POS phase placed on the roadmap before any restaurant has been interviewed |
+| 6 | M-10: "the product is never the only way to order" (R) | Brief §6c | A till is, by its nature, the only way the restaurant takes money while it is in use |
+| 7 | "about 15–20 hours a week and $150–$300 a month"; G-5: support ≤ 1 founder hour per restaurant per month; G-9: setting up one restaurant ≤ 8 founder hours | Brief §5 | Printers, cash drawers, card readers and tablets to install and support on site; test hardware is a paid commitment |
+| 8 | An order's lines, prices, tax and total "never change afterwards" (BR-032); D-14: "Defer editing confirmed order contents"; one cart "becomes at most one" order | Requirements BR-032; brief §16; data model §3 | Hold, retrieve and modify orders; open tabs; split checks; items sent to the kitchen before the bill is closed |
+| 9 | "the engine is the only code that reads or writes the database"; "nothing else: no separate front-end server, queue, cache, background worker or relay" | Architecture §2 (ADR-0002); ADR-0006 | SQLite on devices, synchronisation, a hardware bridge or a local server — each a new running part, or a second place where order rules run |
+| 10 | D-1 (whose payment account takes the money) is undecided; Q-006 (card-payment compliance, who is the merchant, refunds, sales tax) is open | Brief §16; Q-006 | Card-present payments, refunds, tips, reconciliation |
+
+**Why they conflict / what is unknown.**
+
+- **Rows 1–4 are scope.** The owner set or approved them and may change them. What is needed is the changed wording, approved with its impact in view (workflow, "Changing an approved requirement"). The eleven-part vision in brief §2 would become the twelve-module vision of the request.
+- **Rows 5–7 are rules about when the business invests and what it promises a restaurant.** The request does not say whether they still hold for the POS. They are business decisions and are not made by default.
+- **Rows 8–10 are design facts.** They do not stop the POS; they mean it cannot be "another channel" on the present order model without new decision records, and that payments wait on a legal answer already logged.
+- **"The current MVP" has two possible meanings.** The documents call Stage A a prototype ("The prototype is not the MVP") and Stage C the commercial MVP. What is being built today is Stage A.
+- **The sub-phase names collide.** "Phase A" to "Phase E" would sit beside Stages A to D and milestones A0 to A5.
+
+**What the main session challenges** (RECOMMENDATION unless marked; the owner asked for a critical evaluation).
+
+1. **Size against evidence.** Stage A — a prototype with no payments, hardware, sign-in or offline mode — is estimated at 205–325 founder hours (requirements §10.4). The POS list contains each of those four and much more. A first rough ESTIMATE is several times Stage A: years, not months, at 15–20 hours a week. It is the largest investment the product could make, and no rung of the evidence ladder (brief §11) has been reached.
+2. **The real argument for it is already in the brief.** Risk 3: "A separate dashboard outside the POS was rated the likeliest reason a restaurant abandons the product." A native POS removes that risk; so does integration with the POS a restaurant already has (F-6), at far lower cost for restaurants that will not change tills. Which one a restaurant wants is a customer question. Brief §17 already lists "which POS each runs" among the things only restaurants can answer.
+3. **Square Terminal as the reader ties each restaurant to a Square account.** Square sells its own restaurant POS and already offers its sellers conversational and voice ordering (notes §19e). The native POS must therefore win on something Square's does not do. What that is has not been tested (ASSUMPTION).
+4. **"Offline-first", "a browser application" and "no duplicated business logic" pull against each other.** The ordering rules run in one Python engine on a server (ADR-0002; goal G-2). A till that keeps working with no internet needs those rules inside the restaurant: either a small local server running the same engine, or a second copy of the rules on the device, which G-2 forbids. This is the most expensive single item in the request and should be evaluated before it is promised. A simpler first step: an online counter till with a narrow, defined behaviour when the connection drops.
+5. **"Hardware-independent" is a test matrix one person cannot hold.** Windows, Android, iPad, USB, Bluetooth, Ethernet and Wi-Fi at once multiply every printer and drawer test. Recommend one reference kit first, others when a paying restaurant needs them.
+6. **Not needed, or not yet.** An event-driven style with its own infrastructure (ADR-0010 deliberately has none; a database table of pending work is enough if a need appears). A payment abstraction built for providers that are not yet integrated: design the boundary, implement one. Sub-phase E (inventory, ingredients, purchase orders, suppliers, food costing) is a second product. Kiosks, Bluetooth printers and automatic device discovery can wait for a customer who asks.
+7. **Missing from the list.** Menu management screens for the restaurant (today the founder loads the menu from a terminal). Sales-tax and tip reporting duties, which are legal questions like Q-006. A written fallback for when the till is down. A training mode. Export to the restaurant's accountant. Gift cards and store credit (excluded today). The on-site installation and support model. "Shift" is used for two different things — a cash drawer session and an employee's working hours — and they need separate names.
+8. **What the MVP should change now: probably very little.** The foundations already fit: one engine behind thin adapters, every record owned by a restaurant, whole cents, status history that is only added to, and NFR-032's rule that later capabilities are "not designed out, and nothing is built for them". The owner's own boundary of 2026-12-12 still applies: "Do not add new infrastructure or production capabilities merely to accommodate hypothetical future requirements." The likely form is a short list of design sentences, and a decision record only where a later change would be costly once real data exists. The list needs High-effort analysis and is not written yet.
+
+**Impact if left unresolved:** the brief and the request describe two different companies. Any POS document written now would rest on a scope the approved brief excludes.
+
+**Options:**
+
+1. **Stage E, planned now, built on evidence.** Add "Stage E — Native POS" to the brief after Stage C, with sub-phases E1 to E5 in place of "Phase A" to "Phase E". Lift exclusions 1–3 for Stage E only. Stages A to C keep their scope word for word. Row 5's rule stays: the POS is planned now and built only when the evidence the brief already asks for supports it, at a decision point the owner names. F-6 stays beside it as the cheaper route for restaurants that keep their till.
+2. **Committed next.** The POS follows Stage A directly and is not gated on customer evidence. Row 5's rule is changed for it, and Stage C's first live restaurant may be a POS installation.
+3. **Integration first.** The POS stays out of scope for now; F-6 is brought forward and the native POS is revisited after the first pilots.
+
+**Recommendation:** 1. It records the owner's vision in full, costs only documentation now, protects Stage A, and leaves the largest spending decision where the brief already puts every such decision: after restaurants have been asked.
+
+**Resolution:** —
+
+### Q-034: POS architecture, schema, APIs and backlog requested before POS requirements exist
+
+- **Kind:** Conflict
+- **Raised:** 2026-12-18 by the main session
+- **Blocks:** the POS documentation itself: which documents are written, in what order, and with what standing.
+
+**Statement A** — the owner, 2026-12-18 ([discovery-notes.md](discovery-notes.md) §2)
+> Review and update all relevant existing project documents, including: … System architecture · Database schema and ER diagrams · API specifications · … · Development backlog · Architecture decision records … Do not simply provide recommendations in the chat. Make the actual documentation changes.
+
+**Statement B** — `docs/workflow.md`, Stages (Approved); and the owner's resolution of Q-001, 2026-12-12
+> technical design and implementation for a capability do not begin until its product requirements are approved
+
+> The implementation roadmap is deferred until the relevant product requirements and technical architecture are approved. The approved workflow is unchanged.
+
+Also `docs/workflow.md`, Principles: "Code and specification that no requirement asks for is scope creep"; and Document status: a change in meaning to an approved document needs the owner's approval of that change.
+
+**Why they conflict / what is unknown.** No POS requirement exists, and the brief excludes a POS (Q-033). Writing a POS schema, API contract, decision records and task backlog into the approved documents now would be design ahead of requirements — the case Q-001 settled. It would also leave Codex reading approved specifications that describe a product nobody has agreed to build yet. Against that, the owner wants more than chat advice, and three of the fifteen deliverables are useful only now: the gap analysis, what to change during the MVP, and what can wait.
+
+**Impact if left unresolved:** either nothing is written, or a large set of unapproved specifications is written once and goes stale before the POS starts.
+
+**Options:**
+
+1. **Workflow order.** The brief change first; then POS requirements; then design; then tasks. Each approved before the next begins. Slowest; no exception needed.
+2. **One planning document, as with the voice experiment.** The brief change is drafted for the owner's approval (Q-033). Beside it, one Draft document — `docs/pos-plan.md`, "authorises nothing" like `voice-feasibility-plan.md` — carries all fifteen deliverables at planning depth: gap analysis, what is reused, what to change now and what can wait, candidate entities, APIs and state machines as outlines, the client and hardware comparison with researched prices, the offline and payment strategies, sub-phases with a prioritised backlog and exit criteria, estimates, risks, and readiness criteria for a first installation. Approved documents receive only a one-line pointer to it, plus any change the "change now" analysis justifies — each such change as a proposed decision record put to the owner. Detailed requirements, specifications and task files are written per sub-phase, in workflow order, when that sub-phase is taken up. The owner grants this explicitly, as an exception to the stage order for planning purposes.
+3. **Everything now.** Every listed document is edited and new specifications are created for the whole POS. Needs the owner to set aside the stage order and Q-001 for the POS, and makes the approved documents describe unbuilt, unvalidated scope.
+
+**Recommendation:** 2. It gives the owner every deliverable in a form that can be read, challenged and approved as one thing, keeps Stage A's documents clean for Codex, and defers only detail that would be rewritten anyway.
+
+**Also needed from the owner before drafting:** the plan's design sections (offline synchronisation, payments, schema, security) are High-effort work under the owner's effort rule; and the documents belong to the specialist roles in `CLAUDE.md`, which may be used only with the owner's authorisation.
+
+**Resolution:** —

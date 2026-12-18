@@ -2,7 +2,7 @@
 
 | Field | Value | Set by |
 |---|---|---|
-| **Status** | In Review | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
+| **Status** | Reviewed (2026-12-15; confirmed 2026-12-18 after the merge — `reviews/TASK-002-code-review-r4.md`) | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
 | **Slice** | A0 — Foundations | Claude |
 | **Requirements** | No `REQ` — foundations work implements no functional requirement (`tasks/PLAN-A0-foundations.md` section 4). NFR-012 (in part: a failed transaction leaves nothing behind), NFR-033 (in part: the database is reachable from the Mac only). Every other criterion traces to ADR-0004, ADR-0005, ADR-0013, the workflow's automated quality checks, an approved document section, or the owner's decision F-1 of 2026-12-14 | Claude |
 | **Architecture documents** | docs/architecture.md §2, §8.1 (rules 1–4), §8.2 (items 1, 5, 6), §8.3 (process-to-role map; secrets), §8.4, §8.5; docs/data-model.md §6.11, §6.12, §9.1, §9.2, §9.5, §9.6, §10.4 (D-3), §10.5; docs/security.md §3, §4, §10 (L-2, L-3), §12, §17, §18 (ST-3, ST-4, ST-13, ST-14, ST-15); ADR-0004, ADR-0005, ADR-0013 | Claude |
@@ -332,6 +332,7 @@ the implementation notes.
   `reviews/` and `tasks/`. Code review round 3 approves at `7a7b744`; by the owner's
   decision of 2026-12-15 it stands as the delta round for the QA review and both
   focused reviews.
+- **After the merge (2026-12-18):** Codex's pre-`Done` check listed `HANDOFF.md`, a status document outside the three listed directories, and set the task back to `In Review`. Round 4 confirms that file is the only one and holds one status line; the verdict stands and Codex may record `Done`. Post-merge run 49646368138 on `main` at `3f1c621` succeeded.
 - **Left with the owner, outside this task:** Docker Desktop's default port binding is
   still the wildcard address (VO-10). The project's own ports are bound to `127.0.0.1`
   explicitly.

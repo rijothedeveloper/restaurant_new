@@ -3022,6 +3022,414 @@ Asked "Do you approve the six specification changes above as recommended, for me
 ("Specification changes after the first reviews"). Not covered: C-7, which was not one
 of the six.
 
+### Owner asks for a second focused re-review of TASK-002 (2026-12-15)
+
+The owner sent the same re-review request as on 2026-12-14 ("Codex has completed the
+requested corrections. Perform a focused re-review of the current task. …"), quoted in
+full above. Result: `reviews/TASK-002-code-review-r3.md`.
+
+### Owner authorises pushing the TASK-002 branch (2026-12-15)
+
+Asked "Do you approve C-7, authorise pushing the task branch, and accept my check in
+place of the three subagent rounds?", and after two clarifying questions, the owner
+answered:
+
+> ok push to github
+
+**How this is classified.** OWNER-CONFIRMED: pushing
+`task/TASK-002-database-roles-and-migration-pipeline`, which under Q-030 covers later
+pushes to that branch until the task is complete. Not covered: opening a pull request,
+C-7, and whether the main-session round stands as the delta for the QA and focused
+reviews — none of these was answered.
+
+### Owner approves C-7, accepts the round 3 delta, authorises the pull request (2026-12-15)
+
+> approve c-7, round 3 check stands in place of the three subagent delta rounds create pr and verify github actions run
+
+**How this is classified.** OWNER-CONFIRMED: change C-7 in TASK-002;
+`reviews/TASK-002-code-review-r3.md` stands as the delta round for the QA review and
+both focused reviews at `7a7b744`; opening one pull request from the TASK-002 branch
+into `main`. Not covered: merging, which the owner does by hand.
+
+### Owner's direction — a native POS as the next major phase (2026-12-18)
+
+Sent after pull request 4 (TASK-002) was merged. Verbatim:
+
+> I would like to expand our existing restaurant automation platform by adding our own native Restaurant Point of Sale (POS) system in the next development phase.
+>
+> You already have the project context, architecture, functional requirements, technical documentation and implementation roadmap.
+>
+> Review all existing documentation and update it to accommodate this new product direction.
+>
+> IMPORTANT:
+> - Do not interrupt or change the current MVP implementation.
+> - Add the POS system as the next major phase after the current MVP.
+> - Identify any foundational architectural changes we should make now to avoid expensive refactoring later.
+> - Reuse existing components wherever possible.
+> - Maintain the existing technology stack unless there is a strong technical justification for changing it.
+> - Update the documentation only. Do not start implementing the POS yet.
+>
+> ## 1. Product Vision
+>
+> Our long-term goal is to provide a comprehensive AI-powered restaurant management platform that includes:
+>
+> - Native restaurant POS
+> - AI phone ordering
+> - Website ordering
+> - SMS and WhatsApp ordering
+> - Kitchen Display System (KDS)
+> - Payment processing integration
+> - Customer relationship management
+> - Loyalty and rewards
+> - Digital marketing automation
+> - Restaurant analytics
+> - Self-service kiosks
+> - QR code ordering
+>
+> Restaurants should be able to use our platform in three ways:
+>
+> 1. Standalone AI ordering and automation alongside their existing POS.
+> 2. Integration with supported third-party POS systems.
+> 3. Our complete native POS and restaurant management platform.
+>
+> Each module should be independently configurable and commercially available through subscription plans.
+>
+> ## 2. Native POS Functional Requirements
+>
+> Include the following capabilities in the roadmap.
+>
+> ### Order Management
+> - Touchscreen-optimized cashier interface
+> - Dine-in, takeaway, pickup and delivery orders
+> - Menu categories, modifiers, variations and combinations
+> - Special preparation instructions
+> - Hold, retrieve and modify orders
+> - Order cancellation and voids
+> - Discounts, coupons, taxes, tips and service charges
+> - Scheduled orders
+> - Real-time item availability
+> - Order history and reordering
+> - Customer identification through phone number
+> - Unified management of orders from every channel
+>
+> ### Payment Management
+> - Cash payments and change calculation
+> - Card-present payments
+> - Contactless payments
+> - Apple Pay and Google Pay
+> - Online payments
+> - Pay at pickup
+> - Split payments and split bills
+> - Partial and full refunds
+> - Payment reconciliation
+> - Tips and gratuities
+> - Payment failure recovery
+> - Duplicate payment prevention
+> - Digital and printed receipts
+>
+> Use Square Terminal as the initial payment integration candidate.
+>
+> Design a payment provider abstraction that allows us to support additional providers such as Stripe Terminal and others in the future.
+>
+> Our platform should own the POS software and order lifecycle while certified payment providers handle sensitive card information.
+>
+> ### Cash Register Management
+> - Opening and closing shifts
+> - Opening cash balance
+> - Cash drawer operations
+> - Cash-in and cash-out transactions
+> - Expected versus actual cash balance
+> - Cash discrepancies
+> - End-of-day reconciliation
+> - Shift and employee sales reports
+> - Manager approval for sensitive operations
+>
+> ### Table Management
+> - Restaurant floor layout
+> - Table availability
+> - Table assignment
+> - Open tabs
+> - Transfer and merge tables
+> - Split checks
+> - Multiple orders per table
+> - Table-level QR ordering
+>
+> ### Kitchen Management
+> - Integrate with our existing or planned KDS
+> - Real-time kitchen tickets
+> - Kitchen station routing
+> - Order preparation timers
+> - Order prioritization
+> - Item-level preparation status
+> - Kitchen ticket printing
+> - Order recall and reprinting
+> - Preparation time analytics
+> - Synchronization across multiple kitchen displays
+>
+> ### Employee Management
+> - Employee PIN login
+> - Role-based access control
+> - Cashier, server, kitchen staff, manager and owner roles
+> - Shift management
+> - Manager overrides
+> - Employee activity tracking
+> - Audit logs
+>
+> ### Reporting and Analytics
+> - Real-time sales dashboard
+> - Daily, weekly and monthly reports
+> - Sales by channel
+> - Sales by payment method
+> - Item-level profitability where cost data is available
+> - Best-selling items
+> - Hourly sales trends
+> - Refund and cancellation reports
+> - Tax reports
+> - Employee performance
+> - Cash reconciliation reports
+> - Customer purchasing patterns
+>
+> ## 3. Hardware Strategy
+>
+> We do not intend to manufacture proprietary hardware initially.
+>
+> Design a hardware-independent POS platform supporting commercially available equipment.
+>
+> Evaluate the following:
+>
+> - Windows touchscreen POS terminals
+> - Mini PCs with touchscreen monitors
+> - Android tablets
+> - Apple iPads
+> - Customer-facing secondary displays
+> - Square Terminal
+> - Epson thermal receipt printers
+> - ESC/POS-compatible printers
+> - Kitchen impact printers
+> - Printer-driven cash drawers
+> - Barcode scanners
+> - Kitchen display devices
+> - Self-service kiosks
+>
+> Design a hardware integration layer supporting, where applicable:
+>
+> - USB
+> - Ethernet
+> - Bluetooth
+> - Wi-Fi
+> - Local network device discovery
+> - Printer status monitoring
+> - Print queues and retry mechanisms
+> - Cash drawer commands
+> - Device registration and pairing
+> - Remote device health monitoring
+> - Hardware configuration per restaurant location
+>
+> Evaluate whether we should use:
+>
+> - Browser-based PWA
+> - Tauri with Rust
+> - Native Android application
+> - Local hardware bridge service
+> - Local restaurant server
+>
+> Compare these approaches and recommend the simplest reliable architecture for our requirements.
+>
+> Do not introduce unnecessary technologies.
+>
+> ## 4. Offline-First Architecture
+>
+> Restaurant operations must continue during internet outages.
+>
+> Design an offline-capable architecture covering:
+>
+> - Local menu storage
+> - Local order creation
+> - Cash transactions
+> - Local receipt printing
+> - Kitchen communication over LAN
+> - Local device synchronization
+> - Persistent transaction queues
+> - Automatic synchronization when connectivity returns
+> - Conflict resolution
+> - Duplicate order prevention
+> - Idempotent operations
+> - Device restart and crash recovery
+> - Cloud and local database reconciliation
+> - Internet connectivity monitoring
+>
+> Evaluate SQLite for local persistence.
+>
+> Clearly distinguish between offline restaurant operations and offline card payments, which depend on payment provider capabilities.
+>
+> Consider failure scenarios including internet outages, cloud outages, printer failures, payment timeouts, device crashes and power failures.
+>
+> ## 5. Unified Architecture
+>
+> The native POS must become another ordering channel within our existing architecture.
+>
+> All channels should share the same underlying business logic for:
+>
+> - Menu management
+> - Pricing
+> - Modifiers
+> - Taxes
+> - Discounts
+> - Item availability
+> - Order lifecycle
+> - Customer management
+> - Payment tracking
+> - Kitchen routing
+> - Loyalty
+> - Reporting
+>
+> Avoid duplicating business logic between the POS, AI agents, website ordering and other channels.
+>
+> Design for multi-tenant and multi-location support while keeping initial deployment simple.
+>
+> Consider future support for multiple registers, multiple kitchen stations and multiple devices operating simultaneously within a restaurant.
+>
+> ## 6. Security and Reliability
+>
+> Include requirements for:
+>
+> - Tenant isolation
+> - Device authentication
+> - Employee authentication
+> - Role-based permissions
+> - Payment security and PCI DSS scope
+> - Encrypted local storage
+> - Secure credential management
+> - Financial transaction audit trails
+> - Idempotency
+> - Backup and disaster recovery
+> - Monitoring and alerting
+> - Remote application updates
+> - Backward-compatible database migrations
+>
+> ## 7. Development Phases
+>
+> Break the POS initiative into manageable sub-phases.
+>
+> Phase A — POS Foundation
+> - Required architectural preparation
+> - Shared business logic
+> - Device management
+> - Payment provider abstraction
+>
+> Phase B — Counter Service POS
+> - Touchscreen ordering
+> - Cash and card payments
+> - Receipt printing
+> - Cash drawer
+> - Basic reporting
+> - KDS integration
+> - Shift reconciliation
+>
+> Phase C — Reliability and Offline Operations
+> - Local persistence
+> - Offline ordering
+> - LAN communication
+> - Synchronization
+> - Failure recovery
+> - Hardware monitoring
+>
+> Phase D — Full-Service Restaurant POS
+> - Table management
+> - Split checks
+> - Advanced employee management
+> - Multiple registers
+> - Multiple kitchen stations
+>
+> Phase E — Advanced Restaurant Management
+> - Inventory management
+> - Ingredient-level tracking
+> - Purchase orders
+> - Supplier management
+> - Food costing
+> - Advanced analytics
+> - Self-service kiosks
+> - Multi-location management
+>
+> Adjust these sub-phases based on technical dependencies and the existing roadmap. Include minimum reliability requirements before any production pilot.
+>
+> ## 8. Documentation Updates
+>
+> Review and update all relevant existing project documents, including:
+>
+> - Product vision
+> - Business requirements
+> - Functional requirements
+> - Non-functional requirements
+> - System architecture
+> - Database schema and ER diagrams
+> - API specifications
+> - Event-driven workflows
+> - Order and payment state machines
+> - Infrastructure and deployment architecture
+> - Security architecture
+> - Hardware integration architecture
+> - Offline synchronization design
+> - Testing strategy
+> - Implementation roadmap
+> - Development backlog
+> - Architecture decision records
+> - Project handover documentation
+>
+> Create additional documents where necessary and maintain consistency across all existing documents.
+>
+> Use Mermaid diagrams where appropriate.
+>
+> ## 9. Expected Deliverables
+>
+> After reviewing the existing project, provide:
+>
+> 1. A gap analysis between our current architecture and the proposed POS requirements.
+> 2. A list of existing components that can be reused.
+> 3. Architectural changes recommended during the current MVP development.
+> 4. Changes that can safely wait until the POS phase.
+> 5. Updated functional and technical documentation.
+> 6. Proposed database entities and schema changes.
+> 7. Proposed APIs and event contracts.
+> 8. Recommended hardware configurations with estimated costs.
+> 9. Offline architecture and synchronization strategy.
+> 10. Payment integration strategy.
+> 11. A detailed, prioritized implementation backlog with acceptance criteria.
+> 12. Realistic development estimates for a solo developer using AI-assisted development.
+> 13. Technical risks and mitigation strategies.
+> 14. Production readiness criteria for the first restaurant installation.
+> 15. A summary of all documents created or modified.
+>
+> ## 10. Important Engineering Principles
+>
+> - Preserve the current MVP scope and implementation progress.
+> - Prefer a modular monolith initially where appropriate.
+> - Avoid premature microservices.
+> - Avoid unnecessary infrastructure complexity.
+> - Avoid rewriting existing working components.
+> - Minimize recurring infrastructure and hardware costs.
+> - Avoid vendor lock-in where practical.
+> - Prioritize financial correctness and operational reliability.
+> - Design for incremental implementation and deployment.
+> - Keep future expansion possible without overengineering the current product.
+>
+> Critically evaluate my proposed requirements. Identify missing features, incorrect assumptions, unnecessary complexity and better alternatives.
+>
+> Do not blindly accept every suggestion.
+>
+> First inspect the existing architecture, documentation and available source code. Then update the project documentation directly, preserving existing decisions unless a change is justified.
+>
+> Do not simply provide recommendations in the chat. Make the actual documentation changes and provide a summary of the changes.
+>
+> Do not implement POS application code at this stage.
+
+**How this is classified.**
+
+- OWNER-CONFIRMED: the long-term vision as the owner states it — the twelve modules and the three ways a restaurant may use the platform; that the current work is not to be interrupted or changed; that this request is for documentation only and no POS code is to be written; Square Terminal as the first payment *candidate*; no proprietary hardware.
+- ASSUMPTION (the owner's, untested): that restaurants want a POS from this product; that modules can be sold separately by subscription; every capability list in sections 2 to 6 of the message. No restaurant has been asked (brief §1: "Nothing is CUSTOMER-VALIDATED").
+- Not a decision yet: where the POS sits among Stages A to D and whether the rule that production investment follows customer evidence applies to it; the sub-phase contents, which the owner asked to have adjusted; the client, hardware, offline and payment designs, which the owner asked to have evaluated.
+- The request conflicts with the approved brief and with the workflow's stage order: Q-033 and Q-034 in [open-questions.md](open-questions.md). No approved document was changed on account of it.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing
@@ -5085,32 +5493,3 @@ cannot rank two services that differ by a few points, and it cannot show that G-
 **What it leaves untouched.** Real callers; a restaurant's own line; real kitchen noise;
 the real share of non-order calls; several calls at once; Q-003. A good result is not
 demand evidence and is on no rung of the ladder.
-
-### Owner asks for a second focused re-review of TASK-002 (2026-12-15)
-
-The owner sent the same re-review request as on 2026-12-14 ("Codex has completed the
-requested corrections. Perform a focused re-review of the current task. …"), quoted in
-full above. Result: `reviews/TASK-002-code-review-r3.md`.
-
-### Owner authorises pushing the TASK-002 branch (2026-12-15)
-
-Asked "Do you approve C-7, authorise pushing the task branch, and accept my check in
-place of the three subagent rounds?", and after two clarifying questions, the owner
-answered:
-
-> ok push to github
-
-**How this is classified.** OWNER-CONFIRMED: pushing
-`task/TASK-002-database-roles-and-migration-pipeline`, which under Q-030 covers later
-pushes to that branch until the task is complete. Not covered: opening a pull request,
-C-7, and whether the main-session round stands as the delta for the QA and focused
-reviews — none of these was answered.
-
-### Owner approves C-7, accepts the round 3 delta, authorises the pull request (2026-12-15)
-
-> approve c-7, round 3 check stands in place of the three subagent delta rounds create pr and verify github actions run
-
-**How this is classified.** OWNER-CONFIRMED: change C-7 in TASK-002;
-`reviews/TASK-002-code-review-r3.md` stands as the delta round for the QA review and
-both focused reviews at `7a7b744`; opening one pull request from the TASK-002 branch
-into `main`. Not covered: merging, which the owner does by hand.
