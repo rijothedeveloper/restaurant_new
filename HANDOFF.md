@@ -13,7 +13,7 @@ them. Where it differs from a document under `docs/`, the document decides.
 - **Accepted decisions:** ADR-0001 to ADR-0013 in `docs/decisions/` (index in its
   `README.md`). Each accepted record ends with an "Acceptance" section holding the
   owner's directions — read it with the record.
-- **Draft, not authoritative:** `docs/voice-feasibility-plan.md`; `docs/pos-plan.md` (a plan for a native POS as a later stage — it authorises nothing and changes nothing in Stage A); none of the foundations documents.
+- **Draft, not authoritative:** `docs/voice-feasibility-plan.md`; `docs/pos-plan.md` (a plan for a native POS as a later stage — it authorises nothing and changes nothing in Stage A); `docs/pos-implementation-backlog.md` (that plan broken into task-sized entries — not `tasks/` files, none `Ready`, nothing for Codex to implement); none of the foundations documents.
 - **Not written yet:** `docs/ai-design.md`, any task.
 - The repository has one remote, `origin` on GitHub, added and first pushed at the owner's
   instruction on 2026-12-13. Each later push still needs the owner's instruction.

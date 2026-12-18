@@ -3532,6 +3532,42 @@ decision records is handled as Q-034 was resolved the same day: in the Draft
 [pos-plan.md](pos-plan.md), with changes to approved documents proposed there for the
 owner's approval.
 
+### Owner asks for a task-level POS backlog (2026-12-18)
+
+Two earlier messages of the same day — the owner's review of the Stage E plan and the
+owner's final clarifications — are recorded word for word in
+[pos-plan.md](pos-plan.md) sections 19.5 and 19.6, because each asked that only that
+document be updated. This message followed them:
+
+> Using the latest `docs/pos-plan.md`, create a detailed implementation backlog in
+> `docs/pos-implementation-backlog.md`.
+> Break each phase into small, independently implementable tasks suitable for Codex.
+> Every task must include:
+>
+> * Unique task ID
+> * Objective and scope
+> * Dependencies
+> * Expected files and modules affected
+> * Database and API changes
+> * Acceptance criteria
+> * Required automated tests
+> * Failure scenarios and edge cases
+> * Estimated implementation hours
+> * Definition of done
+>
+> Preserve all existing architectural decisions. Identify unresolved decisions
+> separately. Do not introduce unnecessary scope or duplicate existing functionality.
+> Do not implement anything yet. Commit documentation changes locally only. Do not push.
+
+**How this is classified.** A request for a second Draft planning document. It is not an
+approval of the plan, of any proposed change to an approved document, or of any task:
+the workflow lets Codex implement only `Ready` tasks in `tasks/`, and none is created.
+The backlog's entries carry their own identifiers (`PB-…`), not `TASK-###` numbers.
+Handled as Q-034 was resolved: a Draft that authorises nothing, with unresolved
+decisions listed apart in its section 11. Two points were identified while writing it and
+are put to the owner there, not decided: when the store-hub part is built (UD-12), and
+two additions that would sit beside ADR-0011 (DR-12).
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing
