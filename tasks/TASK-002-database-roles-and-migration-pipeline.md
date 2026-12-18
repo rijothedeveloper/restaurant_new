@@ -2,7 +2,7 @@
 
 | Field | Value | Set by |
 |---|---|---|
-| **Status** | Reviewed (2026-12-15; confirmed 2026-12-18 after the merge — `reviews/TASK-002-code-review-r4.md`) | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
+| **Status** | Done | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
 | **Slice** | A0 — Foundations | Claude |
 | **Requirements** | No `REQ` — foundations work implements no functional requirement (`tasks/PLAN-A0-foundations.md` section 4). NFR-012 (in part: a failed transaction leaves nothing behind), NFR-033 (in part: the database is reachable from the Mac only). Every other criterion traces to ADR-0004, ADR-0005, ADR-0013, the workflow's automated quality checks, an approved document section, or the owner's decision F-1 of 2026-12-14 | Claude |
 | **Architecture documents** | docs/architecture.md §2, §8.1 (rules 1–4), §8.2 (items 1, 5, 6), §8.3 (process-to-role map; secrets), §8.4, §8.5; docs/data-model.md §6.11, §6.12, §9.1, §9.2, §9.5, §9.6, §10.4 (D-3), §10.5; docs/security.md §3, §4, §10 (L-2, L-3), §12, §17, §18 (ST-3, ST-4, ST-13, ST-14, ST-15); ADR-0004, ADR-0005, ADR-0013 | Claude |
@@ -402,7 +402,7 @@ On this Mac select uv 0.13.15 on PATH and start Docker Desktop. From a clean che
 - [Post-merge checks](https://github.com/rijothedeveloper/restaurant_new/actions/runs/49646368138) passed on `3f1c6211e9f01e08827e413498f576da119afae2`. All 22 steps succeeded, including database setup, migration validation, lint, type checking, both test suites and build.
 - Local main fast-forwarded to the merge. The post-merge comparison `git diff --name-only 7a7b744..3f1c621` found documentation only. The one path outside docs/, tasks/ and reviews/ was HANDOFF.md, where the TASK-002 status changed from Ready to Reviewed in `b09c4d4`. No implementation file changed.
 - Local rerun at the merge returned exit 0 for `make lint`, `make typecheck`, `make unit` (8 Python, 1 frontend), `make build`, `make validate` and `make integration` (151 passed in 23.99 s).
-- AGENTS.md, Merging and finishing step 1, requires In Review for a change outside the three listed directories. Only the status line in HANDOFF.md:76 needs confirmation or an owner exception. The merge is already on main.
+- AGENTS.md, Merging and finishing step 1, requires In Review for a change outside the three listed directories. Round 4 reviewed the status line in HANDOFF.md:76 and confirmed approval with no findings. The merge and successful checks above complete TASK-002.
 
 Local implementation commit `db77e968842386aa1361b45bccf0fe0388eb2bdf`, 2026-12-14. The final notes commit changes only this task. Commands used the pinned uv on PATH and local Docker access outside the restricted sandbox.
 
