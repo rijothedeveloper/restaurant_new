@@ -2,7 +2,7 @@
 
 | Field | Value | Set by |
 |---|---|---|
-| **Status** | Draft | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
+| **Status** | Ready | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
 | **Slice** | A0 — Foundations | Claude |
 | **Requirements** | No `REQ` — foundations work implements no functional requirement (`tasks/PLAN-A0-foundations.md` section 4). NFR-033 (isolation: .1), NFR-020 (.1, the notice), NFR-015 (.4, the automated accessibility check), NFR-010 (.1 in part: 360 pixels wide). Every other criterion traces to ADR-0002, ADR-0006, ADR-0009 rule 8, ADR-0011 rules 5 and 9, an approved document section, the workflow's automated quality checks, or the owner's decision F-1 of 2026-12-14 | Claude |
 | **Architecture documents** | docs/architecture.md §2 ("One request pipeline"), §8.2, §8.3 ("Two run modes", the listener table), §8.4 (security tests), §8.5, §8.6; docs/api.md §3; docs/security.md §2 (SD-2), §8 (items 3, 5, 6), §10 (A-1 to A-5, L-1, L-2), §12, §18 (ST-1, ST-2, ST-11, ST-15); docs/data-model.md §10.4; docs/ui-design.md §1 (the notice), §8, §9; ADR-0006, ADR-0009 rule 8, ADR-0011 | Claude |
@@ -10,7 +10,7 @@
 | **Review level** | Standard | Claude |
 | **Focused review** | Authentication (authorisation — every entry point) | Claude |
 | **Created** | 2026-12-14 | Claude |
-| **Ready on** | — | Claude |
+| **Ready on** | 2026-12-18 — TASK-002 is `Done` (merged in pull request 4; recorded in pull request 5), the condition the approved slice plan set; confirmed by the owner in chat | Claude |
 | **Branch** | `task/TASK-003-server-shell-request-pipeline-and-isolation` | Codex |
 | **Reviewed commit** | — (full SHA, when set to Reviewed) | Claude |
 | **Merge commit** | — (full SHA, when set to Done) | Codex |
@@ -91,7 +91,7 @@ Every error reply, from the pipeline, from routing or from the boundary, is a pr
 **5. The application log** (architecture §8.6; `docs/data-model.md` §10.4, A-1 to A-5; `docs/security.md` L-1, L-2). One named log, by default the file `logs/app.log`, its place read from settings so that a test can read it. Rules, for every logger in the process — the server's own access and error loggers included:
 
 - A request line may hold the time, the request identifier, the method, the path **without its query string**, the status and the duration. Never a header value, a cookie, a body or a query string.
-- A fault line holds the request identifier, the exception's type, where it was raised, and — for an engine fault — its kind, SQLSTATE, constraint name and table. Never an exception's message text, for any exception; never a traceback that includes one.
+- A fault line holds the request identifier, the exception's type, where it was raised, and — for an engine fault — its kind, SQLSTATE, constraint name and table. Never an exception's message text, for any exception; never a traceback that includes one; never the local variables of a traceback's frames. After a database error, the driver's original exception — with the refused row in its detail — is still held as a local variable in a frame of the fault's traceback (`reviews/TASK-002-qa-review-r1.md`, QA-4), so any formatter or error reporter that records frame locals would write that row.
 - Start-up lines hold the listening address and port and the outcome of each check. Never a credential or a connection setting.
 - Paths outside a request — the start-up checks — log through the same function under the same rules.
 
@@ -222,6 +222,7 @@ The [definition of done](../docs/workflow.md#definition-of-done) applies in full
 - **The `Host` check is a comparison with one configured value**, not a pattern and not a list of trusted suffixes.
 - The size limit must hold for a streamed body; reading the whole body and then measuring it is not the limit.
 - Never log `str(exception)`, for any exception. The fault type already has no message field; do not reintroduce one at the boundary.
+- Never record the local variables of traceback frames, for any exception (QA-4 of the TASK-002 QA review). AC-11's marker is in the driver error's detail, so a log that captured frame locals fails it.
 - A development convenience such as automatic reload is offered only if it goes through the same start command and the same checks; otherwise it is left out.
 - The page must not depend on anything a browser withholds over plain HTTP: the iPhone will reach it that way in TASK-004 (architecture §8.3).
 - No cross-origin access is enabled; add no CORS middleware.
