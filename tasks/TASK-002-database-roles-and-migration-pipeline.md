@@ -2,7 +2,7 @@
 
 | Field | Value | Set by |
 |---|---|---|
-| **Status** | Reviewed (2026-12-15) | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
+| **Status** | Done | Claude: Draft, Ready, Changes Requested, Reviewed · Codex: In Progress, In Review, Done |
 | **Slice** | A0 — Foundations | Claude |
 | **Requirements** | No `REQ` — foundations work implements no functional requirement (`tasks/PLAN-A0-foundations.md` section 4). NFR-012 (in part: a failed transaction leaves nothing behind), NFR-033 (in part: the database is reachable from the Mac only). Every other criterion traces to ADR-0004, ADR-0005, ADR-0013, the workflow's automated quality checks, an approved document section, or the owner's decision F-1 of 2026-12-14 | Claude |
 | **Architecture documents** | docs/architecture.md §2, §8.1 (rules 1–4), §8.2 (items 1, 5, 6), §8.3 (process-to-role map; secrets), §8.4, §8.5; docs/data-model.md §6.11, §6.12, §9.1, §9.2, §9.5, §9.6, §10.4 (D-3), §10.5; docs/security.md §3, §4, §10 (L-2, L-3), §12, §17, §18 (ST-3, ST-4, ST-13, ST-14, ST-15); ADR-0004, ADR-0005, ADR-0013 | Claude |
@@ -13,7 +13,7 @@
 | **Ready on** | 2026-12-14 — at the owner's instruction, after TASK-001's run evidence was verified. Codex records `Done` on TASK-001 before starting this task | Claude |
 | **Branch** | `task/TASK-002-database-roles-and-migration-pipeline` | Codex |
 | **Reviewed commit** | `7a7b744b15ed2605e6dbcf57d183d586fd374f5a` (last implementation commit `89c0e2738db931adac50c8dcbab36becedcf8d4b`) | Claude |
-| **Merge commit** | — (full SHA, when set to Done) | Codex |
+| **Merge commit** | `3f1c6211e9f01e08827e413498f576da119afae2` ([PR #4](https://github.com/rijothedeveloper/restaurant_new/pull/4), 2026-12-15) | Codex |
 
 _The header is shared: each system updates the fields in its "Set by" column. Below it,
 the specification belongs to Claude and the implementation notes belong to Codex._
@@ -332,6 +332,7 @@ the implementation notes.
   `reviews/` and `tasks/`. Code review round 3 approves at `7a7b744`; by the owner's
   decision of 2026-12-15 it stands as the delta round for the QA review and both
   focused reviews.
+- **After the merge (2026-12-18):** Codex's pre-`Done` check listed `HANDOFF.md`, a status document outside the three listed directories, and set the task back to `In Review`. Round 4 confirms that file is the only one and holds one status line; the verdict stands and Codex may record `Done`. Post-merge run 49646368138 on `main` at `3f1c621` succeeded.
 - **Left with the owner, outside this task:** Docker Desktop's default port binding is
   still the wildcard address (VO-10). The project's own ports are bound to `127.0.0.1`
   explicitly.
@@ -370,7 +371,7 @@ raise problems with it under "Questions / spec issues"._
 
 Initial environment (2026-12-14) — macOS 27.2 arm64, restricted workspace sandbox. Docker socket, local Git writes and network dependencies require expanded permissions. Engine 29.8.1 and Compose v5.5.1 answered. lsof found no 5432 or 5433 listener, no project volume or credential files existed. Docker Hub lookup worked. Homebrew dbmate 2.37.0 and uv 0.13.9 need project pins.
 
-Both databases reached version 20261215011852. Real sessions demonstrated role restrictions, rollback, concurrent lock waits and recovery after timeouts. All local automated checks passed. All four reviews passed at `d518116`. The changes following specification commit `35e3569` are In Review. C-7 approval, remote verification and Mac networking follow-up remain outstanding. No remote repository operation or deployment was performed for TASK-002.
+Both databases reached version 20261215011852. Real sessions demonstrated role restrictions, rollback, concurrent lock waits and recovery after timeouts. All local automated checks passed. All four reviews passed at `d518116`. The owner approved C-7, accepted round 3 at `7a7b744` for the review delta and merged PR #4 on 2026-12-15. CI passed on the pull request and on main. No deployment occurred.
 
 ### Files changed
 
@@ -394,6 +395,14 @@ Both databases reached version 20261215011852. Real sessions demonstrated role r
 On this Mac select uv 0.13.15 on PATH and start Docker Desktop. From a clean checkout run `make install`, `make credentials`, `make servers`, `make roles`, `make migrate`, `make schema` and `make validate`. Skip generation when both ignored files already exist. Check that the schema has no diff. Run the remaining checks below. After test container replacement use `make roles_test` and `make migrate_test`. The reference restaurant and integrity check arrive in the first slice.
 
 ### Check results
+
+#### Merge verification, 2026-12-15
+
+- [Final pull request checks](https://github.com/rijothedeveloper/restaurant_new/actions/runs/49639370603) passed on `b09c4d4`. The merge tree matches that PR head exactly.
+- [Post-merge checks](https://github.com/rijothedeveloper/restaurant_new/actions/runs/49646368138) passed on `3f1c6211e9f01e08827e413498f576da119afae2`. All 22 steps succeeded, including database setup, migration validation, lint, type checking, both test suites and build.
+- Local main fast-forwarded to the merge. The post-merge comparison `git diff --name-only 7a7b744..3f1c621` found documentation only. The one path outside docs/, tasks/ and reviews/ was HANDOFF.md, where the TASK-002 status changed from Ready to Reviewed in `b09c4d4`. No implementation file changed.
+- Local rerun at the merge returned exit 0 for `make lint`, `make typecheck`, `make unit` (8 Python, 1 frontend), `make build`, `make validate` and `make integration` (151 passed in 23.99 s).
+- AGENTS.md, Merging and finishing step 1, requires In Review for a change outside the three listed directories. Round 4 reviewed the status line in HANDOFF.md:76 and confirmed approval with no findings. The merge and successful checks above complete TASK-002.
 
 Local implementation commit `db77e968842386aa1361b45bccf0fe0388eb2bdf`, 2026-12-14. The final notes commit changes only this task. Commands used the pinned uv on PATH and local Docker access outside the restricted sandbox.
 
@@ -504,11 +513,11 @@ Docker 29.8.1 still published both project ports exclusively on 127.0.0.1. Per p
 
 Test names refer to `tests/integration/` unless marked unit. No remote execution is claimed.
 
-| Criterion | Local outcome and evidence |
+| Criterion | Outcome and evidence |
 |---|---|
 | AC-1 | Met. tools.compose.image in make lint, test_setup, dev checks above |
 | AC-2 | Met. test_unsafe_compose exercises four failing make lint fixtures, test_template_string passes with real Compose |
-| AC-3 | Local portion met under C-1 and C-4. Six commands recorded above. Waiting for the GitHub Actions test bootstrap from empty. |
+| AC-3 | Met under C-1 and C-4. Local commands recorded above and CI run 49638946843 built the test database from empty. |
 | AC-4 | Met under C-2 and C-5. test_setup, test_database_acl, test_identity_trigger, test_maintenance, test_setup_password, test_setup_repairs_attributes and Mac catalogue snapshots. |
 | AC-5 | Met. test_setup and fresh dev sessions |
 | AC-6 | Met. ST-13 test_credentials in test_settings.py and four privileged settings cases in test_imports |
@@ -519,14 +528,14 @@ Test names refer to `tests/integration/` unless marked unit. No remote execution
 | AC-11 | Met. ST-4 test_guard verifies the non-test database and wrong session. test_validation misroutes a connection to a different scratch database. test_drop_guard exercises teardown refusal. |
 | AC-12 | Met. ST-13 test_denied and test_identity_trigger |
 | AC-13 | Met. test_identity_trigger |
-| AC-14 | Met. Unit test_safe_fault, test_driver_error_without_code, test_caller_error, test_commit_and_rollback, test_failed_rollback and test_lost_connection. test_aborted_commit covers existing C-7 behavior pending formal approval. |
+| AC-14 | Met. Unit test_safe_fault, test_driver_error_without_code, test_caller_error, test_commit_and_rollback, test_failed_rollback and test_lost_connection. test_aborted_commit covers C-7 approved on 2026-12-15. |
 | AC-15 | Met under C-3. ST-14 test_timeouts, test_pool_limit, test_unreachable and test_silent_server exercise all limits. The idle disconnect supplies no SQLSTATE. |
 | AC-16 | Met. test_commit_and_rollback, test_seen_waiting, test_ten_sessions, run_database fixture |
 | AC-17 | Met. test_clean with both runtime and migrator blockers |
 | AC-18 | Met. make typecheck and VO-6 |
-| AC-19 | Workflow configured, remote execution pending. test_workflow, test_reject_mutation, test_setup, local TEST_CONTAINER run |
-| AC-20 | Local checks met, remote execution pending. ST-15 test_ci_credentials, test_no_tracked_passwords, test_workflow and test_reject_mutation |
-| AC-21 | Local wiring met, remote execution pending. test_workflow compares commands with AGENTS.md, validation and integration passed locally |
+| AC-19 | Met. Service verified in run 49638946843. test_workflow, test_reject_mutation, test_setup, local TEST_CONTAINER run |
+| AC-20 | Met. CI runs 49638946843 and 49646368138 passed. ST-15 test_ci_credentials, test_no_tracked_passwords, test_workflow and test_reject_mutation |
+| AC-21 | Met. CI runs 49638946843 and 49646368138 passed. test_workflow compares commands with AGENTS.md, validation and integration passed locally |
 | AC-22 | All checks performed and listed. Outstanding default binding and inconclusive IPv6 refusals in manual results above |
 
 ### Deviations from spec
@@ -536,13 +545,12 @@ No new deviations. C-1 through C-6 resolve the earlier sequencing, catalogue, er
 ### Questions / spec issues
 
 - C-5 worked as specified on PostgreSQL 18.7. Neither privileges on template1 nor a maintenance login were needed to create scratch databases.
-- C-7 remains marked as awaiting approval in the specification. The previously reviewed defect outcome is unchanged.
+- C-7 approved on 2026-12-15. The previously reviewed defect outcome is unchanged.
 - The owner-controlled Docker default binding and inconclusive IPv6 probes remain outstanding under AC-22.
 
 ### Follow-ups suggested
 
 - Owner to change Docker Desktop's default binding and have the unqualified publish check repeated. Recheck inconclusive IPv6 addresses. Explicit loopback bindings stay in Compose.
-- Review the delta since `d518116` against the revised specification. Record CI at the reviewed commit once authorised.
 - First slice adds fixture loading before upgrade and integrity checks afterwards in tests/migrations.py, and restaurant reload after cleanup in tests/database.py. TASK-003 handles HTTP fault mapping.
 
 ### Review responses

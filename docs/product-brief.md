@@ -5,7 +5,7 @@
 | **Status** | Approved |
 | **Owner** | product-manager |
 | **Approved by / on** | Product owner, 2026-12-12 |
-| **Last changed** | 2026-12-13 |
+| **Last changed** | 2026-12-18 (a pointer only; see the change log) |
 
 What Logic Shades Inc. is building, for whom, in what order, and how it will know whether
 it worked. The product owner approves this document; `business-analyst` then turns it
@@ -454,6 +454,8 @@ Stage A; they belong to Stage C and to the deferred optional scope.
 | Reducing marketplace dependency as a primary MVP goal | The owner kept it as a secondary objective only; a pickup tool offers neither delivery nor discovery. | OC |
 | A revenue target | None is set (OC). Demand, willingness to pay, unit economics and retention are judged instead. | OC |
 
+*Pointer, 2026-12-18 — no change of meaning.* The owner has asked for a native point of sale to be planned as a later stage (Q-033). The plan is [pos-plan.md](pos-plan.md), a Draft that authorises nothing. Every exclusion above stands until a change to this brief is approved.
+
 ## 11. Commercial validation
 
 - **Positioning (OC).** Lead with AI telephone ordering and direct website ordering.
@@ -789,3 +791,4 @@ begins requirements for Stage A only (OC).
 | 2026-12-13 | E-4's definition corrected (Q-020, resolved): order integrity is two counts — I-1 to I-4 on submitted orders, and I-7 on the assistant's replies — because I-7 is a rule about what the assistant says and leaves nothing on an order. This is how the Stage A requirements measure it (EVAL-030, EVAL-033). The 100% rule is unchanged. Made when the owner approved the requirements, as the owner had been told it would be. | Product owner, 2026-12-13 |
 | 2026-12-13 | The owner's decisions after approving the requirements (notes §2). **D-19:** option 3, Step 1 only, with the owner's conditions; Step 2 undecided. **Q-007:** the proposed timeline accepted, with Q-003 in the consultation's scope and Q-006 to be evaluated for it. **D-13:** a pointer to the owner's candidate technologies, which are not decisions. Nothing else changed; no spending is authorised. | Product owner, 2026-12-13 |
 | 2026-12-13 | D-8 recorded as decided: the owner accepted ADR-0007 (option 2) on 2026-12-13 (notes §2). A record of a decision already made; no other text changed. | Product owner, 2026-12-13 (ADR-0007) |
+| 2026-12-18 | Section 10: one pointer line to `pos-plan.md` (Draft). No scope, stage, priority or exclusion changed; the proposed change to this brief is PC-1 in that plan and is not in force. | Pointer provided for by Q-034 option 2 (product owner, 2026-12-18); no change of meaning |

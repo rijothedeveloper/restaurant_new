@@ -13,7 +13,7 @@ them. Where it differs from a document under `docs/`, the document decides.
 - **Accepted decisions:** ADR-0001 to ADR-0013 in `docs/decisions/` (index in its
   `README.md`). Each accepted record ends with an "Acceptance" section holding the
   owner's directions — read it with the record.
-- **Draft, not authoritative:** `docs/voice-feasibility-plan.md`; none of the foundations documents.
+- **Draft, not authoritative:** `docs/voice-feasibility-plan.md`; `docs/pos-plan.md` (a plan for a native POS as a later stage — it authorises nothing and changes nothing in Stage A); `docs/pos-implementation-backlog.md` (that plan broken into task-sized entries — not `tasks/` files, none `Ready`, nothing for Codex to implement); none of the foundations documents.
 - **Not written yet:** `docs/ai-design.md`, any task.
 - The repository has one remote, `origin` on GitHub, added and first pushed at the owner's
   instruction on 2026-12-13. Each later push still needs the owner's instruction.
@@ -42,6 +42,7 @@ proposed in `docs/architecture.md` section 8.5 and fixed in the foundations task
   iPhone phone-check procedure; AS-7 the five-second alert in a hidden tab — to be
   validated, not assumed; AS-8 installing Docker and accepting its terms, which are the
   owner's own actions.
+- **Native POS (Q-033, Q-034 — resolved 2026-12-18):** planned as Stage E in the Draft `docs/pos-plan.md`. The owner's payment-processor decisions of 2026-12-18 (Square, then Helcim, behind one provider boundary) are in its section 9. Awaiting the owner: the six proposed changes to approved documents in its section 19.1 (PC-1 to PC-6). Until then the brief's exclusions stand, and nothing about Stage A changes.
 - **Q-025**: whether a frozen or discarded dashboard tab counts as "Operational"; a
   wording difference to settle before Stage C.
 - **Q-022, Q-023**: the voice experiment's consent gate and plan. Separate from Stage A.
@@ -73,7 +74,7 @@ Milestones A0 to A5 are defined in `docs/requirements.md` and mapped in
    and isolation → TASK-004 phone-check mode. The commands they fix are recorded in
    `AGENTS.md`. Work is on task branches and reaches `main` only through a pull
    request, which the owner merges by hand. A task branch's pushes are authorised once
-   per task and a pull request separately. **TASK-001 is `Reviewed`** and merged (pull request 2, 2026-12-14; Codex records `Done`); **TASK-002 is `Reviewed`** (2026-12-15; pull request 4 awaits the owner's merge, then Codex records `Done`);
+   per task and a pull request separately. **TASK-001 is `Reviewed`** and merged (pull request 2, 2026-12-14; Codex records `Done`); **TASK-002 is `Reviewed`** and merged (pull request 4, 2026-12-15; Codex records `Done`);
    TASK-003 and TASK-004 are `Draft`, approved in structure, each becoming `Ready` when
    the one before it is `Done`. Docker is installed on the owner's Mac. **TASK-001 is authorised for local implementation by Codex** (2026-12-14); no push, pull request or remote operation is authorised, the repository stays public (Q-032, resolved); planning commits go to GitHub on the branch `docs/a0-foundations-baseline`, never directly to `main`. The owner changes GitHub settings personally.
 2. **First end-to-end slice:** menu → cart → validation → order submission → restaurant
