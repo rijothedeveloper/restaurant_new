@@ -3448,6 +3448,90 @@ work in the main session. Not covered: the wording of the change to the brief, a
 change to another approved document, any decision record, any POS requirement, task or
 code, and any purchase — each still needs the owner's approval when it is put forward.
 
+### Owner's payment-processor decisions for the POS phase (2026-12-18)
+
+After the Draft plan was reported, the owner wrote "consider this too" and pasted:
+
+> Update the previously planned Restaurant POS phase with the following
+> payment processing decisions.
+>
+> We have decided to support two primary payment processors:
+>
+> 1. Square
+>    - For restaurants already using Square.
+>    - Square Terminal integration.
+>    - Online and in-person payments.
+>
+> 2. Helcim
+>    - For restaurants seeking interchange-plus pricing.
+>    - Helcim Payment Hardware API integration.
+>    - Online payments using HelcimPay.js.
+>    - Integration Partner Program and potential revenue sharing.
+>
+> Architecture requirements:
+>
+> - Create a provider-independent PaymentProvider interface.
+> - Design separate Square and Helcim adapters.
+> - Allow payment processor configuration per restaurant/location.
+> - Keep order management, POS, KDS, loyalty and reporting independent
+>   of payment providers.
+> - Support cash, card, contactless payments, tips, split payments,
+>   partial refunds, cancellations and reconciliation.
+> - Support provider-specific hardware capabilities.
+> - Support secure merchant onboarding and credential management.
+> - Handle webhooks, idempotency, retries and duplicate payment prevention.
+> - Maintain provider-independent payment history.
+> - Process refunds through the original payment provider.
+> - Track processing fees, effective processing rates and potential
+>   platform revenue separately.
+> - Allow restaurants to migrate between supported processors without
+>   losing historical transaction data.
+> - Document hardware replacement and compatibility requirements.
+> - Never store raw card information.
+>
+> Future extensibility:
+>
+> Design the architecture to accommodate Finix, CardPointe, Stripe
+> Terminal and other payment processors without major refactoring.
+>
+> Consider future embedded payments, white-label payment processing
+> and payment revenue-sharing opportunities.
+>
+> Review the latest official API documentation for Square and Helcim
+> before finalizing the technical design. Identify any limitations,
+> partner approval requirements and unsupported workflows.
+>
+> Implementation sequence:
+>
+> - Current MVP: Continue existing implementation without interruption.
+> - POS Phase 1: Payment abstraction layer and Square integration.
+> - POS Phase 2: Helcim integration.
+> - Future Phase: Embedded payments through Finix or similar providers.
+>
+> Update all relevant existing documentation, including architecture,
+> functional requirements, database schema, API specifications,
+> implementation roadmap and architecture decision records.
+>
+> Preserve the existing technology stack and architectural decisions
+> where applicable. Avoid unnecessary complexity for a solo developer.
+>
+> Do not implement these changes yet. Update the documentation and
+> future implementation plan only. Avoid duplicating existing documents.
+
+**How this is classified.** OWNER-CONFIRMED: two primary processors, Square and Helcim; a
+provider-independent payment interface with a separate adapter for each; the processor
+set per restaurant or location; refunds through the original provider; no raw card data
+stored; the sequence — the MVP uninterrupted, then the abstraction with Square, then
+Helcim, then embedded payments later; documentation only. Not decided by it, and not
+assumed: whose merchant account takes the money (D-1 — the request implies the
+restaurant's own); whether the product takes a platform fee or a revenue share (D-7, and
+each provider's approval); embedded or white-label payments, which carry legal weight
+(Q-006). "Loyalty" appears in one list; the brief's exclusion of loyalty (section 10)
+stands. The request to update the approved architecture, requirements, schema, API and
+decision records is handled as Q-034 was resolved the same day: in the Draft
+[pos-plan.md](pos-plan.md), with changes to approved documents proposed there for the
+owner's approval.
+
 ---
 
 **Product-manager research and analysis — sections 3 to 9.** Written 2026-12-12 by `product-manager`. All sources were checked on 2026-12-12. Nothing

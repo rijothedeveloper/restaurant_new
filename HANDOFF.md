@@ -42,7 +42,7 @@ proposed in `docs/architecture.md` section 8.5 and fixed in the foundations task
   iPhone phone-check procedure; AS-7 the five-second alert in a hidden tab — to be
   validated, not assumed; AS-8 installing Docker and accepting its terms, which are the
   owner's own actions.
-- **Native POS (Q-033, Q-034 — resolved 2026-12-18):** planned as Stage E in the Draft `docs/pos-plan.md`. Awaiting the owner: the five proposed changes to approved documents in its section 19.1 (PC-1 to PC-5). Until then the brief's exclusions stand, and nothing about Stage A changes.
+- **Native POS (Q-033, Q-034 — resolved 2026-12-18):** planned as Stage E in the Draft `docs/pos-plan.md`. The owner's payment-processor decisions of 2026-12-18 (Square, then Helcim, behind one provider boundary) are in its section 9. Awaiting the owner: the six proposed changes to approved documents in its section 19.1 (PC-1 to PC-6). Until then the brief's exclusions stand, and nothing about Stage A changes.
 - **Q-025**: whether a frozen or discarded dashboard tab counts as "Operational"; a
   wording difference to settle before Stage C.
 - **Q-022, Q-023**: the voice experiment's consent gate and plan. Separate from Stage A.

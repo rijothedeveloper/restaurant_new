@@ -7,11 +7,11 @@
 | **Approved by / on** | — |
 | **Last changed** | 2026-12-18 |
 
-The plan the owner asked for on 2026-12-18: how the product could grow from a pickup-ordering platform into a restaurant management platform with its own point of sale, and what that means for the work in hand ([discovery-notes.md](discovery-notes.md) §2). It is written under two decisions the owner made that day: the POS is planned now as **Stage E**, after Stage C, and built only when customer evidence supports it (Q-033); and it is planned in this one document, at planning depth (Q-034).
+The plan the owner asked for on 2026-12-18: how the product could grow from a pickup-ordering platform into a restaurant management platform with its own point of sale, and what that means for the work in hand ([discovery-notes.md](discovery-notes.md) §2). It is written under two decisions the owner made that day: the POS is planned now as **Stage E**, after Stage C, and built only when customer evidence supports it (Q-033); and it is planned in this one document, at planning depth (Q-034). The owner's payment-processor decisions of the same day — Square and Helcim — are in section 9.
 
 **This plan authorises nothing.** It adds no requirement, task, code, purchase, account or supplier, and changes no approved document. Section 19 lists the changes to approved documents it *proposes*; none is in force until the owner approves it. When a sub-phase is taken up, its requirements, specifications, decision records and tasks are written in the workflow's order, and they — not this plan — say what is built.
 
-**How to read it.** Everything is a RECOMMENDATION (R) by the main session unless labelled. **OC** = owner-confirmed. **A** = assumption, not tested. **ESTIMATE** = engineering judgement, not measured. Facts from outside the repository were looked up on 2026-12-18 and carry a tag: **[SNIPPET]** = seen in a search summary, the page itself not opened — a lead to confirm, not a fact; **[NOT VERIFIED]** = from general knowledge, not looked up. Sources are in section 20. Nothing here is legal advice.
+**How to read it.** Everything is a RECOMMENDATION (R) by the main session unless labelled. **OC** = owner-confirmed. **A** = assumption, not tested. **ESTIMATE** = engineering judgement, not measured. Facts from outside the repository were looked up on 2026-12-18 and carry a tag: **[F-n]** = the page was opened and read; **[SNIPPET]** = seen in a search summary, the page itself not opened — a lead to confirm, not a fact; **[NOT VERIFIED]** = from general knowledge, not looked up. Sources are in section 20. Nothing here is legal advice.
 
 | Term | Meaning |
 |---|---|
@@ -24,6 +24,10 @@ The plan the owner asked for on 2026-12-18: how the product could grow from a pi
 | PCI DSS | The card industry's security standard. *Scope* is how much of a system it applies to |
 | Idempotency key | A unique label sent with a command so that sending the command twice has the effect of sending it once |
 | Store hub | A small computer inside the restaurant that runs the product, so the restaurant can work without the internet |
+| Processor, provider | The company that moves card money for the restaurant: here Square or Helcim |
+| Interchange-plus | Card pricing that passes on the card networks' own cost and adds a fixed margin, instead of one flat rate |
+| OAuth | The standard way a business signs in to a provider and grants another product limited access, without sharing a password |
+| Webhook, notification | A message a provider sends to the product when something changes |
 
 ## 1. The plan in one page
 
@@ -31,12 +35,12 @@ The plan the owner asked for on 2026-12-18: how the product could grow from a pi
 2. **One engine, one more adapter.** The till is a new adapter on the existing ordering engine, like the website and the chat. No rule about a menu, a price, a tax or an order is written a second time (G-2).
 3. **The till is the web application.** The existing React screens, laid out for touch, run in the browser of any tablet or PC. No desktop shell, no native Android application and no helper program is needed to begin.
 4. **Printers fetch their own work.** Current Epson and Star receipt printers can ask a web address for print jobs and open a cash drawer as part of a job. One print queue in the application replaces drivers, USB, Bluetooth and device discovery.
-5. **Cards go through a provider's terminal.** Square Terminal first, driven from the server and hidden behind a small payment boundary, with a simulated provider built before the real one. The restaurant uses its own Square account. Card numbers never reach the product.
+5. **Cards go through a provider's terminal: Square first, then Helcim** (OC, 2026-12-18). Both are driven from the server behind one payment boundary, with a simulated provider built before either. The restaurant uses its own account with its processor, and can change processor without losing history. Card numbers never reach the product. Helcim's terminal API is thinner than Square's — no cancel from the till, no same-day partial refund — and the design says so (section 9.3).
 6. **Orders stay unchangeable.** A *check* groups one or more orders and carries the payments. A correction is a new record — a further order, a void, a refund — never an edit. This keeps G-10 (an order is exactly what was confirmed, created once) and gives the audit trail a till needs.
 7. **The first till needs the internet.** It is protected by a second internet path and a written outage procedure, and it is not a restaurant's only till until E3 is finished (brief M-10).
 8. **Offline means a store hub, decided later.** The honest way to keep one engine and work without the internet is the same application and PostgreSQL on a small computer in the restaurant. SQLite on devices would mean a second copy of the rules. The choice is a decision record at the start of E3, after a short trial.
 9. **The MVP changes almost nothing now.** No table, endpoint or line of code. Two documentation changes are proposed: four more "not designed out" capabilities in NFR-032, and one constraint on the future hosting decision (section 5).
-10. **Size.** E1 to E4 is roughly 1,040 to 1,610 founder hours (ESTIMATE): one to two years at 15–20 hours a week, after Stage A and after the parts of Stage C the till depends on. E5 is a second product and is not estimated.
+10. **Size.** E1 to E4 with both processors is roughly 1,190 to 1,855 founder hours (ESTIMATE): about fourteen months to nearly two and a half years at 15–20 hours a week, after Stage A and after the parts of Stage C the till depends on. The owner's payment decisions account for about 150–245 of those hours, most of it the second processor. E5 is a second product and is not estimated.
 
 ## 2. The request, evaluated
 
@@ -47,7 +51,7 @@ The plan the owner asked for on 2026-12-18: how the product could grow from a pi
 | Website ordering | Stage A (P-2…P-4); live in Stage C (M-2) | Unchanged |
 | AI phone ordering | Stage B; Stage C if G-4 is met (M-12) | Unchanged |
 | SMS and WhatsApp ordering | Stage D (F-1, F-3); wait for Q-002, Q-004, Q-005 | Unchanged |
-| Payment processing integration | Stage C (M-3), after Q-006 | The payment boundary of section 9 serves both online and till payments |
+| Payment processing integration | Stage C (M-3), after Q-006 | The payment boundary of section 9 serves both online and till payments, on Square or Helcim |
 | Kitchen display system | Stage D (F-8); "not prevented" by M-9 | Basic in E2, stations in E4. It grows out of the staff dashboard |
 | Native restaurant POS | Excluded (brief §10) | Stage E, once the brief is changed (section 19) |
 | QR-code ordering | Excluded (brief §2, §10) | E4: the diner site opened from a table's code |
@@ -64,9 +68,9 @@ The plan the owner asked for on 2026-12-18: how the product could grow from a pi
 |---|---|---|
 | Restaurants want a till from this product | No restaurant has been asked (brief §1). Changing tills is among the most disruptive things a restaurant does | An evidence gate before E1 (section 15.2); questions for the interviews (section 19.3) |
 | A native POS is the next step after the MVP | The brief's own risk 3 — a screen outside the POS — is answered more cheaply by integration (F-6) for restaurants that keep their till | F-6 and Stage E stay side by side; interviews decide the order |
-| Square Terminal is a neutral component | It ties the restaurant to a Square account, and Square sells its own restaurant POS and offers its sellers conversational and voice ordering (notes §19e) | The plan names what would have to be better than Square's own till as an open question (PA-2) |
+| A provider's terminal is a neutral component | Each terminal ties the restaurant to that provider's account. Square sells its own restaurant POS and offers its sellers conversational and voice ordering (notes §19e); Helcim has its own POS application too | Two processors (OC) reduce the dependence on either. What would have to be better than the provider's own till stays an open question (PA-2) |
 | Operations must continue offline, so the design must be offline-first | Four different failures hide in "offline" (section 8.1). A second internet path removes most of the commonest one at a small monthly cost | Offline is staged: redundancy and procedure first, software second |
-| Offline card payments are a matter of design | They are the provider's feature. Square's Terminal API does not work offline [SNIPPET]; Stripe's server-driven mode does not either [SNIPPET] | Stated plainly in section 8.6: no offline card payment through the till in this design |
+| Offline card payments are a matter of design | They are the provider's feature. Square's Terminal API does not work offline [SNIPPET]; Stripe's server-driven mode does not either [SNIPPET]; Helcim documents none | Stated plainly in section 8.6: no offline card payment through the till in this design |
 | A hardware-independent platform | True for screens, which only need a browser. False for printers and card readers, where each model is its own test | One reference kit (section 13); screens stay free |
 | The till is "another ordering channel" | True for creating an order. A till also edits, splits, voids and takes money, which the present order model deliberately does not do | The check model of section 10 |
 
@@ -77,7 +81,7 @@ The plan the owner asked for on 2026-12-18: how the product could grow from a pi
 | USB, Bluetooth, Wi-Fi, Ethernet, device discovery | Network printers that fetch their jobs; scanners that type like a keyboard | No drivers, no browser permissions, nothing to discover. The printer is given one address once |
 | PWA, Tauri, native Android, bridge, local server — evaluated as peers | The plain web application first; a store hub only for offline; the others only if a requirement forces one | Each is a new platform to build, sign, update and test (section 7.3) |
 | Event-driven workflows | Appended records in the database, read by whoever needs them | ADR-0010 already rejected announcements from inside a transaction; a message broker is a new running part with no requirement behind it |
-| A payment abstraction for several providers | One narrow boundary, one real provider, one simulated provider | An abstraction designed from one example fits only that example. The simulated provider is the second example that keeps the boundary honest |
+| A payment abstraction for several providers | **Decided by the owner, 2026-12-18:** Square, then Helcim. The boundary is designed against both documented APIs and built for one at a time; later providers are adapters, not designs made now | An abstraction designed from one example fits only that example. Two real, different APIs and a simulated one keep it honest. Designing now for Finix, CardPointe and others in detail would be the speculative part |
 | SQLite on each device | PostgreSQL on a store hub | The engine's statements are PostgreSQL's (ADR-0005); a second database means a second data-access layer and a second set of integrity tests |
 | Conflict resolution | One place writes each kind of record (section 8.4) | Records that only one place writes cannot conflict; what remains is delivery exactly once |
 | Phase E — inventory, ingredients, purchase orders, suppliers, food costing | Not part of the POS. Item counts ("12 left") belong in E2; the rest is a separate product decision | Each is used by a different person, on different days, for different reasons |
@@ -100,8 +104,9 @@ The plan the owner asked for on 2026-12-18: how the product could grow from a pi
 
 | The owner's phase | Here | What moved, and why |
 |---|---|---|
-| A — POS Foundation | **E1** | Staff sign-in, hosting and enforced separation between restaurants are *prerequisites* from Stage C, not part of E1. A simulated payment provider and a simulated printer are added, so that E1 can be finished and tested with no hardware |
+| A — POS Foundation | **E1** | Staff sign-in, hosting and enforced separation between restaurants are *prerequisites* from Stage C, not part of E1. A simulated payment provider and a simulated printer are added, so that E1 can be finished and tested with no hardware. The payment boundary and Square in its sandbox are here (the owner's "POS Phase 1") |
 | B — Counter Service POS | **E2** | Menu editing by staff and item availability from the till are added. "KDS integration" becomes a basic kitchen screen. Multiple registers arrive here for free, because the server is the single record |
+| — (the owner's "POS Phase 2", 2026-12-18) | **EH** | Helcim as the second processor, after the Square till has passed E2 |
 | C — Reliability and Offline | **E3** | Split in two: monitoring, backups, updates and a second internet path first; offline software second, behind a decision record |
 | D — Full-Service Restaurant POS | **E4** | Table QR ordering moves here, because it needs open checks. "Advanced employee management" is narrowed to sections, server reports and tips |
 | E — Advanced Restaurant Management | **E5** | Listed, not planned. Kiosks and multi-location are the two nearest; inventory and purchasing are a separate decision |
@@ -116,7 +121,7 @@ What a till needs, set against what is approved or built today. **Size**: S = da
 | Menu | Variations, combinations, option availability, editing by staff | Items, modifier groups, options, change history; founder loads it | Combinations; option availability (already NFR-032); editing screens | M–L | Stage C, E2 |
 | Prices and tax | Discounts, coupons, service charges, tips, several tax rates, free items | Line prices, one tax rate, a total above zero | The pricing core grows; rounding rules for splits | L | E1 |
 | Order life | Hold, add to, void, split, merge, move between tables | Cart → stored review → one unchangeable order | Checks above orders; voids and adjustments as records | L | E1, E4 |
-| Payment | Cash, card, split tenders, refunds, tips, reconciliation | One state, `due_at_pickup`; a deferred simulated lifecycle (requirements Appendix A) | Everything | L | E1, E2 |
+| Payment | Cash, card, split tenders, refunds, tips, reconciliation; two processors; accounts, credentials and onboarding; fees and platform revenue | One state, `due_at_pickup`; a deferred simulated lifecycle (requirements Appendix A) | Everything | L | E1, E2, EH |
 | Cash | Drawer sessions, paid in and out, variance | Nothing | Everything | M | E2 |
 | Tables | Floor plan, open checks, transfer, QR at the table | Excluded | Everything | L | E4 |
 | Kitchen | Tickets, stations, item status, timers, printing, recall | One queue on the staff dashboard; ticket printing on demand is M-5 | Kitchen tickets as records; routing; print queue | M–L | E2, E4 |
@@ -175,7 +180,7 @@ Each row says how the change is made later and what is not redone, in the manner
 
 | Change | First needed | How it is added later | Not redone |
 |---|---|---|---|
-| Checks and payments | E1, or Stage C if it takes online payment | New tables; each existing order gets a check of its own; `payment_state` becomes a value worked out from the payments | Orders, lines, history, the confirm mechanism |
+| Checks, payments and provider accounts | E1, or Stage C if it takes online payment | New tables; each existing order gets a check of its own; `payment_state` becomes a value worked out from the payments | Orders, lines, history, the confirm mechanism |
 | Order type | E1 | A column on orders with `pickup` as the value of every existing row; `pickup_kind` applies only to pickup | Carts, reviews, pickup rules |
 | Staff-entered orders at any hour | E1 | The opening-hours check takes the channel as an input | The rule for diners |
 | Several tax rates | E1, perhaps Stage C | A tax category on items; tax lines per order beside the present total | Line prices; the review |
@@ -219,7 +224,7 @@ flowchart LR
     AP[AI port]
   end
   DB[(PostgreSQL)]
-  PV[Payment provider]
+  PV[Payment provider: Square or Helcim]
   D --> DA --> E
   D --> CA --> E
   R --> RA --> E
@@ -244,9 +249,9 @@ flowchart LR
 | Register adapter | The till's API: tickets, checks, tenders, drawer sessions | Same engine commands and typed outcomes as the diner adapter (ADR-0011) |
 | Kitchen adapter | Reads kitchen tickets; marks items started, ready, bumped | The staff dashboard's queue, seen by station |
 | Print-queue adapter | The address printers ask for work, and report results to | A printer is a client like a browser. It needs no driver and no code on a device |
-| Provider-notification adapter | Receives a payment provider's signed notifications | One entry point, checked by signature, feeding the same payment commands |
-| Payment port | Start a card payment, cancel it, ask its state, refund it | The engine holds the money rules; the provider is replaceable; a simulated provider makes every case testable |
-| Two timed jobs | Settle payments whose outcome is unknown; compare our records with the provider's each day | Run as founder commands on a timer of the operating system. No worker platform is added |
+| Provider-notification adapter | Receives each payment provider's signed notifications | One entry point per provider, checked by signature, feeding the same payment commands. A message only says "look at this payment"; the amount is always read from the provider |
+| Payment port, with a Square adapter, a Helcim adapter and a simulated one | Connect an account, pair a terminal, start a card payment, ask its state, cancel it where the provider can, refund it, list a day's payments (section 9.4) | The engine holds the money rules; the provider is replaceable per restaurant; a simulated provider makes every case testable |
+| Timed jobs | Settle payments whose outcome is unknown; compare our records with the provider's each day; renew Square's 30-day access; send refunds that were waiting for a Helcim batch to close | Run as founder commands on a timer of the operating system. No worker platform is added |
 
 **What is deliberately absent.** No message broker, no cache, no second service, no second database product, no code installed on tills. A timed job inside the application's own process, or a queue, would need a new decision record (ADR-0006 says "nothing else").
 
@@ -272,7 +277,7 @@ flowchart LR
 | Receipt printer | The printer asks an address for jobs every few seconds and reports the result. Epson calls this Server Direct Print; Star calls it CloudPRNT | Epson: the printer "periodically" asks a web server and prints the reply; TM-m30III and TM-T88VII are among the supporting models [SNIPPET, S-5]. Star: default asking interval 5 seconds on mC-Print3 and TSP100IV [SNIPPET, S-6] |
 | Cash drawer | Wired to the receipt printer; opened by a command inside a print job | Star: the server "can control peripherals connected to the printer (e.g. cash drawer…)" [SNIPPET, S-6]. Epson: standard drawer port [NOT VERIFIED for Server Direct Print] |
 | Kitchen printer | The same mechanism, on an impact printer that survives heat | Star SP700 series supports CloudPRNT [SNIPPET, S-6] |
-| Card terminal | Server to provider to terminal (section 9) | Section 9 |
+| Card terminal | Server to provider to terminal (section 9). A terminal belongs to one provider and one merchant account (section 13.4) | Section 9.3 |
 | Barcode scanner | USB, typing like a keyboard | Standard behaviour [NOT VERIFIED per model] |
 | Kitchen screen | A browser page on any screen | Nothing to integrate |
 | Customer-facing display | The card terminal's own screen shows the amount; a second browser page if an itemised display is wanted | — |
@@ -332,7 +337,7 @@ Conflicts are avoided, not resolved. Every kind of record has exactly one place 
 | Online orders (website, chat, voice) | Cloud | Down to the hub, to be shown and cooked |
 | In-store checks, orders, tenders, cash movements, drawer sessions, kitchen status | Hub | Up to the cloud, as appended records |
 | Status of an online order (accepted, ready) | Hub while it is the store's working system | Up to the cloud |
-| Card payments | The payment provider is the authority; both sides record what it says | Both ways, by provider reference |
+| Card payments | The payment provider is the authority. The cloud talks to it; the hub records the result the cloud passes down | Both ways, by provider reference |
 
 ```mermaid
 sequenceDiagram
@@ -363,7 +368,7 @@ sequenceDiagram
 | The restaurant's router fails | Till down. Outage procedure | Till down. Outage procedure. **No design in this plan survives this** |
 | A till loses power in the middle of a sale | The sale is on the server up to the last accepted command; the till reopens the ticket | The same, from the hub |
 | A printer runs out of paper or goes offline | The job stays "waiting", then "failed"; the till offers another printer or a retry | The same |
-| The provider does not answer after a card was presented | The payment is "unknown". The till will not charge again; it asks the provider until it knows (section 9.3) | The same, when the internet returns |
+| The provider does not answer after a card was presented | The payment is "unknown". The till will not charge again; it asks the provider until it knows (section 9.5) | The same, when the internet returns |
 | The same command arrives twice | The second is recognised by its label and returns the first result | The same; and between hub and cloud by sequence |
 | Two tills act on one check | One wins; the other is shown the new state | The same |
 | The cloud service is down | Till down. Outage procedure | The store works |
@@ -373,27 +378,97 @@ sequenceDiagram
 
 - **A card payment needs the provider.** The till in this design never sees a card, so it cannot store one to charge later. Only the provider's own device can do that.
 - **Square.** A forum answer reviewed by Square staff says the Terminal API does not support offline mode; Square's own till application on the same hardware does, storing payments on the device for upload within a set window [SNIPPET, S-1, S-2]. So offline card payments exist on Square hardware but **not for a third-party till driving the terminal**.
+- **Helcim.** Its hardware API sends each request through Helcim's servers to the terminal, and answers "device not listening" when the terminal cannot be reached [F-14]. No offline mode for a third-party till is documented [SNIPPET, S-22].
 - **Stripe.** Its smart readers support offline mode, but Stripe's documentation says the server-driven integration and the JavaScript SDK do not; the mobile SDK does [SNIPPET, S-4]. Offline cards on Stripe would therefore need a native application — the path section 7.3 avoids.
 - **So, in this design, while the internet is down:** cash; or a card taken on the restaurant's separate standalone terminal and recorded in the till as an "external card" tender with a reference typed by staff; or no card. A provider's offline payments also carry the risk that a stored card is later declined, and that loss is the restaurant's.
-- **To confirm** before E2 is specified: the provider's current documentation, read directly, since both findings above are search summaries.
+- **With a store hub, cards still need the cloud.** Provider credentials stay in the cloud and never travel to a hub (section 9.6), so a card payment always goes till → cloud → provider. A hub keeps the restaurant working; it does not take cards offline.
+- **To confirm** before E2 is specified: each provider's answer in writing, since the offline findings above are search summaries (PA-4).
 
 ## 9. Payments
 
-### 9.1 Principles
+### 9.1 The owner's decisions of 2026-12-18, and what follows from them
 
-1. **The product never receives a card number.** The terminal takes the card and speaks to the provider. The product sends an amount and receives a result and a reference. Square states that its terminal "ensures PCI compliance" for the hardware side [SNIPPET, S-3].
-2. **The product's own compliance position is not established.** No authoritative statement was found on what a third-party till that drives a terminal must itself validate under PCI DSS [SNIPPET, S-12]. This goes to the provider's developer support and into Q-006 before any real payment.
-3. **The restaurant is the merchant.** It connects its own provider account; money goes from the customer to the restaurant. The product does not hold or pass on money. This is the recommended answer to D-1 for in-person payment and is not decided.
-4. **Money rules live in the engine.** What is owed, what has been paid, whether a refund is allowed — decided by our records, in whole cents, in one transaction. The provider is asked to move money; it is not asked what a check owes.
-5. **A simulated provider comes first** (the pattern of REQ-085): approve, decline, cancel, time out, answer late, answer twice. Every rule is tested against it before a real terminal exists.
+**Decided (OC):** two primary processors — **Square**, for restaurants already using it, and **Helcim**, for restaurants that want interchange-plus pricing (the card networks' cost passed through, plus a fixed margin). One provider-independent boundary with a separate adapter for each. The processor is set per restaurant or location. Refunds go through the provider that took the payment. No raw card data is stored. Sequence: the MVP uninterrupted; then the boundary with Square; then Helcim; embedded payments later.
 
-### 9.2 The boundary
+| The owner's sequence | In this plan |
+|---|---|
+| Current MVP, uninterrupted | Stages A to C. Nothing changes (section 5) |
+| POS Phase 1 — abstraction layer and Square | **E1** (boundary, simulated provider, Square in its sandbox) and **E2** (Square on a real terminal) |
+| POS Phase 2 — Helcim | **EH** (section 15.5), after E2 |
+| Future — embedded payments (Finix or similar) | Listed in section 9.11. Not planned, not estimated |
 
-Four operations, deliberately few: **start** a card payment for an amount on a named terminal; **cancel** one not yet completed; **ask** the state of one; **refund** a completed one, in whole or part. Plus one inward path: the provider's signed notification that a payment changed state. Everything else — tips, receipts, surcharges — is our data, not the boundary's.
+Both providers' official documentation was opened and read for this section. Tags **[F-n]** point to those pages in section 20.
 
-Stripe Terminal's server-driven integration has the same shape [SNIPPET, S-4], which is some evidence the boundary is not Square-shaped. It is not designed further until a second provider is actually wanted.
+**What reading the documentation changes.**
 
-### 9.3 A card payment, step by step
+1. **Two processors is a sound choice for the design.** Two real and quite different APIs keep the boundary honest in a way one real and one simulated provider could not. The cost is about 125–200 founder hours for Helcim itself and 25–45 to make the foundation serve more than one processor (ESTIMATE, section 16), a second terminal model to test, and every drill done twice.
+2. **The two are not equal in what they let a third-party till do.** Helcim's hardware API is much thinner than Square's (section 9.3). Four things in the owner's list are not available on it as documented: cancelling a payment from the till; an idempotency key on the request that starts a payment; a partial refund on the day of sale; and the fee for each payment. Tips on the terminal are unconfirmed. Each is designed around below, and none prevents the integration.
+3. **"Revenue sharing" means two different things.** With Square the product can add its own fee to each payment — an amount the product sets [F-4]. With Helcim the product receives a share of *Helcim's* profit, on terms Helcim sets, if Helcim approves it as a revenue partner [F-21, F-22]. Whether to take either is a pricing decision (D-7) and is not made here.
+4. **Online and in-person are different stages.** Online payment is Stage C's (M-3; requirements Appendix A). In-person is Stage E's. One provider account serves both, through the same boundary (section 9.9).
+5. **Embedded payments is a different business.** The product would stand in the money flow: it would board merchants, answer for their chargebacks and carry regulatory duties. The design leaves it possible and builds nothing for it (section 9.11).
+
+### 9.2 Principles
+
+1. **The product never receives a card number.** In person, the terminal takes the card and speaks to the provider; "sensitive card information stays on the device" (Helcim [F-12]); Square's terminal "ensures PCI compliance" [F-1]. Online, the card is typed into the provider's own fields — Square's Web Payments SDK returns a single-use token [F-9]; HelcimPay.js runs in an iFrame, for which Helcim asks the merchant only for the shortest PCI questionnaire, SAQ-A [F-23]. The product stores a brand and the last four digits for receipts, and nothing else about a card.
+2. **The product's own compliance position is still not established.** Neither provider's pages say what a third-party till that drives their terminals must itself validate. This goes to each provider's support and into Q-006 before any real payment (PA-3).
+3. **The restaurant is the merchant.** It holds its own Square or Helcim account; money goes from the customer to the restaurant. The product does not hold or pass on money. This is implied by the owner's decision and is still D-1 in the brief (PC-6).
+4. **Money rules live in the engine.** What is owed, what is paid, whether a refund is allowed — decided from our own records, in whole cents, in one transaction. A provider is asked to move money. It is never asked what a check owes.
+5. **Everything outside the adapters is provider-blind.** Orders, checks, the till, kitchen screens and reports read tenders and refunds. They never read a provider's name to decide what to do, only a tender's own recorded facts. Loyalty is in the owner's list; the brief excludes it (§10) and this plan does not add it. If it is ever built, the same rule applies.
+6. **What a provider cannot do is declared, not faked.** Each adapter states its capabilities (section 9.4). The till shows or hides an action accordingly.
+7. **A simulated provider comes first** (the pattern of REQ-085): approve, decline, cancel, time out, answer late, answer twice, answer with a different amount. Every rule is tested against it before a real terminal exists.
+
+### 9.3 What each provider's API allows
+
+Read on 2026-12-18. "Not documented" means not found in the pages read, not that it is impossible.
+
+| | Square | Helcim |
+|---|---|---|
+| In-person API | Terminal API, with the Devices, Payments and Refunds APIs. "Any device on any operating system" [F-1, F-3] | Payment Hardware API, with the Payment API [F-11, F-12] |
+| Terminals it drives | Square Terminal [F-3] | Smart Terminal GEN1 and GEN2; Card Reader GEN3 [F-12] |
+| Countries | US, Canada, UK, Australia, Ireland, Spain, France, Japan [SNIPPET, S-19] | US and Canada; the merchant's own currency only [F-14, F-24] |
+| How the product gets access | The seller signs in to Square and grants named permissions (OAuth). Access tokens last 30 days; a refresh token renews them and can be revoked [F-8] | A long-lived API token for the merchant's account, sent with every request. It reaches the product by Helcim's webhook when a referred merchant is approved, or is created by the merchant by hand [F-11, F-21] |
+| Pairing a terminal | The product asks the Devices API for a code; the seller types it into the terminal. Codes made in Square's dashboard do not work [F-2, S-19] | The terminal is switched to "pairing mode" and shows a four-character code, which the product stores. A "ping" makes the terminal show a message, to prove the link. The code survives sleep and power-off [F-13] |
+| Starting a payment | A checkout request with the amount, the device and options (tip screen, receipt screen) [F-1, F-2] | A purchase request with the amount as a decimal number, the device code, and optionally an invoice number [F-14] |
+| What the answer means | A checkout object with a state: pending, in progress, completed, cancelled [F-2] | "202 Accepted … does not indicate that the requested action was completed" [F-14] |
+| A second request to a busy terminal | Not documented | "does not use a queue … the second request will be discarded" [F-14] |
+| Repeat-safe start | Idempotency keys: the same key and content returns the first result [F-5] | **None documented** on the purchase request. Keys exist only on the Payment API, and are forgotten after five minutes [F-14, F-18] |
+| Cancelling from the till | Yes, while pending or in progress. If the customer has already paid, it completes [F-2] | **No.** Only the customer or staff on the terminal; the product is told by a "terminalCancel" notification [F-14, F-16] |
+| Learning the result | A notification carrying the whole checkout, or by asking for it. "A COMPLETED checkout might not have collected the exact total you requested" — the payment record must be read [F-2] | A notification carrying only an identifier and a type; the product must then fetch the transaction [F-16] |
+| Finding a payment whose result never arrived | Ask for the checkout by its identifier; search by terminal, time and state. Checkouts are deleted after 30 days; the payment record is permanent [F-1, F-2] | List transactions filtered by invoice number [F-26] — so every attempt must carry its own unique invoice number |
+| Notifications | One subscription for the product. Signed. Retried for up to 24 hours. May arrive twice or out of order; each carries an event identifier [F-6] | Switched on **by hand in each merchant's Helcim account**, with a delivery address and a per-merchant secret. Signed. Retried for about a day [F-16] |
+| Tips | A tip screen on the terminal, set per checkout [F-1] | No tip field on the request [F-14]. Whether the terminal's own tip screen appears in pairing mode is not documented [SNIPPET, S-21] |
+| Amount changed by the terminal | By a tip [F-2] | By "Fee Saver", Helcim's surcharge, if the merchant has it on [F-13, F-17] |
+| Split tender | Not inside one checkout; the till sends several [F-1] | Several purchases. A check that declines the same card, name and amount within five minutes is documented for the API and HelcimPay.js; hardware is not mentioned [F-18] |
+| Refund, credit card | Refunds API: full or partial, up to 20 per payment, within a year; the refund is pending, then completed, failed or rejected [F-7] | Payment API: full or partial, **only once the day's batch has closed**. Before that, only a "reverse" of the full amount [F-19] |
+| Refund, Canadian debit (Interac) | On the terminal, card present [F-1] | On the terminal, card present, after the batch has closed [F-15] |
+| Fee for each payment | A total fee on the payment record; no breakdown [F-4] | Not documented in the transaction record |
+| Money for the product | An application fee on each payment, up to 90% of it; needs an extra permission; paid into the developer's own Square account; tax reporting applies [F-2, F-4] | A share of Helcim's net revenue, paid by Helcim, counted only on requests that carry the partner's token; "will not have the functionality to retroactively reconcile" [F-21, F-22] |
+| Approval needed | None found to use the APIs. A keyword scan of the developer terms found no clause against a competing till; the terms were not read in full [F-10] | To earn revenue: yes — Helcim approves partners "in its sole discretion", and a partner "may be a Non-Revenue Partner". To integrate at all: a developer test account, asked for by email [F-17, F-22] |
+| Testing | A sandbox with fixed test terminals for set outcomes; no physical terminal in the sandbox [F-1] | No simulated terminal: a real device on a test account, bought or lent for three months. Declines are produced by the cents of the amount [F-17] |
+| Request limits | Not read | Per merchant: 5 at once, 100 a minute, 3,000 an hour [F-20] |
+| Working without the internet | No, for a third-party till [SNIPPET, S-1] | Not documented [SNIPPET, S-22] |
+
+### 9.4 The boundary
+
+One port, in the engine's own terms. An adapter per provider implements it; the simulated provider is a third. Amounts cross it in whole cents; an adapter converts (Helcim takes decimals).
+
+| Group | Operation | Notes |
+|---|---|---|
+| Account | Begin connecting; finish connecting; renew credentials; disconnect | Square: OAuth. Helcim: referral and webhook, or a pasted token |
+| Terminals | List; pair; check that one is reachable | Square: device code. Helcim: stored code and ping |
+| In person | Start a card payment on a terminal; ask its state; cancel it | Cancel only where the adapter declares it can |
+| Online | Prepare a payment for the provider's own card fields; confirm it | Stage C. Section 9.9 |
+| Refunds | Refund all or part of a payment; ask a refund's state | Always against the account that took the payment |
+| Notifications | Check a message's signature; turn it into "look at payment X" | The message is never believed for an amount: the adapter then asks the provider |
+| Reconciliation | List the provider's payments and refunds for a day; fees where reported | Section 9.8 |
+
+**Capabilities an adapter declares.** Cancel from the till · tip collected on the terminal · the terminal may change the amount · partial refund before settlement · refund needs the card present · fee reported per payment · platform fee per payment · a simulated terminal exists. The engine and the till read these; they never ask "is this Square?".
+
+**The alternative considered.** A "lowest common denominator" boundary — only what both providers can do — would be simpler and would throw away Square's cancel and tip screen for every restaurant. A boundary that exposed each provider's own objects would leak provider logic into the till. Declared capabilities sit between the two: one more small table to maintain, and each new provider is a new adapter plus a row of answers.
+
+**When it would be outgrown.** A provider whose terminal must be driven from the device itself, not from a server — Stripe's offline mode, for example (section 8.6). That would be a client decision first (section 7.3), and only then an adapter.
+
+### 9.5 A card payment, step by step
 
 ```mermaid
 stateDiagram-v2
@@ -404,9 +479,9 @@ stateDiagram-v2
   InProgress --> Declined: provider reports declined
   InProgress --> Cancelled: staff or customer cancelled
   InProgress --> Unknown: no answer within the wait
-  Unknown --> Approved: provider asked — completed
-  Unknown --> Declined: provider asked — not completed
-  Unknown --> Cancelled: provider asked — cancelled
+  Unknown --> Approved: provider asked, completed
+  Unknown --> Declined: provider asked, not completed
+  Unknown --> Cancelled: provider asked, cancelled
   Approved --> [*]
   Declined --> [*]
   Cancelled --> [*]
@@ -414,33 +489,137 @@ stateDiagram-v2
 ```
 
 1. Staff choose Card. The engine records a payment *attempt* with its own unique label, in a committed transaction, **before** anything is sent.
-2. The engine sends the request to the provider with that label as the provider's idempotency key. A repeat of the request cannot create a second charge.
-3. The terminal shows the amount; the customer pays or cancels.
-4. The result arrives two ways — the provider's notification, and the till asking — whichever is first. Both lead to the same command, which applies a result once.
-5. **Unknown is a state of its own.** While an attempt is unknown, the check cannot be closed, another card attempt for the same amount cannot be started, and the till says so in plain words. A timed job keeps asking the provider. A person can resolve it by hand only with an override, which is recorded.
-6. On approval the tender is recorded, and if the check is now fully paid it closes — all in one transaction.
+2. **One attempt per terminal at a time**, enforced by the database. A terminal that is busy cannot be sent a second request by any till. This matters most for Helcim, which silently discards one.
+3. The adapter sends the request carrying the label: as Square's idempotency key and reference; as Helcim's invoice number.
+4. The terminal shows the amount; the customer pays or cancels.
+5. The result arrives two ways — the provider's notification, and the till asking — whichever is first. Both lead to one command that reads the payment from the provider and applies it once.
+6. **The amount approved is read, never assumed.** A tip or a surcharge can make it differ from the amount requested. The tender stores what was requested, what was approved, the tip and any surcharge as separate figures.
+7. **Unknown is a state of its own.** While an attempt is unknown, the check cannot be closed, the terminal takes no new request, and the till says so in plain words. A timed job keeps asking the provider. A person may settle it by hand only with an override, which is recorded.
+8. On approval the tender is recorded, and if the check is now fully paid it closes — all in one transaction.
 
-This is the same rule the product already follows for carts — after an unknown outcome, find out; never repeat blindly (api.md §5) — applied to money, where the provider's key makes the retry safe.
+**How "unknown" is settled, per provider.**
 
-### 9.4 The rest
+| | Square | Helcim |
+|---|---|---|
+| Safe to send the same request again | Yes — the idempotency key returns the first result [F-5] | **No.** There is no key. The request is never repeated; the product looks instead |
+| How the product looks | Asks for the checkout by its identifier [F-2] | Lists transactions with the attempt's invoice number [F-26] |
+| "Not paid" is certain when | The checkout is cancelled, or cancelling it succeeds | A cancel notification arrives, or a declined transaction is found. If nothing is found, it is **not** certain: the customer may still be at the terminal |
+| So the till | Offers Cancel | Says "finish or cancel on the terminal", keeps looking, and after a set wait lets a manager settle it by hand |
+
+Open for Helcim's support before EH is specified (PA-13): what a cancel notification carries that ties it to a request; how long the terminal waits; whether a request's state can be asked directly.
+
+This is the rule the product already follows for carts — after an unknown outcome, find out; never repeat blindly (api.md §5) — applied to money.
+
+### 9.6 Accounts, onboarding, credentials, and changing processor
+
+- **A provider account** is one restaurant's connection to one provider: which provider, the merchant and location identifiers, the encrypted credentials, the notification secret, and a state.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Connecting
+  Connecting --> AwaitingApproval: provider must approve the merchant
+  Connecting --> Active: access granted
+  AwaitingApproval --> Active: approved
+  AwaitingApproval --> Refused: declined
+  Active --> RefundsOnly: restaurant switched processor
+  Active --> Suspended: access revoked or failing
+  Suspended --> Active: reconnected
+  RefundsOnly --> Archived: refund window passed
+  Refused --> [*]
+  Archived --> [*]
+```
+
+- **Square onboarding.** An existing Square seller signs in to Square and grants the product the permissions it needs — payments read and write, device codes, and the fee permission only if a fee is ever charged [F-2, F-8]. The product never sees the seller's password. A timed job renews the 30-day token well before it lapses; a failure raises an alert and moves the account to Suspended.
+- **Helcim onboarding.** Two routes. *Referred:* the restaurant registers with Helcim through the product's partner link, which carries the product's own identifier for that restaurant; Helcim reviews the business and, on approval, sends the product that merchant's API token by signed webhook [F-21]. *Already a Helcim merchant:* the restaurant creates an API token in its Helcim account and enters it once. In both, a manager must also switch on webhooks in the Helcim account and enter the delivery address the product shows, and the product stores the secret Helcim shows [F-16]. **There is no sandbox for referrals: a test registration creates a real Helcim account** [F-21].
+- **Credentials.** Encrypted with a key held outside the database; never logged, never in an error, never in a record sent to a hub, never shown again after entry. Least privilege: only the permissions above for Square; for Helcim, a token limited to taking and refunding payments if Helcim allows it — the token Helcim generates for a referred merchant has "read / write permissions and admin processing privileges" [F-21], which is more than the product needs (PA-15).
+- **One address for each merchant's notifications.** Square sends all sellers' notifications to one address and names the merchant inside. Helcim sends each merchant's to the address that merchant entered, so the product gives each restaurant its own unguessable address, and checks every message against that restaurant's secret.
+- **Set per restaurant.** A restaurant has one account marked "takes in-person payments" and one marked "takes online payments". They may be the same.
+- **Changing processor loses nothing.** Tenders, refunds and attempts are the product's own records, each naming the account it was taken on. Switching means: connect the new account; pair the new terminals; move the "takes payments" mark at the start of a business day. The old account becomes **refunds only** — its credentials are kept so that a refund still goes "through the original payment provider" — and is archived once its refund window has passed (a year on Square [F-7]). Reports read the product's records and are unaffected. What does not move: saved cards, and the old provider's own reports.
+
+### 9.7 Tenders, tips, splits, refunds, cash, reconciliation
 
 | Topic | Design at planning depth |
 |---|---|
-| Cash | A tender recorded at once, with the amount handed over and the change. A movement is written to the open drawer session in the same transaction. No session open → no cash tender |
-| Split tenders | A check has many tenders; it closes when they sum exactly to what is owed. Splitting evenly gives the odd cent to the first share, by rule, and tests prove the shares always sum to the total |
-| Split checks | By item or by seat: lines move to a new check before payment. An order's lines never change; only which check they are billed on |
-| Tips | Entered on the terminal or on the till; stored as their own amount on the tender; never part of sales or tax |
-| Refunds | A new record pointing at the original tender, for an amount up to what remains un-refunded. Card refunds go through the boundary; cash refunds move the drawer. Always a named person and a reason; above a set amount, an override |
+| Cash | A tender recorded at once, with the amount handed over and the change. A movement is written to the open drawer session in the same transaction. No session open → no cash tender. Not sent to any provider |
+| Card and contactless | One attempt on one terminal (section 9.5). Tap, chip and phone wallets are the terminal's business; the tender records which was used when the provider reports it |
+| External card | A card taken on a terminal the product does not drive, recorded with a reference typed by staff. For outages and for a restaurant between processors |
+| Split tenders | A check has many tenders; it closes when they sum exactly to what is owed. One checkout or purchase per share [F-1]. Splitting evenly gives the odd cent to the first share, by rule. Two equal shares on one card within five minutes may be declined on Helcim [F-18] — to be tested on hardware (PA-18) |
+| Split checks | By item or by seat: lines move to a new check before payment. An order's lines never change; only which check bills them |
+| Tips | Stored as their own amount on the tender; never part of sales or tax. Where the adapter declares "tip on the terminal" (Square), the customer adds it there and the product reads it back. Otherwise the tip is entered on the till first and included in the amount sent |
+| Surcharges | Not planned. A terminal that adds one (Helcim's Fee Saver) changes the amount; the first Helcim version asks for it to be off. Card surcharging is restricted by law in some places — Q-006 |
+| Refunds | A new record pointing at the original tender, for an amount up to what remains un-refunded; a named person and a reason; above a set amount, an override. Always sent to the account that took the payment. States: requested → waiting → completed or failed. A failed card refund is shown, and can be given in cash instead [F-7] |
+| Refund timing | Square: at once [F-7]. Helcim: a full refund on the day is a reverse; a **partial** refund on the day waits for the batch to close, and the product sends it then by itself, telling staff "will be refunded tonight" [F-19]. The product never forces a batch to settle |
 | Voids | Before payment: a void record on a line or a check, with person and reason. After payment: a refund, never a void |
-| Surcharges and fees | Not planned. Card surcharging is restricted by law in some places — part of Q-006 |
-| Reconciliation | Each day, the provider's list of payments is compared with ours by reference and amount. Three reports: ours without theirs, theirs without ours, amounts that differ. Expected count of each: 0 |
+| Cancelling | Before the customer has paid: from the till where the adapter can; otherwise on the terminal. After: a refund |
 | Disputes | Shown from the provider; handled by the restaurant with the provider |
-| Platform fee | Square's current documentation shows an application fee on a terminal checkout; older answers said it was unsupported [SNIPPET, S-11]. Whether to take one is D-7 and is not assumed |
-| Testing without hardware | Square's sandbox has no physical terminal; fixed test device identifiers produce set outcomes [SNIPPET, S-11]. Real-device tests need a real terminal and a real account in a controlled test |
+| Testing | Section 14 |
 
-### 9.5 Costs to the restaurant
+### 9.8 Reconciliation, fees, effective rate and platform revenue
 
-Square Terminal about $299; in-person fee 2.6% + 15¢ on Square's free plan [SNIPPET, S-10]. Stripe's reader about $249 for the WisePOS E [SNIPPET, S-15]; its US in-person fee was not confirmed. These are the restaurant's costs, not the product's, and they matter for the pitch: a restaurant already on another processor will compare.
+Three kinds of figure, kept apart from each other and from sales.
+
+| Figure | What it is | Where it comes from |
+|---|---|---|
+| **Reconciliation differences** | Our tenders and refunds against the provider's, by reference and amount, each day and per account. Three lists: ours without theirs, theirs without ours, amounts that differ. Expected length of each: 0 | Helcim lists transactions by date [F-26]; Square searches checkouts by time [F-2] |
+| **Processing fee** | What the provider charged the restaurant | Square: a total per payment, which may arrive after the payment [F-4]. Helcim: not per payment in the pages read; with interchange-plus the true cost is known only after settlement, so it is taken from the statement, by period (PA-14) |
+| **Effective rate** | Fees ÷ card sales over a period, per account — the one number that lets a restaurant compare processors | Worked out from the two rows above; shown as "not reported" where fees are missing, never guessed |
+| **Platform revenue** | What the product earned from payments. *Potential* until the owner decides to take it (D-7) | Square: the fee the product set on each payment, recorded on the tender [F-4]. Helcim: a monthly figure from Helcim's statement; the product records only whether each request carried its partner token and was accepted — Helcim returns a header saying so [F-21] |
+
+A fee is never subtracted from sales or from a check. Reports show sales, then tips, then fees and revenue in their own section.
+
+### 9.9 Online payments (Stage C)
+
+The same account and the same boundary. The card is typed into the provider's own fields in the diner's browser.
+
+| | Square | Helcim |
+|---|---|---|
+| How | The Web Payments SDK renders the card form and returns a single-use token; the server charges it through the Payments API with an idempotency key [F-5, F-9] | The server opens a checkout session and receives two tokens, valid for 60 minutes; the browser shows the HelcimPay.js iFrame; the server then validates the answer [F-24, S-24] |
+| Wallets | Not read | Google Pay only is documented [F-24] |
+| Conditions | A secure (HTTPS) page and a content security policy [F-9] | The site must be allowed in the merchant's Helcim account; local addresses are not supported by default [F-24, S-24] |
+
+Two consequences for Stage C, recorded now and decided there: an online payment page cannot be exercised from the isolated Stage A set-up without each provider's test arrangements; and the rule that the assistant never takes a card number (brief §10) is unaffected, because the assistant hands over to the same provider fields.
+
+### 9.10 Requirements at planning depth
+
+The owner's list of 2026-12-18, turned into testable statements. Local identifiers; they become `REQ-###` when a sub-phase is taken up.
+
+| ID | Statement | Acceptance (planning depth) |
+|---|---|---|
+| PY-1 | One boundary; an adapter per provider | No code outside an adapter names a provider — checked by the import rule (ADR-0002). The full test suite passes against the simulated provider with no adapter loaded |
+| PY-2 | Processor set per restaurant or location | Two restaurants in one test run, one on each provider: each one's payments reach only its own account |
+| PY-3 | Cash, card, contactless, tips, split payments | Each tender type recorded with its own amounts; a check closes only when paid exactly |
+| PY-4 | Cancellation | Where the adapter can cancel, a cancelled attempt never charges. Where it cannot, the till says so and offers no Cancel button |
+| PY-5 | Partial and full refunds through the original provider | A refund reaches the account that took the payment, even after the restaurant has switched. Refunds never exceed the tender, under two at once |
+| PY-6 | No duplicate payment | For each provider: the reply is dropped after the provider accepts; the notification arrives twice; two tills pay one check. In every case the customer is charged once and the check is paid once |
+| PY-7 | Notifications verified | A message with a wrong signature, an old timestamp or a repeated identifier changes nothing |
+| PY-8 | Provider-independent history | A report for a period that spans a change of processor shows every tender and refund once, with one set of totals |
+| PY-9 | Fees, effective rate and platform revenue kept separate | None appears in sales, tax or tips. A missing fee shows "not reported" |
+| PY-10 | Secure onboarding and credentials | No credential appears in any log, error, export or hub record — tested by planting a marked value. A revoked or expired credential suspends the account and alerts the founder |
+| PY-11 | Changing processor | The drill of section 18.3 passes: no record lost, old refunds still work, reports unchanged |
+| PY-12 | Terminal replacement | A failed terminal is replaced and taking payments in under ten minutes (p), by following the runbook; its history stays |
+| PY-13 | No raw card data | No field, log or message holds a card number, expiry or security code — checked by a scan of the schema and of a day's logs |
+| PY-14 | Daily reconciliation | Section 9.8's three lists are empty on a clean day, per account; a planted difference is reported |
+
+### 9.11 Later providers, and embedded payments
+
+| Provider | Fit with the boundary | What would be new |
+|---|---|---|
+| Stripe Terminal | Its server-driven mode has the same shape: start on a reader, cancel, notifications, idempotency keys [SNIPPET, S-4] | An adapter. Offline card payments would need its mobile SDK, which is a client decision (section 7.3) |
+| CardPointe | Not researched | — |
+| Finix and other embedded providers | The payment operations fit. The **account** side differs: the product would create and board the merchant, not connect to an account the merchant already holds [SNIPPET, S-23] | Underwriting and identity checks, payout handling, chargeback liability, and legal duties that go with standing in the money flow |
+
+The provider-account state machine of section 9.6 already has "awaiting approval", and an account does not assume who created it. That is the whole of what is done for embedded payments now. **White-label processing and a share of processing revenue are business decisions with legal weight** (D-7, Q-006): nothing here should be read as a plan to become a payment facilitator.
+
+### 9.12 Costs to the restaurant
+
+| | Square | Helcim |
+|---|---|---|
+| Terminal | $299 [SNIPPET, S-10] | Smart Terminal $349, or 12 payments of $32; Card Reader $199 [F-25] |
+| Monthly fee | $0 on the free plan [SNIPPET, S-10] | $0 [SNIPPET, S-20] |
+| In-person rate | 2.6% + 15¢, flat, on the free plan [SNIPPET, S-10] | Interchange plus a margin that falls with volume — reported as 0.40% + 8¢ at the lowest tier; Helcim's own pages quote an average near 1.8% + 8¢ [SNIPPET, S-20] |
+| Chargeback | Not read | $15, refunded if the merchant wins [F-25] |
+
+These are the restaurant's costs, not the product's. They are the reason for offering both: a restaurant already on Square keeps its account; a restaurant that wants a lower rate has somewhere to go.
 
 ## 10. Data: proposed entities
 
@@ -471,6 +650,11 @@ erDiagram
   KITCHEN_STATION ||--o{ KITCHEN_TICKET : receives
   PRINTER ||--o{ PRINT_JOB : prints
   STAFF_MEMBER ||--o{ OVERRIDE : approves
+  RESTAURANT ||--o{ PROVIDER_ACCOUNT : connects
+  PROVIDER_ACCOUNT ||--o{ CARD_TERMINAL : drives
+  PROVIDER_ACCOUNT ||--o{ TENDER : took
+  CARD_TERMINAL ||--o{ PAYMENT_ATTEMPT : runs
+  TENDER ||--o{ PROCESSING_FEE : cost
 ```
 
 - **An order stays what it is today**: created once from a confirmed cart, never changed. At a table, each round sent to the kitchen is one order.
@@ -488,9 +672,13 @@ erDiagram
 | Device; register | A paired screen or printer; a till position | A device holds a long random credential issued at pairing; revocable | E1 |
 | Check | Owner restaurant, type, table, opened by, state, totals as stored facts | Totals are stored when it closes and re-derivable from its parts; a check proves the two agree | E1 |
 | Check adjustment | A discount, service charge, free item, or void, with person and reason | Appended; never edited | E1 |
-| Tender | Method, amount, tip, change given, provider reference | Appended | E1 |
-| Payment attempt | One try at a card payment and each change of its state | Unique label per attempt; states of section 9.3 | E1 |
-| Refund | Which tender, amount, person, reason, provider reference | Sum of refunds ≤ tender, enforced under a lock | E2 |
+| Provider account | One restaurant's connection to one processor: which one, merchant and location identifiers, encrypted credentials, notification secret, state, which kinds of payment it takes | States of section 9.6. Credentials in a separate, tightly restricted table. Never deleted while a tender refers to it | E1 |
+| Card terminal | A provider's device: its account, the provider's identifier or code for it, the register it serves, state | Retired, never deleted. At most one unfinished attempt each | E1 |
+| Tender | Method; amount requested and approved; tip; surcharge; change given; the provider account and the provider's reference; card brand and last four digits | Appended. No other card detail, ever | E1 |
+| Payment attempt | One try at a card payment on one terminal, and each change of its state | Unique label per attempt, sent to the provider as its key or invoice number; states of section 9.5 | E1 |
+| Provider notification | Each message received: provider, its identifier, when received, when acted on | The identifier is unique per provider, so a repeat is ignored | E1 |
+| Refund | Which tender, amount, person, reason, state, provider reference | Sum of refunds ≤ tender, enforced under a lock. Sent to the tender's own provider account. May wait for settlement (section 9.7) | E2 |
+| Processing fee; platform revenue | What the provider charged, per tender where reported or per period; what the product earned, per tender or per period | Never part of sales. "Not reported" is a recorded fact, not a zero | E2 |
 | Drawer session; cash movement | Opening float, closing count, variance; each movement in or out | One open session per register | E2 |
 | Tax category; order tax line | Which rate an item carries; tax per rate per order | Replaces the single rate when needed | E1 |
 | Kitchen station; kitchen ticket; ticket item | Where an item is cooked; what was sent; item progress | Routing by item category | E2 basic, E4 full |
@@ -514,6 +702,10 @@ Each becomes a database constraint or a tested engine rule, and one check comman
 6. A drawer session's expected cash equals its float plus its movements; the variance is what was counted minus that.
 7. Every override names two people: who asked and who approved.
 8. Every record names its restaurant, and no record refers to another restaurant's.
+9. Every card tender names one provider account, and every refund of it names the same account.
+10. A terminal has at most one unfinished payment attempt.
+11. A restaurant has at most one account taking in-person payments and one taking online payments at a time.
+12. A tender's approved amount equals its share of the check plus its tip plus its surcharge.
 
 ## 11. APIs and record contracts
 
@@ -526,8 +718,8 @@ Outline only; `software-architect` writes the contracts per sub-phase in [api.md
 | `/api/register/…` | The till | Open a ticket; add, change, remove a line; hold; send; open, split, merge, void a check; add a tender; start, cancel, ask a card payment; refund; open, count, close a drawer session; paid in, paid out; no-sale | Paired device **and** signed-in staff member |
 | `/api/kitchen/…` | Kitchen screens | List tickets for a station; start, ready, bump, recall an item or ticket | Paired device |
 | `/api/print/…` | Printers | Ask for the next job; report a result | A secret token in the printer's address, one per printer |
-| `/api/provider/…` | Payment providers | Receive a notification | The provider's signature on each message |
-| `/api/manage/…` | Managers | Menu, staff, devices, tables, reports, day close | Signed-in staff member with the permission |
+| `/api/provider/…` | Payment providers | Receive a notification. One address for Square; one unguessable address per restaurant for Helcim (section 9.6) | The provider's signature on each message, a recent timestamp, and an identifier not seen before |
+| `/api/manage/…` | Managers | Menu, staff, devices, tables, reports, day close; connect or disconnect a processor account; pair, test and retire a card terminal; choose which account takes payments | Signed-in staff member with the permission |
 | `/api/hub/…` | A store hub (E3, if built) | Deliver records; fetch reference data; acknowledge | Mutual credentials issued at installation |
 | `/api/stream/…` | All screens | The existing tick, with channels for register and kitchen | As the screen's own group |
 
@@ -548,7 +740,7 @@ Envelope, the same for every type: a unique identifier; the restaurant; the orig
 | `order.created` | The order as stored: lines, options, prices, tax, menu revision | E3 |
 | `order.status_changed` | Order reference, from, to, reason | E3 |
 | `adjustment.recorded` | Kind, amount, reason, approver | E3 |
-| `tender.recorded`, `refund.recorded` | Method, amounts, provider reference | E3 |
+| `tender.recorded`, `refund.recorded` | Method, amounts, the provider account's reference and the provider's own reference. Never a credential | E3 |
 | `payment.attempt_changed` | Attempt label, state, provider reference | E3 |
 | `drawer.opened`, `drawer.movement`, `drawer.closed` | Session, amounts, counts, variance | E3 |
 | `kitchen.item_changed` | Ticket, item, state | E3 |
@@ -568,8 +760,9 @@ Rules: a type's payload only ever gains optional fields within a version; a rece
 | Overrides | A manager's PIN on the same till approves one named action. The record holds both people, the action and the reason | The owner's "manager overrides" with an audit trail |
 | Audit trail | Voids, refunds, discounts, no-sales, price changes, drawer counts, overrides and sign-ins are appended records the application's database role cannot change (the pattern of ADR-0013) | Most till fraud is voids, refunds and no-sales by insiders |
 | Restaurant separation | Enforced in the database before a second real restaurant (section 7.6); the second-restaurant fixture already in every test run proves it | One restaurant must never see another's sales |
-| Card data | Never received, stored, logged or typed (section 9.1). No field anywhere accepts a card number | Keeps PCI scope as small as it can be; confirm under Q-006 |
-| Provider credentials | The restaurant authorises the product through the provider's own sign-in; the resulting tokens are encrypted at rest, least scope, refreshable, revocable. Notifications are verified by signature | They can move money |
+| Card data | Never received, stored, logged or typed (section 9.2). No field anywhere accepts a card number | Keeps PCI scope as small as it can be; confirm under Q-006 |
+| Provider credentials | Square: the seller's own sign-in, the fewest permissions, tokens renewed by a timed job. Helcim: a long-lived API token. Both encrypted with a key kept outside the database, readable only by the payment adapters, never logged, never sent to a hub, never shown after entry; a restaurant can revoke at the provider at any time (section 9.6) | They can move money. A Helcim token does not expire by itself, so a leak stays useful until someone revokes it |
+| Provider notifications | Signature checked against that provider's — and for Helcim that restaurant's — secret; old timestamps refused; repeated identifiers ignored; the amount never taken from the message | Anyone can post to a public address |
 | Encryption | HTTPS everywhere (the owner's rule for production). Database and backups encrypted at rest by the host. A hub's disk encrypted | — |
 | Backups | Automatic, daily at least, with point-in-time recovery where the host offers it; kept off the main system; **a restore practised before any pilot and on a schedule** | A backup that has never been restored is a hope |
 | Updates | The cloud updates with schema changes that the old and the new version can both run against. A hub updates itself only outside service hours, keeps the previous version, and returns to it if a health check fails | A till that updates itself at 7 pm on a Friday is a lost service |
@@ -587,7 +780,7 @@ Rules: a type's payload only ever gains optional fields within a version; a rece
 | Receipt printer | **Standardise on one model** that fetches its own jobs, on a network cable | Every printer model is its own test of paper width, cutter, drawer port and status reporting |
 | Kitchen printer | One impact model that fetches its own jobs; or a kitchen screen instead | Thermal paper blackens near heat |
 | Cash drawer | Any standard printer-driven drawer | It is opened by the printer |
-| Card terminal | The first provider's own terminal | Section 9 |
+| Card terminal | The terminal of the restaurant's processor: Square Terminal, or a Helcim Smart Terminal | Section 13.4 |
 | Scanner | Any USB scanner that types like a keyboard | Only if the restaurant sells packaged goods |
 
 **Connections.** Network cable for everything that does not move (printers, fixed tills, hub). Wi-Fi for tablets carried around and for the card terminal if it must move. USB only between scanner and till, and drawer and printer. **Bluetooth is avoided**: pairings drop, and a browser cannot rely on them.
@@ -599,6 +792,8 @@ Retail listings seen in search summaries on 2026-12-18. They move; none is a quo
 | Item | Price | Tag |
 |---|---|---|
 | Square Terminal | $299 | [SNIPPET, S-10] |
+| Helcim Smart Terminal | $349, or 12 monthly payments of $32 | [F-25] |
+| Helcim Card Reader | $199 | [F-25] |
 | Stripe BBPOS WisePOS E reader | $249 (reseller listing); no official US price found for the S700 | [SNIPPET, S-15] |
 | Star mC-Print3 receipt printer | $388–$424 | [SNIPPET, S-7] |
 | Star TSP143IV receipt printer (listing names CloudPRNT) | $365 | [SNIPPET, S-7] |
@@ -624,11 +819,27 @@ Retail listings seen in search summaries on 2026-12-18. They move; none is a quo
 | **C — Resilient** (required before a sole-till pilot) | Kit B plus a router with cellular backup and a battery backup | $1,500–$2,950 | $10–$35 |
 | **D — Full service** (E4) | One fixed till, two carried tablets, two card terminals, one receipt printer, two kitchen printers, drawer | $2,700–$3,650, plus Kit C's resilience items | $10–$35 |
 | Hub (only if E3 chooses it) | One mini PC, and a spare | about $190 each | — |
-| **Founder's development kit** | One receipt printer, one drawer, one card terminal; a kitchen printer when E2 starts | $800–$1,000; $1,250–$1,500 with the kitchen printer | — |
+| **Founder's development kit** | One receipt printer, one drawer, one Square Terminal; a kitchen printer when E2 starts; a Helcim Smart Terminal for EH, bought or lent by Helcim for three months [F-17] | $800–$1,000; $1,250–$1,500 with the kitchen printer; $349 more if the Helcim terminal is bought | — |
 
 Who buys a restaurant's kit — the restaurant, or the product as part of a price — is a pricing decision (D-7). **Every purchase, and opening any provider account, is a paid commitment or an acceptance of terms and needs the owner's authorisation at the time** (workflow, production and real-world actions). Nothing here authorises one.
 
-**For comparison.** The provider's own free till runs on the same $299 terminal with no other hardware. A restaurant will make that comparison (PA-2).
+Kit prices above use the $299 Square Terminal; with a Helcim Smart Terminal add $50 for each terminal. **For comparison,** each provider's own till runs on the same terminal with no other hardware. A restaurant will make that comparison (PA-2).
+
+### 13.4 Card terminals: compatibility and replacement
+
+| Question | Square | Helcim |
+|---|---|---|
+| Which devices the product can drive | Square Terminal [F-3] | Smart Terminal GEN1, GEN2; Card Reader GEN3 [F-12] |
+| Tied to | One Square seller account and location | One Helcim merchant account |
+| Works with the other processor | No | No |
+| Software needed on it | The latest terminal software for some checkout options [F-2] | Pairing mode switched on, on the device; settings are changed in standalone mode [F-13] |
+| Its own printer | A paired Square Terminal cannot use an external printer [F-1]. The product's receipts come from the network printer, so this does not matter | Follows the device's own receipt settings [F-13]; set to off so that one receipt prints |
+| Replacing a failed one | Sign the new terminal in with a new code from the product; assign it to the register [F-2] | Switch the new device to pairing mode; enter its four-character code; send a ping; assign it to the register [F-13] |
+| When the restaurant changes processor | Every card terminal is replaced | Every card terminal is replaced |
+
+**What never needs replacing when a processor changes:** tills, tablets, receipt and kitchen printers, cash drawers, kitchen screens, the network. Only the card terminal belongs to the processor. That is a direct result of keeping the terminal behind the boundary, and worth saying to a restaurant.
+
+**Rules.** A terminal record is retired, never deleted, so old tenders still say where they were taken. A register may have a spare terminal paired in advance. The runbook for replacing a terminal is an E2 deliverable (PY-12).
 
 ## 14. Testing strategy
 
@@ -638,10 +849,12 @@ Who buys a restaurant's kit — the restaurant, or the product as part of a pric
 | Engine on real PostgreSQL | Rules and constraints hold together | The existing harness (data model §9.6), extended |
 | Concurrency | Two tills, one check: no double payment, no lost tender, no over-refund | The existing obligations style (data model §6.12): racing commands, repeated many times |
 | Repeated and lost commands | A retry is harmless | Tests that drop the connection after the transaction commits, then retry |
-| Payment boundary | Every state of section 9.3 | One test suite run against the simulated provider, and the same suite against the provider's sandbox |
+| Payment boundary | Every state of section 9.5, for every adapter | One test suite. Run against the simulated provider on every change; against Square's sandbox, which has test terminals; and against Helcim on a real device with a test account, as a documented manual check, because Helcim has no simulated terminal [F-17] |
+| Each adapter's declared capabilities | The till never offers what the provider cannot do | For each capability, a test with it on and with it off |
+| Credentials | None leaks | A marked value planted as a credential, then searched for in logs, errors, exports and hub records |
 | Print queue | Delivered once; failures seen | A simulated printer that asks, stalls, fails, reports late |
 | Authorisation | Every command against every role; another restaurant's data | A generated matrix; the second-restaurant fixture |
-| Financial integrity | The eight rules of section 10.3 | The check command run after every test run and before every acceptance; each rule also proven against a deliberately broken fixture |
+| Financial integrity | The rules of section 10.3 | The check command run after every test run and before every acceptance; each rule also proven against a deliberately broken fixture |
 | Migrations | Schema changes apply to empty and to previous versions | Existing validation (TASK-002) |
 | Screens | The main journeys | A small number of end-to-end tests; touch targets and layouts checked at the reference sizes |
 | Real hardware | Printer, drawer, terminal, scanner | Documented manual checks on the development kit, as the Mac and iPhone checks are today. Not in GitHub Actions |
@@ -677,7 +890,7 @@ Stage E starts when the owner decides it does, on customer evidence, as the brie
 1. Stage C's first restaurant has taken real orders for at least four weeks.
 2. At least five restaurants have been asked the till questions of section 19.3, and at least two would run this till beside their own for a trial.
 3. At least one restaurant is on rung 2 of the ladder (a signed pilot agreement) for a pilot that includes the till.
-4. The points PA-3 and PA-4 are answered by the provider, and the in-person part of Q-006 has an answer or a date.
+4. The points PA-3 and PA-4 are answered by Square — and by Helcim before EH — and the in-person part of Q-006 has an answer or a date.
 
 If the signals are not met, the alternatives stay open: integration with the restaurant's existing till (F-6), or no till.
 
@@ -692,16 +905,17 @@ If the signals are not met, the alternatives stay open: integration with the res
 | E1-03 | Pricing: tax categories, discounts, service charges, tips | M | Every row of the agreed worked-example table gives the exact cents. $10.00 split three ways gives $3.34, $3.33, $3.33. Generated cases: shares always sum to the total; a total is never negative |
 | E1-04 | Staff, roles, permissions, PIN on a paired device | M | A command without its permission is refused by the engine even when sent straight to the API. Five wrong PINs lock that person on that device for five minutes (p). A PIN is refused from an unpaired device |
 | E1-05 | Device pairing; registers | M | A pairing code works once and for ten minutes (p). A revoked device's next request is refused |
-| E1-06 | Payment boundary, simulated provider, payment attempts | M | The simulator produces every transition of section 9.3. While an attempt is unknown, the check cannot be closed and a second card attempt is refused. A notification delivered twice changes nothing. Two tills paying one check never overpay it |
+| E1-06 | Payment boundary, simulated provider, payment attempts, declared capabilities | M | The simulator produces every transition of section 9.5, and an approved amount that differs from the one requested. While an attempt is unknown, the check cannot be closed and the terminal takes no second request. A notification delivered twice changes nothing. Two tills paying one check never overpay it. No code outside an adapter names a provider (PY-1) |
 | E1-07 | Repeat-safe money commands | M | Same label and same content returns the first result. Same label with different content is refused. Proven by dropping the connection after the commit |
 | E1-08 | Audit trail and manager overrides | M | The application's database role cannot change or delete an audit record (tested as TASK-002 tests privileges). Every void, refund, discount and no-sale holds a person and a reason. An override holds two people |
 | E1-09 | Print queue and simulated printer | M | A job is printed once. A job with no result after three attempts (p) is marked failed and shown on the till. A reprint is a new job marked as a reprint |
 | E1-10 | Module switches | M | With the till module off, the till API refuses with a typed outcome and website ordering is unaffected |
 | E1-11 | Financial integrity check | M | Reports each rule of section 10.3. Zero on the test data. Each rule detects its own deliberately broken fixture |
 | E1-12 | Hardware trial on the development kit | M | Time from command to paper, and to the drawer opening, measured twenty times each and recorded. The print path is decided and written down. *Needs the kit's purchase authorised* |
-| E1-13 | First real provider behind the boundary, in its sandbox | S | The suite that passes against the simulator passes against the sandbox, for the outcomes the sandbox can produce |
+| E1-13 | Square adapter, in Square's sandbox | M | The suite that passes against the simulator passes against the sandbox's test terminals, for the outcomes the sandbox can produce. A seller connects by Square's own sign-in; the token is renewed by the timed job |
+| E1-14 | Provider accounts and credentials | M | Two restaurants in one test run, each on its own account: neither's payments reach the other's (PY-2). A planted marked credential appears in no log, error or export (PY-10). An expired or revoked credential suspends the account and raises an alert |
 
-**Exit:** every Must accepted; integrity check zero; decision records of section 19.2 for this sub-phase accepted.
+**Exit:** every Must accepted; integrity check zero; decision records of section 19.2 for this sub-phase accepted. This and E2 together are the owner's "POS Phase 1".
 
 ### 15.4 E2 — Counter-service till
 
@@ -712,7 +926,7 @@ If the signals are not met, the alternatives stay open: integration with the res
 | E2-01 | Register screen for touch | M | A trained person rings the standard five-item test order, with options, in under 30 seconds (p). Usable from 1024×768 upward. The running total always equals the engine's |
 | E2-02 | Held tickets | M | Hold, list, recall. A held ticket survives closing the browser. Two held tickets never mix lines |
 | E2-03 | Cash: tender, change, drawer | M | Change shown equals cash handed over minus what is owed. The drawer opens only for a cash tender, a cash refund, or a permitted and recorded no-sale |
-| E2-04 | Card on the real terminal | M | Every case of E1-06 repeated on the terminal in the provider's test mode. Network pulled during a payment: no second charge; the attempt resolves after reconnection |
+| E2-04 | Card on a real Square Terminal | M | Every case of E1-06 repeated on the terminal. Network pulled during a payment: no second charge; the attempt resolves after reconnection. A tip added on the terminal is read back and stored apart from the sale |
 | E2-05 | Split tender | M | Cash plus card on one check; three cards on one check; the check closes only when paid exactly |
 | E2-06 | Receipts | M | Printed on closing; reprint on request, marked as a copy. Shows the restaurant's legal details, tax by rate, tender and tip (content confirmed under Q-006) |
 | E2-07 | Drawer sessions | M | One open session per register. Opening needs a counted float; closing needs a count entered before the expected figure is shown. Variance equals counted minus expected. Paid in and paid out need a reason |
@@ -722,16 +936,40 @@ If the signals are not met, the alternatives stay open: integration with the res
 | E2-11 | Day close and reports | M | Sales, tax by rate, tenders by method, channel, staff member, discounts, voids, refunds, tips, cash variance. Every total equals the integrity check's own sums. A closed day's report never changes. Export as a file |
 | E2-12 | Item availability from the till | M | Marking an item unavailable removes it from the website and chat within one tick (BR-008) |
 | E2-13 | Several registers | M | Two tills in one restaurant; the concurrency tests of section 14 pass |
-| E2-14 | Daily reconciliation with the provider | M | The three difference lists of section 9.4 are empty on a clean day. A planted difference is reported |
+| E2-14 | Daily reconciliation with the provider | M | The three difference lists of section 9.8 are empty on a clean day, per account. A planted difference is reported (PY-14) |
 | E2-15 | Outage behaviour and written procedure | M | A dropped connection shows "Reconnecting" and keeps the ticket. The one-page procedure is practised once on the kit |
 | E2-16 | Installation runbook | M | A kit is set up from boxes to first sale in under two hours (p) by following it |
 | E2-17 | Training mode | S | Training sales appear in no report and say so on the receipt |
 | E2-18 | Customer lookup by phone | S | Finds earlier orders for that restaurant only. Privacy rules written first |
 | E2-19 | Receipt by email or text | C | Waits for Q-002 and Q-004, and is a customer communication needing the owner's authorisation |
+| E2-20 | Fees, effective rate and platform revenue | M | The fee Square reports for each payment is stored when it arrives. The effective rate for a period equals fees ÷ card sales. None of the three figures appears in sales, tax or tips (PY-9) |
+| E2-21 | Terminal replacement runbook | M | A failed terminal is replaced and taking payments in under ten minutes (p); its history stays (PY-12) |
 
 **Exit:** every Must accepted; all section 8.5 drills for E2 performed; section 18's first list met before any restaurant uses it.
 
-### 15.5 E3 — Reliability and offline
+### 15.5 EH — Helcim, the second processor
+
+**Goal:** a restaurant on Helcim uses the same till. The owner's "POS Phase 2". It follows E2, and can run beside E3.
+
+**Start the paperwork early.** Helcim's approvals are not instant: a developer test account is asked for by email, a device is bought or lent, and revenue-partner status is decided by Helcim [F-17, F-22]. Each is an account, a purchase or an agreement, and each needs the owner's authorisation.
+
+| ID | Item | P | Acceptance criteria (planning depth) |
+|---|---|---|---|
+| EH-01 | Helcim's answers, a test account and a terminal in hand | M | PA-12 to PA-15 and PA-18 answered by Helcim in writing and recorded. Nothing below is specified before this |
+| EH-02 | Helcim adapter: account, pairing, ping | M | A device code that does not exist, or belongs to another business, is refused with a plain message. A ping shows on the terminal |
+| EH-03 | Card payment on a Helcim terminal | M | Every decline amount Helcim documents is recorded as a decline with its reason. "202 Accepted" alone never closes a check. A second request to a busy terminal cannot be sent. Network pulled: no request is repeated, and the attempt settles from the invoice-number lookup. A cancel on the terminal is recorded |
+| EH-04 | Notifications per merchant | M | PY-7 for Helcim. A message for one restaurant sent to another restaurant's address changes nothing |
+| EH-05 | Refunds | M | A full refund on the day reverses the payment. A partial refund on the day waits, is sent once after the batch closes — once even if the job runs twice — and staff are told when. A retry more than five minutes later looks first and never refunds twice |
+| EH-06 | Tips and changed amounts | M | As PA-12 is answered: a tip entered on the till is included and stored apart from the sale; or the terminal's tip is read back. With the surcharge feature on, pairing is refused with an explanation |
+| EH-07 | Onboarding | M | An existing Helcim merchant connects with a token entered once. The token is stored encrypted; the planted-value test passes. The steps a manager performs in the Helcim account are in the runbook |
+| EH-08 | Reconciliation and fees | M | The three lists per account. Fees show "not reported" until a statement figure is entered for the period |
+| EH-09 | Changing processor | M | The drill of section 18.3 passes in both directions |
+| EH-10 | Referral onboarding and revenue attribution | S | Needs D-7 decided and Helcim's approval as a partner. Every purchase request carries the partner token; Helcim's acceptance header is recorded; a request not accepted is reported the same day. **No test registration is made without the owner's authorisation: it creates a real Helcim account** [F-21] |
+| EH-11 | Online payment with HelcimPay.js | S | Only if Stage C has online payment. The suite for online payment passes for Helcim |
+
+**Exit:** every Must accepted; the E2 drills of section 8.5 repeated on a Helcim terminal; section 18.1 met for Helcim before a restaurant uses it.
+
+### 15.6 E3 — Reliability and offline
 
 **Goal:** the till can be a restaurant's only till.
 
@@ -754,7 +992,7 @@ If the signals are not met, the alternatives stay open: integration with the res
 
 **Exit:** section 18's second list met.
 
-### 15.6 E4 — Full-service
+### 15.7 E4 — Full-service
 
 | ID | Item | P | Acceptance criteria (planning depth) |
 |---|---|---|---|
@@ -768,7 +1006,7 @@ If the signals are not met, the alternatives stay open: integration with the res
 | E4-08 | Ordering from a table's QR code | S | The diner site opened from a table's code adds an order to that table's check, and staff see who sent it. Needs the brief's exclusion lifted (PC-1) |
 | E4-09 | Layout for carried devices | S | Every server task works on a phone-sized screen |
 
-### 15.7 E5 — Advanced management (listed, not planned)
+### 15.8 E5 — Advanced management (listed, not planned)
 
 Self-service kiosk · groups of locations and shared menus · inventory counts, then ingredients, purchasing, suppliers and food costing · analytics beyond reports · customer accounts, loyalty and marketing (after Q-002, Q-004). Each is a product decision of its own, with its own evidence.
 
@@ -778,32 +1016,33 @@ Founder hours with AI assistance, in the manner of requirements §10.4, which pu
 
 | Sub-phase | Hours | Weeks at 15–20 h | Made up of |
 |---|---|---|---|
-| **E1** Foundation | **180–280** | 9–19 | Checks and tenders 40–60 · pricing 30–50 · staff, roles, devices 35–55 · payment boundary and simulator 40–60 · print queue 15–25 · audit, overrides, integrity check 20–30 |
-| **E2** Counter service | **260–400** | 13–27 | Register screens 70–110 · cash and drawer sessions 30–45 · real terminal and reconciliation 45–70 · voids and refunds 20–30 · kitchen and real printing 35–55 · reports and day close 35–50 · runbooks, outage procedure, training mode 25–40 |
+| **E1** Foundation | **195–305** | 10–20 | Checks and tenders 40–60 · pricing 30–50 · staff, roles, devices 35–55 · payment boundary and simulator 40–60 · provider accounts, credentials, Square in its sandbox 15–25 · print queue 15–25 · audit, overrides, integrity check 20–30 |
+| **E2** Counter service | **270–420** | 14–28 | Register screens 70–110 · cash and drawer sessions 30–45 · real Square Terminal and reconciliation 45–70 · fees, effective rate, terminal replacement 10–20 · voids and refunds 20–30 · kitchen and real printing 35–55 · reports and day close 35–50 · runbooks, outage procedure, training mode 25–40 |
+| **EH** Helcim | **125–200** | 6–13 | Account, pairing, ping 15–25 · payment and settling unknown outcomes on hardware 30–50 · notifications per merchant 10–15 · refunds, including those that wait for settlement 15–25 · tips and changed amounts 5–10 · onboarding by token 10–15 · reconciliation and fees 10–15 · changing-processor drill 10–20 · hardware drills and runbooks 20–25 |
 | **E3** Reliability and offline | **300–480** | 15–32 | Monitoring, restore, safe updates, second line 60–90 · trial and decision 20–30 · hub 220–360. **Without a hub: 80–120** |
 | **E4** Full service | **300–450** | 15–30 | Tables 40–60 · open checks, rounds, seats 60–90 · split, merge, transfer 50–75 · courses and stations 70–105 · tips, service charges, server reports 40–60 · table QR 40–60 |
-| **E1–E4** | **1,040–1,610** | 52–107 | — |
+| **E1–E4 and EH** | **1,190–1,855** | 60–124 | Without EH: 1,065–1,655 |
 | E5 | Not estimated | — | A separate product |
 
 **What the figures leave out:** the Stage C prerequisites of section 15.1; legal advice; selling, installing and supporting at a restaurant; waiting for hardware; and anything a first installation teaches.
 
-**How far to trust them.** Stage A's own estimate has not yet been tested against a finished slice. When it has, these should be scaled by the same factor. Work on real hardware and the hub are the least certain; a doubling there would not be surprising. Without AI assistance, at Stage A's ratio, E1–E4 would be about 2,000–3,000 hours.
+**How far to trust them.** Stage A's own estimate has not yet been tested against a finished slice. When it has, these should be scaled by the same factor. Work on real hardware and the hub are the least certain; a doubling there would not be surprising. Without AI assistance, at Stage A's ratio, the whole would be about 2,300–3,500 hours. EH is the estimate most likely to move: it rests on five answers Helcim has not yet given (PA-12 to PA-15, PA-18), and it leaves out referral onboarding (EH-10) and online payment (EH-11).
 
-**In calendar terms:** E1 and E2 together are five to eleven months of part-time work *after* their prerequisites. A sole-till pilot needs E1 to E3: roughly nine to eighteen months from the day E1 starts if a hub is built, six to twelve if not — plus the thirty days of section 18.2.
+**In calendar terms:** E1 and E2 together are five to eleven months of part-time work *after* their prerequisites. A sole-till pilot needs E1 to E3: roughly nine to nineteen months from the day E1 starts if a hub is built, six to thirteen if not — plus the thirty days of section 18.2. A restaurant on Helcim adds EH: one and a half to three months, plus the wait for Helcim's test account and terminal.
 
-**Money, beyond hours:** the development kit, $800–$1,500 once; card fees on any real-card test; hosting (a Stage C decision); a restaurant's kit (section 13.3). All need authorising when they arise.
+**Money, beyond hours:** the development kit, $800–$1,500 once, and $349 more if the Helcim terminal is bought and not lent; card fees on any real-card test; hosting (a Stage C decision); a restaurant's kit (section 13.3). A Square developer account, a Helcim test account and any partner agreement are accounts and terms. All need the owner's authorisation when they arise.
 
 ## 17. Risks and mitigations
 
 | # | Risk | Mitigation |
 |---|---|---|
-| 1 | **Building a till nobody asked for.** No restaurant has been asked; the provider gives its sellers a till for nothing | The gate of section 15.2; the till questions of section 19.3; F-6 kept as the cheaper answer to the same problem |
-| 2 | **Size.** One to two years part-time, on top of a Stage A the brief already calls large for one person (brief risk 5) | Sub-phases that each end in something usable and can each be the last; E5 left out; estimates re-scaled after Stage A's first slice |
+| 1 | **Building a till nobody asked for.** No restaurant has been asked; Square gives its sellers a till for nothing, and Helcim has its own | The gate of section 15.2; the till questions of section 19.3; F-6 kept as the cheaper answer to the same problem |
+| 2 | **Size.** Fourteen months to nearly two and a half years part-time, on top of a Stage A the brief already calls large for one person (brief risk 5) | Sub-phases that each end in something usable and can each be the last; E5 left out; estimates re-scaled after Stage A's first slice |
 | 3 | **Distraction from the MVP** | This plan changes no code, schema or task. Two documentation changes only (section 5) |
 | 4 | **Wrong money** — a total, a tax, a split | Rules in one engine; worked examples checked against a real restaurant's receipts; the integrity check; daily reconciliation |
-| 5 | **A customer charged twice, or not at all** | The unknown state; the provider's idempotency key; never retry blind; the timed settling job |
+| 5 | **A customer charged twice, or not at all** | The unknown state; one attempt per terminal; the provider's idempotency key where it has one (Square) and look-never-repeat where it has none (Helcim); the timed settling job |
 | 6 | **Failing during service as the only till** | Alongside first (M-10); sole till only after E3; monitoring; a practised outage procedure; agreed support hours (D-11) |
-| 7 | **Dependence on one payment provider**, which also competes | The boundary and the simulated provider; a second provider only when wanted. Whether the provider's terms allow a competing till to drive its terminal is unconfirmed (PA-3) |
+| 7 | **Dependence on a payment provider**, each of which also sells a till | Two processors behind one boundary (OC); a restaurant can change processor and keep its history (section 9.6). Each provider's written confirmation that a third-party till may drive its terminal is still to be obtained (PA-3) |
 | 8 | **Printer delay or drawer delay** from the fetch model | Measured in E1-12 before any screen is built; a stated fallback (section 7.4) |
 | 9 | **Hardware variety** | One reference kit; screens free; other models only when a paying restaurant needs one |
 | 10 | **A hub in every restaurant** becomes the founder's second job | Decided only at E3, after a trial; online-only with a second line is a legitimate final answer |
@@ -811,8 +1050,16 @@ Founder hours with AI assistance, in the manner of requirements §10.4, which pu
 | 12 | **Theft by insiders** | Appended audit records; permissions in the engine; overrides; blind drawer counts; reports of voids, refunds and no-sales by person |
 | 13 | **Lost data** | Backups kept elsewhere; a restore practised and timed; no state on any device |
 | 14 | **Browsers and tablets change under us** — sleep, updates, local-network prompts | No dependence on local-network calls or browser storage; the reference kit re-tested after browser updates |
-| 15 | **The facts in this plan are search summaries** and vendors change terms | Each is tagged; the ones that decide a design (PA-3, PA-4) are confirmed from the vendor before E1 |
+| 15 | **Some facts in this plan are search summaries**, and vendors change terms | Each is tagged. The payment facts were read from the providers' own pages on 2026-12-18; they are re-read when a sub-phase is specified, and the ones that decide a design (PA-3, PA-4, PA-12 to PA-15) are confirmed in writing first |
 | 16 | **Tax rules differ by place and item** | The till applies a restaurant's own categories and rates, checked against its receipts; it is not a tax-advice engine |
+| 17 | **Two processors, one developer.** Two terminals to test, two sets of drills, two APIs that change | One test suite for all adapters; the simulated provider for everyday work; EH only after the Square till has passed E2. R: start Helcim's paperwork during E2 and build EH when a restaurant that wants it is known (PA-19) |
+| 18 | **Helcim's hardware API is thin**: no cancel from the till, no key on the request, no same-day partial refund, a result that arrives only by notification or by looking | Declared capabilities; one attempt per terminal; look, never repeat; refunds that wait are sent by the product. A restaurant on Helcim gets a slightly plainer till, and is told so before it chooses |
+| 19 | **Approval is not ours to give.** Helcim decides whether the product is a partner and whether it earns anything; Helcim also decides whether to accept each restaurant | The integration works without partner status, with a token the merchant creates. No price or forecast counts on payment revenue until an agreement is signed (D-7) |
+| 20 | **Revenue that is not tagged is lost.** Helcim does not correct missed attribution afterwards | Helcim's acceptance header is recorded on every request; a request not accepted is reported the same day (EH-10) |
+| 21 | **Taking a fee from payments brings duties**: tax reporting on Square's fee, disclosure to the restaurant, possibly more | Off unless the owner decides it (D-7), after Q-006 |
+| 22 | **A leaked Helcim token** does not expire and may carry more rights than needed | Encryption with a key outside the database; the narrowest token Helcim allows (PA-15); a practised revoke-and-replace procedure |
+| 23 | **Set-up done by hand in the provider's account** — webhooks on, pairing mode on, surcharge off, one receipt not two | The founder sets up (M-11); a connection check that proves each setting with a ping and a test payment before the restaurant opens; a runbook |
+| 24 | **Provider APIs change.** Square's is versioned by date; a Helcim changelog entry reports a tip field removed from some endpoints [SNIPPET, S-21] | The version is pinned; changelogs are read at each sub-phase; the adapter suite is re-run on a real terminal before each release |
 
 ## 18. Readiness for a first installation
 
@@ -824,7 +1071,7 @@ Two levels, because the brief's own rule is that the product is never the only w
 2. Every Must of E1 and E2 is accepted, with its reviews passed, including the focused reviews for payments, authentication and migrations.
 3. The integrity check reports zero over the simulated service of section 14, and over ten days (p) of the founder ringing test sales daily.
 4. Every E2 drill of section 8.5 has been performed on the reference kit and written up.
-5. Reconciliation with the provider is empty for five consecutive days (p) in test mode.
+5. Reconciliation with the restaurant's own processor is empty for five consecutive days (p) in test mode, on that processor's terminal. Passing on Square says nothing about Helcim, and the reverse.
 6. A restore has been performed within the agreed time.
 7. Alerts reach the founder; each was triggered once on purpose.
 8. The outage procedure is printed at the till, and staff have practised it. The existing till stays switched on.
@@ -845,6 +1092,19 @@ All of 18.1, and:
 6. Spare paper, and a second device that can become the till in five minutes.
 7. The owner decides, on those results, that M-10 may be relaxed for this restaurant. That is a change to the brief.
 
+### 18.3 Changing a restaurant's processor — the drill
+
+Run in test mode, in both directions, before any restaurant is offered a change (PY-11).
+
+1. A week (p) of test sales on processor A, including split tenders, tips and a refund.
+2. Processor B is connected and its terminal paired while A still takes payments.
+3. At the start of a business day the "takes payments" mark moves to B. A becomes refunds-only: a new payment on A is refused.
+4. A sale taken on A is refunded, in part, after the change. The refund goes to A and succeeds.
+5. Reports for the whole period show every tender and refund once. Totals equal the sum of the two periods. The integrity check is zero. Reconciliation is empty for each account.
+6. Nothing in the kit changed except the card terminal. The old terminal's record is retired, not deleted.
+
+**One limit to tell the restaurant.** A Canadian debit (Interac) refund needs the card on the original processor's terminal [F-1, F-15]. Once that terminal has gone, such a refund is given in cash and recorded as cash.
+
 ## 19. Proposed changes, decisions and open points
 
 ### 19.1 Changes to approved documents — none is in force until approved
@@ -857,9 +1117,13 @@ All of 18.1, and:
 | **PC-4** | [architecture.md](architecture.md) §12, Group 5 | One line: "Whatever hosting is chosen, the application and PostgreSQL remain able to run together on one ordinary Linux machine, and no proprietary service of the host sits in the path of a request." Becomes a criterion in the hosting decision record |
 | **PC-5** | [customer-discovery-kit.md](customer-discovery-kit.md) §2 | Add the till questions of section 19.3 to the interview guide |
 
-PC-2 and PC-3 are the only changes that touch Stage A's baseline, and they add no work to it: they give reviewers a rule to check a design against.
+| **PC-6** | [product-brief.md](product-brief.md) §16, D-1 | A note under D-1: "Processors (OC, 2026-12-18): Square, for restaurants already using it, and Helcim, for restaurants that want interchange-plus pricing — online and in person. Whether the restaurant is always the merchant, on its own account, is still to be confirmed (R: yes)." D-7 gains: "A platform fee on payments (Square) and a share of the processor's profit (Helcim) are possible; neither is decided." |
+
+PC-2 and PC-3 are the only changes that touch Stage A's baseline, and they add no work to it: they give reviewers a rule to check a design against. The payment decisions do not add to them: Stage A has no payment provider, so it has nothing to design out.
 
 ### 19.2 Decision records Stage E will need — none proposed now
+
+A decision record fixes a design before it is built on. The workflow allows one only after the capability's requirements are approved, and Stage E's are not. So the owner's request to update decision records is met here by naming them. Accepted records (ADR-0002 to ADR-0014) are unchanged, and none conflicts with the payment decisions.
 
 | Decision | Needed before |
 |---|---|
@@ -867,8 +1131,12 @@ PC-2 and PC-3 are the only changes that touch Stage A's baseline, and they add n
 | Staff and device authentication | Stage C; extended at E1 |
 | Enforced separation between restaurants | Stage C |
 | The check, tender and payment-attempt model; idempotency keys on money commands (an addition beside ADR-0008, which stays as it is for carts) | E1 — or Stage C if it takes online payment |
-| The payment boundary and the first provider | E1 |
+| The payment boundary: its operations, declared capabilities, and Square as the first provider | E1 |
+| How provider credentials are stored, encrypted and renewed (with the security design) | E1 |
+| Helcim as the second provider, with the answers to PA-12 to PA-15 | EH |
 | Timed jobs (a departure from ADR-0006's "nothing else" if they run inside the application) | E1 |
+| Taking money from payments — a platform fee or a profit share. A business decision first (D-7), then a record | Before EH-10, or before any fee on Square |
+| Embedded payments, where the product boards the merchant | Only if the owner takes that direction (section 9.11) |
 | The printing path | E1, after the hardware trial |
 | The offline approach | E3 |
 | Any client beyond the browser (desktop shell, native Android) | Only if a requirement forces it |
@@ -888,26 +1156,69 @@ PC-2 and PC-3 are the only changes that touch Stage A's baseline, and they add n
 | # | Open point | Who answers |
 |---|---|---|
 | PA-1 | Whether Stage E starts, and on what signals (section 15.2) | Owner, on evidence |
-| PA-2 | What this till must do better than the provider's own free till for a restaurant to choose it | Restaurants; then the owner |
-| PA-3 | Whether the provider's developer terms allow a competing till to drive its terminal, and what the product itself must validate under PCI DSS | The provider's developer support; Q-006 |
-| PA-4 | Offline card payments for a third-party till: confirm from the provider's own documentation | Reading the primary documentation before E2 is specified |
+| PA-2 | What this till must do better than the provider's own till for a restaurant to choose it | Restaurants; then the owner |
+| PA-3 | Each provider's confirmation, in writing, that a third-party till may drive its terminal, and what the product itself must validate under PCI DSS. Square's developer terms were scanned by keyword only, and showed no clause against it [F-10] | Square's and Helcim's developer support; Q-006 |
+| PA-4 | Offline card payments for a third-party till: neither provider documents any. Confirm with each | Square's and Helcim's support, before E2 and EH are specified |
 | PA-5 | Whether printers that fetch their jobs are fast enough, and open a drawer fast enough | E1-12 |
 | PA-6 | Tax by item, tips, receipt contents, surcharges for the first restaurant's location | Q-006 |
-| PA-7 | Whose payment account takes in-person payments (R: the restaurant's own) | Owner — D-1 |
-| PA-8 | How modules and hardware are priced | Owner — D-7 |
+| PA-7 | Whether the restaurant is always the merchant, on its own Square or Helcim account (R: yes; implied by the decisions of 2026-12-18, not stated) | Owner — D-1, PC-6 |
+| PA-8 | How modules and hardware are priced, and whether the product takes a fee on Square payments or a profit share from Helcim | Owner — D-7; Q-006 for the duties that follow |
 | PA-9 | Whether Stage C takes online payment, which would bring the check model forward | Owner — D-1, M-3 |
 | PA-10 | Stage E or F-6 first | Owner, on the answers to 19.3 |
 | PA-11 | Founder support hours when a restaurant depends on the till | Owner — D-11 |
+| PA-12 | Helcim: can a tip be taken on the terminal in pairing mode, and is it reported apart from the sale? | Helcim's developer support |
+| PA-13 | Helcim: what a cancel notification carries; how long the terminal waits; whether a request's state can be asked; whether the purchase request accepts an idempotency key | Helcim's developer support |
+| PA-14 | Helcim: is the fee for each payment available by API, or only on statements? | Helcim's developer support |
+| PA-15 | Helcim: can an API token be limited to taking and refunding payments, including the one issued for a referred merchant? | Helcim's developer support |
+| PA-16 | Whether to apply to Helcim's partner programme, and on what terms. An application and an agreement, so the owner's to authorise | Owner; then Helcim |
+| PA-17 | Whether a Square application that takes a fee needs any review by Square beyond the extra permission | Square's developer support |
+| PA-18 | Helcim: does the duplicate check decline two equal payments on one card at a terminal within five minutes? | A test on the device at EH-01 |
+| PA-19 | When EH is built: straight after E2, or when a restaurant that wants Helcim is known (R: paperwork during E2; build when a restaurant is known) | Owner |
 
 ## 20. Sources
 
-All seen as search summaries on 2026-12-18; no page was opened. Each is a lead to confirm.
+Two kinds. **F-n** pages were opened and read on 2026-12-18. **S-n** were seen as search summaries only, the page itself not opened; each is a lead to confirm. Vendors change these pages: re-read them when a sub-phase is specified.
+
+### 20.1 Read (F)
+
+| # | Source |
+|---|---|
+| F-1 | Square, Terminal API overview — <https://developer.squareup.com/docs/terminal-api/overview> |
+| F-2 | Square, Take payments with the Terminal API — <https://developer.squareup.com/docs/terminal-api/square-terminal-payments> |
+| F-3 | Square, In-person payment options — <https://developer.squareup.com/docs/in-person-payment-options> |
+| F-4 | Square, Collect application fees — <https://developer.squareup.com/docs/payments-api/take-payments-and-collect-fees> |
+| F-5 | Square, Idempotency — <https://developer.squareup.com/docs/build-basics/common-api-patterns/idempotency> |
+| F-6 | Square, Webhooks overview — <https://developer.squareup.com/docs/webhooks/overview> |
+| F-7 | Square, Refund payments — <https://developer.squareup.com/docs/payments-api/refund-payments> |
+| F-8 | Square, OAuth API overview — <https://developer.squareup.com/docs/oauth-api/overview> |
+| F-9 | Square, Web Payments SDK overview (first part of the page) — <https://developer.squareup.com/docs/web-payments/overview> |
+| F-10 | Square Developer Terms of Service, last updated 27 October 2026 — scanned by keyword, not read in full — <https://squareup.com/us/en/legal/general/developers> |
+| F-11 | Helcim, Overview of the Helcim API — <https://devdocs.helcim.com/docs/overview-of-helcim-api> |
+| F-12 | Helcim, Payment Hardware API overview — <https://devdocs.helcim.com/docs/overview-of-payment-hardware-api> |
+| F-13 | Helcim, Pairing devices — <https://devdocs.helcim.com/docs/pairing-devices-with-your-third-party-system>; pairing mode — <https://devdocs.helcim.com/docs/turning-pairing-mode-on-and-off> |
+| F-14 | Helcim, Initiating a purchase — <https://devdocs.helcim.com/docs/initiating-a-purchase-transaction>; reference, Start a purchase — <https://devdocs.helcim.com/reference/startpurchase> |
+| F-15 | Helcim, Initiating a refund on hardware — <https://devdocs.helcim.com/docs/initiating-a-refund-transaction> |
+| F-16 | Helcim, Webhooks — <https://devdocs.helcim.com/docs/webhooks>; for transactions — <https://devdocs.helcim.com/docs/enabling-webhooks-for-transactions> |
+| F-17 | Helcim, Testing the Payment Hardware API — <https://devdocs.helcim.com/docs/testing-the-payment-hardware-api>; testing in-person transactions — <https://devdocs.helcim.com/docs/testing-in-person-transactions> |
+| F-18 | Helcim, Idempotency — <https://devdocs.helcim.com/docs/idempotency>; suspected duplicate transactions — <https://devdocs.helcim.com/docs/suspected-duplicate-transactions> |
+| F-19 | Helcim, Payments (refund and reverse) — <https://devdocs.helcim.com/docs/payments> |
+| F-20 | Helcim, API rate limits — <https://devdocs.helcim.com/docs/api-rate-limits> |
+| F-21 | Helcim, Programmatic revenue share — <https://devdocs.helcim.com/docs/programmatic-revenue-share>; connected account registrations — <https://devdocs.helcim.com/docs/connected-account-registrations>; connected account webhooks — <https://devdocs.helcim.com/docs/connected-account-webhooks> |
+| F-22 | Helcim, Integration Partner Program — <https://devdocs.helcim.com/docs/integration-partner-program>; the programme agreement (USA), scanned by keyword, not read in full — <https://legal.helcim.com/us/integration-partner-program-agreement/> |
+| F-23 | Helcim, PCI compliance scope — <https://devdocs.helcim.com/docs/pci-compliance-scope> |
+| F-24 | Helcim, Overview of HelcimPay.js — <https://devdocs.helcim.com/docs/overview-of-helcimpayjs>; payment types and methods — <https://devdocs.helcim.com/docs/available-payment-types-and-methods-through-helcimpayjs> |
+| F-25 | Helcim, Fee disclosures (USA) — <https://legal.helcim.com/us/fee-disclosures/> |
+| F-26 | Helcim, reference, list card transactions — <https://devdocs.helcim.com/reference/getcardtransactions> |
+
+**Not read, and so not relied on:** Square's App Marketplace requirements and its webhook-signature page; Helcim's reference pages for refund, reverse and a single transaction; anything from Finix, CardPointe or Stripe beyond search summaries.
+
+### 20.2 Search summaries only (S)
 
 | # | Source |
 |---|---|
 | S-1 | Square developer forum, "How Square terminal work in offline mode?" — <https://developer.squareup.com/forums/t/how-square-terminal-work-in-offline-mode/13703> |
 | S-2 | Square help, "Process offline payments" — <https://squareup.com/help/us/en/article/7777-process-offline-payments> |
-| S-3 | Square developer documentation, Terminal API overview — <https://developer.squareup.com/docs/terminal-api/overview> |
+| S-3 | Square developer documentation, Terminal API overview — since read: F-1 |
 | S-4 | Stripe documentation: Terminal for POS partners — <https://docs.stripe.com/extensibility/terminal-for-pos-partners>; offline payments — <https://docs.stripe.com/terminal/features/operate-offline/overview>; readers — <https://docs.stripe.com/terminal/readers> |
 | S-5 | Epson, Server Direct Print FAQ — <https://www.epson.pt/pt_PT/faq/KA-01044/contents?loc=en-us>; Odoo documentation, Epson Server Direct Print — <https://www.odoo.com/documentation/master/applications/sales/point_of_sale/configuration/epson_server_direct_print.html> |
 | S-6 | Star Micronics, CloudPRNT client settings — <https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/client.html>; "What is CloudPRNT" — <https://star-emea.com/what-is-cloudprnt/> |
@@ -915,7 +1226,7 @@ All seen as search summaries on 2026-12-18; no page was opened. Each is a lead t
 | S-8 | Kitchen printer listings: WebstaurantStore and CDW (Epson TM-U220B); Newegg and Staples (Star SP742 CloudPRNT) |
 | S-9 | Chrome for Developers, "Local Network Access" permission prompt — <https://developer.chrome.com/blog/local-network-access> |
 | S-10 | Square help, fees and pricing — <https://squareup.com/help/us/en/article/5068-fees-and-pricing>; NerdWallet, Square fees 2026 — <https://www.nerdwallet.com/business/software/learn/square-fees> |
-| S-11 | Square developer documentation: take payments and collect fees — <https://developer.squareup.com/docs/payments-api/take-payments-and-collect-fees>; sandbox testing — <https://developer.squareup.com/docs/devtools/sandbox/testing> |
+| S-11 | Square developer documentation: take payments and collect fees — since read: F-4; sandbox testing — <https://developer.squareup.com/docs/devtools/sandbox/testing> |
 | S-12 | Square, PCI compliance guide — <https://squareup.com/guides/pci-compliance>; Square developer forum, an unanswered question on a platform's own PCI validation — <https://developer.squareup.com/forums/t/pci-dss-which-saq-for-an-oauth-platform-that-redirects-buyers-to-payment-links/28882> |
 | S-13 | Cellular backup: UScellular — <https://customer.uscellular.com/products/failover-internet/>; Verizon — <https://www.verizon.com/business/products/internet/lte/>; two secondary cost guides |
 | S-14 | Best Buy listing, mini PC with Intel N150 and 16 GB |
@@ -923,6 +1234,12 @@ All seen as search summaries on 2026-12-18; no page was opened. Each is a lead t
 | S-16 | CDW and Newegg listings, APG Vasario cash drawers |
 | S-17 | Tablet prices in 2026 buying guides (TechRepublic, BGR, others) — conflicting on the iPad |
 | S-18 | Newegg listings, 15.6-inch all-in-one POS terminals |
+| S-19 | Square developer documentation: pairing a terminal with a device code — <https://developer.squareup.com/docs/terminal-api/integrate-square-terminal>; countries where the Terminal API is offered |
+| S-20 | Helcim pricing — <https://www.helcim.com/pricing/>; Smart Terminal — <https://www.helcim.com/smart-terminal/> |
+| S-21 | Helcim help, tipping in its own POS app — <https://learn.helcim.com/docs/enable-configure-tips>; changelog, tip parameter removed from some Payment API endpoints — <https://devdocs.helcim.com/changelog/tip-parameter-removed-from-select-payment-api-endpoints> |
+| S-22 | Helcim help pages on the Smart Terminal — <https://learn.helcim.com/docs/what-is-the-helcim-smart-terminal>. A search found no statement that it takes payments without a connection |
+| S-23 | Finix, for software platforms — <https://finix.com/who-we-serve/software-platforms>; embedded and integrated payments compared — <https://finix.com/resources/blogs/embedded-vs-integrated-payments-whats-the-difference> |
+| S-24 | Helcim, starting a HelcimPay.js session: two tokens, valid 60 minutes; local addresses not supported by default — developer documentation, seen in search summaries |
 
 ## 21. The fifteen deliverables, and the documents touched
 
@@ -944,10 +1261,24 @@ All seen as search summaries on 2026-12-18; no page was opened. Each is a lead t
 | 14 | Production-readiness criteria for a first installation | Section 18 |
 | 15 | Documents created or modified | Below |
 
-**Created:** this document. **Changed, without change of meaning:** [discovery-notes.md](discovery-notes.md) §2 (the owner's request and answer, verbatim); [open-questions.md](open-questions.md) (Q-033 and Q-034 raised and resolved); [product-brief.md](product-brief.md) §10 (a one-line pointer to this plan, as Q-034 option 2 provides); [README.md](README.md) (index row); `HANDOFF.md` (status line). **Not changed:** requirements, architecture, data model, API, security, UI design, the discovery kit, every decision record, every task.
+**The payment-processor request of 2026-12-18**, by the document it named. Each is met in this plan, as Q-034 provides; approved documents change only through section 19.1.
+
+| The owner asked to update | Where |
+|---|---|
+| Architecture | Sections 7.2 and 9.4 to 9.6 |
+| Functional requirements | Section 9.10 (PY-1 to PY-14) |
+| Database schema | Section 10 |
+| API specifications | Sections 9.4 and 11 |
+| Implementation roadmap | Sections 9.1, 15.3 to 15.5 and 16 |
+| Architecture decision records | Section 19.2 |
+| Limitations, partner approvals, unsupported workflows | Sections 9.3 and 17; open points PA-12 to PA-19 |
+| Hardware replacement and compatibility | Section 13.4 |
+
+**Created:** this document. **Changed, without change of meaning:** [discovery-notes.md](discovery-notes.md) §2 (the owner's request, answer and payment-processor decisions, verbatim); [open-questions.md](open-questions.md) (Q-033 and Q-034 raised and resolved; a note that Q-034's resolution was applied to the payment decisions); [product-brief.md](product-brief.md) §10 (a one-line pointer to this plan, as Q-034 option 2 provides); [README.md](README.md) (index row); `HANDOFF.md` (status line). **Not changed:** requirements, architecture, data model, API, security, UI design, the discovery kit, every decision record, every task.
 
 ## Change log
 
 | Date | Change | Approved |
 |---|---|---|
 | 2026-12-18 | First draft, under the owner's resolutions of Q-033 (option 1) and Q-034 (option 2) | — |
+| 2026-12-18 | The owner's payment-processor decisions: Square, then Helcim. Section 9 rewritten from both providers' official documentation; a provider boundary with declared capabilities; provider accounts, onboarding, credentials and change of processor; requirements PY-1 to PY-14; sub-phase EH; card-terminal compatibility (13.4); the processor-change drill (18.3); risks 17 to 24; PC-6; open points PA-12 to PA-19; sources split into read (F) and search summaries (S). Estimates rise from 1,040–1,610 to 1,190–1,855 hours. Replaces the first draft's "one real provider and one simulated" | — |
